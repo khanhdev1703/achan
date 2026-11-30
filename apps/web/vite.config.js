@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
 
       allowedHosts: [
-        "achan.io.vn",
+        "stady.io.vn",
       ],
 
       // Giữ web và API cùng origin trong lúc dev, giống nginx ở

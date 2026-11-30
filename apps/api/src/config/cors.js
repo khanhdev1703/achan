@@ -1,8 +1,8 @@
 import env from './env.js';
 
 const defaultOrigins = [
-    'http://achan.io.vn',
-    'https://achan.io.vn',
+    'http://stady.io.vn',
+    'https://stady.io.vn',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     '*'
