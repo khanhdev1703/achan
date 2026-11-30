@@ -9,6 +9,7 @@ import documentRoutes from '../modules/documents/document.routes.js';
 import quizRoutes from '../modules/quizzes/quiz.routes.js';
 import quizLearningRoutes from '../modules/quizzes/quizLearning.routes.js';
 import notificationRoutes from '../modules/notifications/notification.routes.js';
+import adminRoutes from '../modules/admin/admin.routes.js';
 
 const router = Router();
 
@@ -37,5 +38,6 @@ router.use("/learning", quizLearningRoutes);
 router.use("/documents", documentRoutes);
 router.use("/quizzes", quizRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/admin", adminRoutes);
 
 export default router;

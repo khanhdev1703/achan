@@ -13,6 +13,9 @@ const StudentLayout = lazy(
 const TeacherLayout = lazy(
     () => import("@/components/layout/teacher/TeacherLayout.jsx")
 );
+const AdminLayout = lazy(
+    () => import("@/components/layout/admin/AdminLayout.jsx")
+);
 
 const LoginPage = lazy(
     () => import("@/features/auth/pages/LoginPage.jsx")
@@ -87,6 +90,13 @@ const HelpPage = lazy(
 );
 const TeacherProfile = lazy(
     () => import("@/features/profile/pages/TeacherProfile.jsx")
+);
+
+const AdminDashboardPage = lazy(
+    () => import("@/features/admin/pages/AdminDashboardPage.jsx")
+);
+const AdminTablePage = lazy(
+    () => import("@/features/admin/pages/AdminTablePage.jsx")
 );
 
 const AppRoute = () => {
@@ -282,9 +292,29 @@ const AppRoute = () => {
                         }
                     >
                         <Route
-                            path="/admin/*"
-                            element={<div>AdminPage</div>}
-                        />
+                            path="/admin"
+                            element={<AdminLayout />}
+                        >
+                            <Route
+                                index
+                                element={<AdminDashboardPage />}
+                            />
+
+                            <Route
+                                path="data/:tableKey"
+                                element={<AdminTablePage />}
+                            />
+
+                            <Route
+                                path="*"
+                                element={
+                                    <Navigate
+                                        to="/admin"
+                                        replace
+                                    />
+                                }
+                            />
+                        </Route>
                     </Route>
                 </Route>
             </Routes>
