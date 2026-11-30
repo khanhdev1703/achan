@@ -1,6 +1,13 @@
 import apiClient from "@/lib/apiClient";
 
 const lessonApi = {
+    async updateVocabulary(lessonId, vocabulary) {
+        const response = await apiClient.put(
+            `/lessons/${lessonId}/vocabulary`,
+            { vocabulary }
+        );
+        return response.data;
+    },
     async getLessonsByCourse(courseId) {
         const response = await apiClient.get(
             `/lessons/course/${courseId}`

@@ -17,7 +17,7 @@ const env = {
 
     PORT: Number(process.env.PORT) || 5000,
 
-    DATABASE_URL: process.env.DATABASE_URL || 'mongodb://localhost:27017/studia',
+    DATABASE_URL: process.env.DATABASE_URL || 'mongodb://localhost:27017/achan',
 
     JWT_SECRET: required('JWT_SECRET'),
 

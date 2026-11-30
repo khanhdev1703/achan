@@ -196,7 +196,7 @@ const ProfilePage = () => {
                                 from-[var(--brand-soft)]
                                 via-[var(--brand-soft)]
                                 to-[var(--brand-tint)]
-                                shadow-[0_8px_25px_rgba(0,0,0,0.10)]
+                                shadow-card
                             "
                         >
                             {user?.avatar ? (
@@ -234,7 +234,7 @@ const ProfilePage = () => {
                                     flex h-8 w-8 items-center justify-center
                                     rounded-full border-[3px] border-white
                                     bg-[var(--brand-solid)] text-white
-                                    shadow-[0_4px_10px_rgba(0,0,0,0.12)]
+                                    shadow-card
                                     transition
                                     group-hover:bg-[var(--brand-solid-hover)]
                                     group-active:scale-95
@@ -292,7 +292,7 @@ const ProfilePage = () => {
         border
         border-white/80
         bg-[var(--surface)]/90
-        shadow-[0_8px_30px_rgba(68,55,130,0.08)]
+        shadow-card
         backdrop-blur-sm
     "
                 >
@@ -391,11 +391,11 @@ const ProfilePage = () => {
             text-[13px]
             font-semibold
             text-[var(--danger)]
-            shadow-[0_6px_20px_rgba(239,68,68,0.08)]
+            shadow-card
             transition-all
             hover:border-red-200
             hover:bg-[var(--danger-soft)]
-            hover:shadow-[0_8px_24px_rgba(239,68,68,0.12)]
+            hover:shadow-md
             active:scale-95
         "
                         onClick={handleLogout}
@@ -417,7 +417,7 @@ const ProfilePage = () => {
                     <div className="mx-auto mb-2 h-1 w-8 rounded-full bg-gradient-to-r from-[var(--brand-solid)] to-[var(--brand-solid)]" />
 
                     <p className="text-[12px] font-semibold text-[var(--faint)]">
-                        Stady
+                        Achan
                     </p>
                 </div>
             </div>

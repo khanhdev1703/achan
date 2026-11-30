@@ -40,7 +40,7 @@ const useNotificationStream = () => {
             }
 
             if (
-                eventName !== "notification" ||
+                !["notification", "enrollment-request-changed"].includes(eventName) ||
                 dataLines.length === 0
             ) {
                 return;
@@ -50,6 +50,12 @@ const useNotificationStream = () => {
                 const payload = JSON.parse(
                     dataLines.join("\n")
                 );
+
+                if (eventName === "enrollment-request-changed") {
+                    window.dispatchEvent(new CustomEvent(eventName, { detail: payload }));
+                    useNotificationStore.getState().fetchUnreadCount({ force: true });
+                    return;
+                }
 
                 if (payload?.notification) {
                     useNotificationStore

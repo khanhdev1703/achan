@@ -93,6 +93,34 @@ const ThemeSwitcher = ({ variant = "sidebar", className = "" }) => {
         setOpen(false);
     };
 
+    if (variant === "appearance") {
+        return (
+            <div ref={rootRef} className={`relative ${className}`}>
+                <div className="flex min-h-11 items-center gap-1">
+                    <button
+                        type="button"
+                        onClick={() => setOpen((value) => !value)}
+                        aria-haspopup="listbox"
+                        aria-expanded={open}
+                        aria-label={`Chọn bảng màu. Giao diện: ${current.label}`}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-[var(--ink-2)] transition-colors hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+                    >
+                        <Palette size={19} strokeWidth={1.8} className="shrink-0" />
+                        <span className="text-[13px] font-medium">Giao diện</span>
+                    </button>
+
+                </div>
+
+                {open && (
+                    <div className="absolute bottom-full left-0 z-50 mb-2 max-h-[60dvh] w-72 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
+                        <p className="px-2 py-2 text-[12px] font-semibold text-[var(--muted)]">Chọn bảng màu</p>
+                        <ThemeList theme={theme} onPick={pick} />
+                    </div>
+                )}
+            </div>
+        );
+    }
+
     if (variant === "floating") {
         return (
             <div ref={rootRef} className={`relative ${className}`}>
@@ -128,7 +156,7 @@ const ThemeSwitcher = ({ variant = "sidebar", className = "" }) => {
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 aria-label={`Giao diện: ${current.label}`}
-                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[var(--ink-2)] transition-colors hover:bg-[var(--surface-2)]"
+                className="flex min-h-11 w-full items-center gap-2 rounded-button px-2.5 py-2 text-left text-[var(--ink-2)] transition-colors hover:bg-[var(--surface-2)]"
             >
                 <Palette size={16} strokeWidth={2} className="shrink-0" />
 
@@ -150,7 +178,7 @@ const ThemeSwitcher = ({ variant = "sidebar", className = "" }) => {
                             type="button"
                             onClick={() => setOpen(false)}
                             aria-label="Đóng"
-                            className="rounded-full p-0.5 text-[var(--faint)] transition-colors hover:text-[var(--ink)]"
+                            className="flex h-11 w-11 items-center justify-center rounded-button text-[var(--faint)] transition-colors hover:text-[var(--ink)]"
                         >
                             <X size={14} />
                         </button>

@@ -33,7 +33,7 @@ const learningController = {
   },
 
   // ==========================================
-  // Enroll in a free course
+  // Legacy registration endpoint; approval is required for every course
   // POST /learning/courses/:courseId/enroll
   // ==========================================
 
@@ -42,7 +42,7 @@ const learningController = {
       const { courseId } = req.params;
       const studentId = req.user.id;
 
-      const enrollment =
+      const request =
         await learningService.enrollFreeCourse({
           courseId,
           studentId,
@@ -50,8 +50,8 @@ const learningController = {
 
       return res.status(200).json({
         success: true,
-        message: "Đã mở khóa học miễn phí.",
-        data: { enrollment },
+        message: "Đã gửi yêu cầu đăng ký. Vui lòng chờ giáo viên duyệt.",
+        data: { request },
       });
     } catch (error) {
       next(error);

@@ -203,17 +203,11 @@ const LessonCreatePage = () => {
             nextErrors.title = "Vui lòng nhập tên bài học.";
         }
 
-        if (!form.videoFile) {
-            nextErrors.video = "Vui lòng chọn video cho bài học.";
-        }
-
         setErrors(nextErrors);
 
         if (Object.keys(nextErrors).length > 0) {
             const firstInvalid = document.getElementById(
-                nextErrors.title
-                    ? "lesson-title"
-                    : "lesson-video"
+                "lesson-title"
             );
 
             firstInvalid?.scrollIntoView({
@@ -253,10 +247,9 @@ const LessonCreatePage = () => {
                 String(form.isFree)
             );
 
-            formData.append(
-                "video",
-                form.videoFile
-            );
+            if (form.videoFile) {
+                formData.append("video", form.videoFile);
+            }
 
             // ==================================
             // Create lesson
@@ -596,8 +589,8 @@ const LessonCreatePage = () => {
 
                             Video bài học
 
-                            <span className="text-[var(--danger)]">
-                                *
+                            <span className="text-xs font-normal text-[var(--muted)]">
+                                (không bắt buộc)
                             </span>
                         </h2>
 
@@ -606,7 +599,7 @@ const LessonCreatePage = () => {
                         </p>
 
                         <p className="mt-1 text-xs text-[var(--faint)]">
-                            Thời lượng video sẽ được hệ thống tự động xác định.
+                            Có thể tạo bài không có video và thêm tài liệu, câu hỏi sau. Học sinh chỉ thấy video khi bạn tải lên.
                         </p>
                     </div>
 
@@ -742,8 +735,8 @@ const LessonCreatePage = () => {
                                             }
                                             className="
                                                 flex
-                                                h-8
-                                                w-8
+                                                h-11
+                                                w-11
                                                 shrink-0
                                                 items-center
                                                 justify-center
@@ -754,6 +747,7 @@ const LessonCreatePage = () => {
                                                 hover:text-[var(--danger)]
                                             "
                                             title="Xóa video"
+                                            aria-label="Xóa video"
                                         >
                                             <Trash2 size={16} />
                                         </button>
@@ -822,14 +816,6 @@ const LessonCreatePage = () => {
                         </div>
                     )}
 
-                    {errors.video && (
-                        <p
-                            id="lesson-video-error"
-                            className="mt-2 text-xs text-[var(--danger)]"
-                        >
-                            {errors.video}
-                        </p>
-                    )}
                 </section>
 
                 {/* ==================================
@@ -848,6 +834,7 @@ const LessonCreatePage = () => {
                         to=".."
                         relative="path"
                         className="
+                            min-h-11
                             inline-flex
                             items-center
                             justify-center
@@ -871,6 +858,7 @@ const LessonCreatePage = () => {
                         type="submit"
                         disabled={saving}
                         className="
+                            min-h-11
                             inline-flex
                             items-center
                             justify-center
@@ -888,7 +876,9 @@ const LessonCreatePage = () => {
                         "
                     >
                         {saving
-                            ? uploadProgress >= 100
+                            ? !form.videoFile
+                                ? "Đang tạo bài học..."
+                                : uploadProgress >= 100
                                 ? "Đang xử lý..."
                                 : `Đang tải ${uploadProgress}%...`
                             : "Tạo bài học"}

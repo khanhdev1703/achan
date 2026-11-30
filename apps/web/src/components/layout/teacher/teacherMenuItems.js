@@ -1,12 +1,16 @@
-import {
-    BookOpen,
-    UserRound,
-} from "lucide-react";
+import { BookOpen, Inbox, UserRound } from "lucide-react";
 
 const teacherMenuItems = [
     {
         section: "Giảng dạy",
         items: [
+            {
+                label: "Yêu cầu học",
+                path: "/teacher/notifications",
+                icon: Inbox,
+                end: true,
+                isShowMenu: true,
+            },
             {
                 label: "Khóa học",
                 path: "/teacher/courses",

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
     Check,
@@ -85,18 +85,13 @@ const QuizForm = ({
         createInitialForm(quiz)
     );
     const [error, setError] = useState("");
-    const [, refresh] = useReducer((version) => version + 1, 0);
 
-    const baselineRef = useRef(null);
-
-    if (baselineRef.current === null) {
-        baselineRef.current = JSON.stringify(
-            buildPayload(createInitialForm(quiz))
-        );
-    }
+    const [baseline, setBaseline] = useState(() =>
+        JSON.stringify(buildPayload(createInitialForm(quiz)))
+    );
 
     const payload = buildPayload(form);
-    const dirty = JSON.stringify(payload) !== baselineRef.current;
+    const dirty = JSON.stringify(payload) !== baseline;
 
     useEffect(() => {
         onChange?.(payload, dirty);
@@ -293,8 +288,7 @@ const QuizForm = ({
         const saved = await onSubmit(payload);
 
         if (saved) {
-            baselineRef.current = JSON.stringify(payload);
-            refresh();
+            setBaseline(JSON.stringify(payload));
         }
     };
 
@@ -303,10 +297,7 @@ const QuizForm = ({
 
         setForm(initial);
         setError("");
-        baselineRef.current = JSON.stringify(
-            buildPayload(initial)
-        );
-        refresh();
+        setBaseline(JSON.stringify(buildPayload(initial)));
     };
 
     return (

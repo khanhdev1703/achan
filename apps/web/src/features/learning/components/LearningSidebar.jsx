@@ -26,10 +26,10 @@ const LearningSidebar = ({
             : 0;
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-            <div className="border-b border-[var(--line)] px-4 py-4">
+        <section aria-label="Danh sách bài học" className="learning-panel overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
+            <div className="learning-panel-heading border-b border-[var(--line)] px-3.5 py-3">
                 <div className="flex items-center gap-2">
-                    <h2 className="min-w-0 flex-1 text-[14px] font-semibold text-[var(--ink)]">
+                    <h2 className="min-w-0 flex-1 text-[14px] font-bold text-[var(--ink)]">
                         Nội dung khóa học
                     </h2>
 
@@ -45,7 +45,7 @@ const LearningSidebar = ({
 
                 <div className="mt-1 flex items-center justify-between text-[12px]">
                     <span className="text-[var(--muted)]">
-                        {completedCount}/{totalLessons} bài
+                        {completedCount}/{totalLessons} bài hoàn thành
                     </span>
 
                     <span
@@ -80,7 +80,7 @@ const LearningSidebar = ({
                 </div>
             </div>
 
-            <div className="max-h-[max(160px,calc(100dvh-430px))] overflow-y-auto overscroll-contain">
+            <div className="max-h-[min(45dvh,420px)] overflow-y-auto overscroll-contain">
                 <LessonList
                     lessons={lessons}
                     selectedLessonId={selectedLessonId}

@@ -30,9 +30,6 @@ const StudentCoursesPage = lazy(
 const StudentCourseDetailPage = lazy(
     () => import("@/features/courses/student/StudentCourseDetailPage.jsx")
 );
-const CertificatePage = lazy(
-    () => import("@/features/certificates/pages/CertificatePage.jsx")
-);
 const ExplorePage = lazy(
     () => import("@/features/courses/explore/ExplorePage.jsx")
 );
@@ -145,11 +142,6 @@ const AppRoute = () => {
                             <Route
                                 path="courses/:courseId"
                                 element={<StudentCourseDetailPage />}
-                            />
-
-                            <Route
-                                path="courses/:courseId/certificate"
-                                element={<CertificatePage />}
                             />
 
                             <Route

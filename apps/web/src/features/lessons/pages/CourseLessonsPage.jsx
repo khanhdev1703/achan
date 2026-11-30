@@ -5,6 +5,7 @@ import {
     ChevronUp,
     Clock3,
     Plus,
+    Trash2,
 } from "lucide-react";
 
 import {
@@ -20,12 +21,14 @@ import {
 import lessonApi from "@/features/lessons/api.js";
 import appToast from "@/lib/toast.js";
 import formatTime from "@/lib/format/formatTime.js";
+import DeleteLessonDialog from "@/features/lessons/components/DeleteLessonDialog.jsx";
 
 const CourseLessonsPage = () => {
     const { courseId } = useParams();
 
     const [lessons, setLessons] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [lessonToDelete, setLessonToDelete] = useState(null);
 
     // Lesson đang reorder
     const [reorderingId, setReorderingId] = useState(null);
@@ -85,7 +88,7 @@ const CourseLessonsPage = () => {
         direction
     ) => {
         if (
-            reorderingId ||
+            reorderingId || lessonToDelete ||
             index < 0 ||
             index >= lessons.length
         ) {
@@ -154,6 +157,13 @@ const CourseLessonsPage = () => {
         }
     };
 
+    const handleDeleted = (deletedLesson) => {
+        setLessons((previous) => previous
+            .filter((lesson) => lesson.id !== deletedLesson.id)
+            .map((lesson, index) => ({ ...lesson, order: index + 1 })));
+        setLessonToDelete(null);
+    };
+
     // ==========================================
     // Loading
     // ==========================================
@@ -206,7 +216,7 @@ const CourseLessonsPage = () => {
                         <Link
                             to="create"
                             className={[
-                                "group inline-flex shrink-0 items-center gap-1.5",
+                                "group inline-flex min-h-11 shrink-0 items-center gap-1.5",
                                 "rounded-xl",
                                 "bg-[var(--solid)]",
                                 "px-3 py-2",
@@ -262,7 +272,7 @@ const CourseLessonsPage = () => {
                             <Link
                                 to="create"
                                 className={[
-                                    "mt-5 inline-flex items-center",
+                                    "mt-5 inline-flex min-h-11 items-center",
                                     "rounded-xl",
                                     "bg-[var(--solid)]",
                                     "px-4 py-2.5",
@@ -298,7 +308,7 @@ const CourseLessonsPage = () => {
                                 {lessons.map(
                                     (lesson, index) => {
                                         const hasDuration =
-                                            lesson.duration !==
+                                            lesson.video && lesson.duration !==
                                             null &&
                                             lesson.duration !==
                                             undefined;
@@ -363,7 +373,7 @@ const CourseLessonsPage = () => {
                                                     to={
                                                         lesson.id
                                                     }
-                                                    className="min-w-0 flex-1 py-1 focus:outline-none"
+                                                    className="min-h-11 min-w-0 flex-1 py-1"
                                                 >
                                                     <h3
                                                         title={
@@ -385,6 +395,8 @@ const CourseLessonsPage = () => {
                                                     </h3>
 
                                                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                        {!lesson.video && <span className="text-xs text-[var(--muted)]">Không có video</span>}
+                                                        {lesson.isFree && <span className="rounded-full bg-[var(--success-soft)] px-2 py-1 text-xs font-semibold text-[var(--success)]">Miễn phí</span>}
                                                         {hasDuration && (
                                                             <span className="inline-flex items-center gap-1 text-[12px] font-medium tabular-nums text-[var(--muted)] sm:text-[12px]">
                                                                 <Clock3
@@ -409,11 +421,16 @@ const CourseLessonsPage = () => {
                                                 <div className="flex shrink-0 items-center gap-2 sm:gap-3 sm:pl-3">
                                                     {/* Free badge */}
 
-                                                    {lesson.isFree && (
-                                                        <span className="rounded-full bg-[var(--success-soft)] px-2 py-1 text-[12px] font-semibold whitespace-nowrap text-[var(--success)] sm:text-[12px]">
-                                                            Miễn phí
-                                                        </span>
-                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        disabled={Boolean(reorderingId) || Boolean(lessonToDelete)}
+                                                        onClick={() => setLessonToDelete(lesson)}
+                                                        aria-label={`Xóa bài học ${lesson.title}`}
+                                                        title="Xóa bài học"
+                                                        className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--danger)] transition hover:bg-[var(--danger-soft)] disabled:opacity-50"
+                                                    >
+                                                        <Trash2 size={18} aria-hidden="true" />
+                                                    </button>
 
                                                     {/* Reorder */}
 
@@ -513,6 +530,11 @@ const CourseLessonsPage = () => {
                     </div>
                 )}
             </div>
+            {lessonToDelete && <DeleteLessonDialog
+                lesson={lessonToDelete}
+                onClose={() => setLessonToDelete(null)}
+                onDeleted={handleDeleted}
+            />}
         </div>
     );
 };

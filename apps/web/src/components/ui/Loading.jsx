@@ -91,7 +91,7 @@ const Loading = ({
                 {/* Brand */}
                 <div className="mt-5 text-center">
                     <h2 className="text-[17px] font-bold tracking-tight text-[var(--ink)]">
-                        Stady
+                        Achan
                     </h2>
 
                     <p className="mt-1 text-[12px] text-[var(--muted)]">

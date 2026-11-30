@@ -1,15 +1,22 @@
 // src/pages/student/courses/StudentCourseCard.jsx
 
+import { useState } from "react";
+
 import {
-  ArrowRight,
-  Award,
   BookOpen,
+  CalendarDays,
+  CircleCheck,
   CircleHelp,
+  Clock3,
   LockKeyhole,
+  Medal,
   Play,
+  RotateCcw,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+
+import CertificateModal from "@/features/certificates/components/CertificateModal.jsx";
 
 import formatDate from "@/lib/format/formatDate.js";
 import getUrl from "@/lib/getUrl.js";
@@ -28,6 +35,7 @@ const getRemainingDays = (expiresAt) => {
 
 const StudentCourseCard = ({ enrollment }) => {
   const course = enrollment?.course;
+  const [certificateOpen, setCertificateOpen] = useState(false);
 
   if (!course) {
     return null;
@@ -96,9 +104,11 @@ const StudentCourseCard = ({ enrollment }) => {
     remainingDays <= 7;
 
   const courseUrl = `/student/courses/${course.id}`;
+  const levelLabel = course.title?.match(/\b[A-C][12]\b/i)?.[0]?.toUpperCase()
+    ?? (/cơ bản|cho người mới|sơ cấp|nhập môn/i.test(course.title ?? "") ? "Cơ bản" : null);
 
   return (
-    <article className="flex gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm transition-colors hover:border-[var(--brand)] sm:gap-4 sm:p-4">
+    <article className="grid grid-cols-1 gap-3 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-card transition-colors hover:border-[var(--brand)]/40 sm:grid-cols-[minmax(120px,28%)_minmax(0,1fr)] sm:gap-4 sm:p-4">
       <Link
         to={canOpen ? courseUrl : "#"}
         onClick={(event) => {
@@ -108,15 +118,18 @@ const StudentCourseCard = ({ enrollment }) => {
         }}
         aria-hidden="true"
         tabIndex={-1}
-        className="relative h-[88px] w-[108px] shrink-0 overflow-hidden rounded-xl bg-[var(--brand-soft)] sm:h-[104px] sm:w-[136px]"
+        className="relative aspect-video w-full overflow-hidden rounded-xl bg-[var(--brand-soft)] sm:aspect-auto sm:min-h-36 sm:w-auto sm:self-stretch sm:rounded-2xl"
       >
         {course.thumbnail ? (
           <>
             <img
               src={getUrl(course.thumbnail)}
               alt=""
+              width={640}
+              height={360}
               loading="lazy"
-              className="h-full w-full object-cover"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
             />
 
             {!canOpen && (
@@ -126,7 +139,7 @@ const StudentCourseCard = ({ enrollment }) => {
         ) : (
           <span
             className={[
-              "flex h-full w-full items-center justify-center",
+              "absolute inset-0 flex items-center justify-center bg-linear-to-br from-[var(--brand-soft)] to-[var(--brand-tint)]",
               canOpen
                 ? "text-[var(--brand-text)]"
                 : "text-[var(--muted)]",
@@ -149,6 +162,11 @@ const StudentCourseCard = ({ enrollment }) => {
             </span>
           </span>
         )}
+        {levelLabel && (
+          <span className={`absolute bottom-2 left-2 max-w-[calc(100%_-_1rem)] truncate rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-bold leading-4 shadow-xs backdrop-blur-sm sm:text-[13px] ${isCompleted ? "text-[#0f6b45]" : "text-[#0f172a]"}`}>
+            {levelLabel}
+          </span>
+        )}
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -159,11 +177,12 @@ const StudentCourseCard = ({ enrollment }) => {
               event.preventDefault();
             }
           }}
-          className="min-w-0"
+          aria-label={course.title}
+          className="flex min-h-11 min-w-0 flex-col items-stretch"
         >
           <h2
             className={[
-              "line-clamp-2 text-[14px] font-semibold leading-5 tracking-tight text-[var(--ink)] sm:text-[15px]",
+              "line-clamp-2 text-[14px] font-semibold leading-5 tracking-tight text-[var(--ink)] sm:text-[16px] sm:leading-6",
               canOpen
                 ? "transition-colors hover:text-[var(--brand-text)]"
                 : "",
@@ -172,26 +191,32 @@ const StudentCourseCard = ({ enrollment }) => {
           >
             {course.title}
           </h2>
+          <div className="mt-1 flex items-center justify-between gap-2 text-[12px] font-medium leading-5 sm:text-[13px]">
+            <span className={isCompleted ? "text-[var(--success)]" : "text-[var(--muted)]"}>
+              {completedLessons}/{totalLessons} bài
+            </span>
+
+            <span
+              className={[
+                "font-semibold tabular-nums",
+                isCompleted
+                  ? "text-[var(--success)]"
+                  : "text-[var(--brand-text)]",
+              ].join(" ")}
+            >
+              {progress}%
+            </span>
+          </div>
         </Link>
 
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px] font-medium">
-          <span className="text-[var(--muted)]">
-            {completedLessons}/{totalLessons} bài
-          </span>
-
-          <span
-            className={[
-              "tabular-nums",
-              isCompleted
-                ? "text-[var(--success)]"
-                : "text-[var(--brand-text)]",
-            ].join(" ")}
-          >
-            {progress}%
-          </span>
-        </div>
-
-        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--brand-soft)]">
+        <div
+          role="progressbar"
+          aria-label={`Tiến độ ${course.title}`}
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--brand-soft)] sm:h-2"
+        >
           <div
             className={[
               "h-full rounded-full transition-all duration-300",
@@ -203,42 +228,52 @@ const StudentCourseCard = ({ enrollment }) => {
           />
         </div>
 
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] leading-5">
-          <span className={["font-medium", statusTone].join(" ")}>
-            {statusLabel}
-          </span>
-
-          {enrollment?.expiresAt && (
-            <span
-              className={
-                isExpired || expiringSoon
-                  ? "text-[var(--accent)]"
-                  : "text-[var(--muted)]"
-              }
-            >
-              ·{" "}
-              {isExpired
-                ? formatDate(enrollment.expiresAt)
-                : `Hạn ${formatDate(enrollment.expiresAt)}`}
-              {expiringSoon
-                ? ` (còn ${remainingDays} ngày)`
-                : ""}
-            </span>
+        <div className="mt-2 flex items-start gap-1.5 text-[12px] leading-5 sm:text-[13px]">
+          {isCompleted && !isExpired ? (
+            <CircleCheck size={16} fill="var(--success)" stroke="var(--surface)" aria-hidden="true" className="mt-0.5 shrink-0" />
+          ) : isLocked ? (
+            <LockKeyhole size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--muted)]" />
+          ) : hasStarted && !isExpired ? (
+            <Clock3 size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--muted)]" />
+          ) : (
+            <CalendarDays size={15} aria-hidden="true" className={`mt-0.5 shrink-0 ${isExpired ? "text-[var(--accent)]" : "text-[var(--muted)]"}`} />
           )}
-        </p>
+
+          <p className="min-w-0">
+            <span className={["font-medium", statusTone].join(" ")}>
+              {statusLabel}
+            </span>
+
+            {enrollment?.expiresAt && (
+              <span
+                className={[
+                  "ml-1 inline-block",
+                  isExpired || expiringSoon
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--muted)]",
+                ].join(" ")}
+              >
+                ·{" "}
+                {isExpired
+                  ? formatDate(enrollment.expiresAt)
+                  : `Hạn ${formatDate(enrollment.expiresAt)}`}
+                {expiringSoon
+                  ? ` (còn ${remainingDays} ngày)`
+                  : ""}
+              </span>
+            )}
+          </p>
+        </div>
 
         <div className="mt-auto flex items-center gap-2 pt-2">
           {isExpired ? (
-            <Link
-              to="/student/profile/help"
-              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 text-[13px] font-semibold text-[var(--accent)]"
-            >
+            <span className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[13px] font-semibold text-[var(--muted)]">
               <CircleHelp size={14} />
 
               <span className="truncate">
-                Liên hệ gia hạn
+                Nhờ giáo viên gia hạn
               </span>
-            </Link>
+            </span>
           ) : isLocked ? (
             <span className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-[var(--surface-2)] px-3 text-[13px] font-semibold text-[var(--muted)]">
               Tạm khoá
@@ -247,7 +282,7 @@ const StudentCourseCard = ({ enrollment }) => {
             <Link
               to={courseUrl}
               className={[
-                "inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition",
+                "inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition sm:text-[14px]",
                 isCompleted
                   ? "bg-[var(--success-soft)] text-[var(--success)] hover:bg-[var(--success-soft)]"
                   : "bg-[var(--brand-solid)] text-white hover:bg-[var(--brand-solid-hover)]",
@@ -255,30 +290,40 @@ const StudentCourseCard = ({ enrollment }) => {
             >
               {!isCompleted && (
                 <Play
-                  size={13}
+                  size={15}
                   strokeWidth={2.2}
                   fill="currentColor"
+                  aria-hidden="true"
                 />
               )}
 
               <span className="truncate">{actionLabel}</span>
 
-              <ArrowRight size={14} strokeWidth={2.2} />
+              {isCompleted && (
+                <RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />
+              )}
             </Link>
           )}
 
           {canViewCertificate && (
-            <Link
-              to={`${courseUrl}/certificate`}
-              aria-label="Xem chứng nhận"
-              title="Xem chứng nhận"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--brand-soft)] bg-[var(--brand-tint)] text-[var(--brand-text)] transition hover:bg-[var(--brand-soft)]"
+            <button
+              type="button"
+              onClick={() => setCertificateOpen(true)}
+              aria-label="Xem chứng chỉ"
+              title="Xem chứng chỉ"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--success)]/20 bg-[var(--success-soft)] text-[var(--success)] transition hover:border-[var(--success)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--success)]"
             >
-              <Award size={17} strokeWidth={2} />
-            </Link>
+              <Medal size={21} strokeWidth={1.8} aria-hidden="true" />
+            </button>
           )}
         </div>
       </div>
+
+      <CertificateModal
+        open={certificateOpen}
+        courseId={course.id}
+        onClose={() => setCertificateOpen(false)}
+      />
     </article>
   );
 };

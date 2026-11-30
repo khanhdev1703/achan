@@ -1,4 +1,4 @@
-name: Deploy Stady
+name: Deploy Achan
 
 on:
    push:
@@ -12,26 +12,26 @@ jobs:
       steps:
          - name: Update source code
            run: |
-              cd /home/fire-linux/studia
+              cd /home/fire-linux/achan
               git fetch origin main
               git reset --hard origin/main
 
          - name: Deploy Frontend
            run: |
-              cd /home/fire-linux/studia/apps/web
+              cd /home/fire-linux/achan/apps/web
               npm ci
               npm run build
 
          - name: Deploy Backend
            run: |
-              cd /home/fire-linux/studia/apps/api
+              cd /home/fire-linux/achan/apps/api
               npm ci
               npm run prisma:generate
               npm run prisma:push
 
          - name: Restart Backend
            run: |
-              pm2 restart stady-api
+              pm2 restart achan-api
 
          - name: Health Check
            shell: bash
@@ -52,4 +52,4 @@ jobs:
 
          - name: PM2 Status
            run: |
-              pm2 status stady-api
+              pm2 status achan-api

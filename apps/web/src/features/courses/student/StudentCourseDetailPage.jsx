@@ -7,12 +7,7 @@ import {
 
 import {
   AlertCircle,
-  Award,
   BookOpen,
-  CheckCircle2,
-  ChevronRight,
-  Circle,
-  Clock3,
 } from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
@@ -20,19 +15,22 @@ import { useNavigate, useParams } from "react-router-dom";
 import learningApi from "@/features/learning/api.js";
 import documentApi from "@/features/documents/api.js";
 
-import formatDuration from "@/lib/format/formatDuration.js";
 import appToast from "@/lib/toast.js";
 
+import LessonStudyPanel from "@/features/learning/components/LessonStudyPanel.jsx";
+import LessonWatchDetails from "@/features/learning/components/LessonWatchDetails.jsx";
+import LessonDocumentsPanel from "@/features/documents/components/LessonDocumentsPanel.jsx";
 import LearningHeader from "@/features/learning/components/LearningHeader.jsx";
 import LearningVideo from "@/features/learning/components/LearningVideo.jsx";
 import LearningSidebar from "@/features/learning/components/LearningSidebar.jsx";
 import LessonDrawer from "@/features/learning/components/LessonDrawer.jsx";
 import LessonNavigation from "@/features/learning/components/LessonNavigation.jsx";
 import useLessonStudyTimer from "@/features/learning/hooks/useLessonStudyTimer.js";
-import DocumentCard from "@/features/documents/components/DocumentCard.jsx";
 import QuizCard from "@/features/quizzes/components/QuizCard.jsx";
 import QuizRunner from "@/features/quizzes/components/QuizRunner.jsx";
 import CourseCompletionCelebration from "@/features/learning/components/CourseCompletionCelebration.jsx";
+import CertificateModal from "@/features/certificates/components/CertificateModal.jsx";
+import "@/features/learning/components/learning-page.css";
 
 const getErrorMessage = (error, fallback) => {
   const status = error?.response?.status;
@@ -53,8 +51,6 @@ const StudentCourseDetailPage = () => {
   const navigate = useNavigate();
 
   const contentRef = useRef(null);
-  const videoWrapRef = useRef(null);
-  const navWrapRef = useRef(null);
 
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
@@ -68,11 +64,7 @@ const StudentCourseDetailPage = () => {
   const [switchingLessonId, setSwitchingLessonId] =
     useState(null);
   const [quizOpen, setQuizOpen] = useState(false);
-
-  // Thanh "Bài tiếp theo" chỉ hiện khi video đã cuộn khỏi màn hình
-  // và khối chuyển bài ở cuối trang chưa xuất hiện.
-  const [isVideoVisible, setIsVideoVisible] = useState(true);
-  const [isNavVisible, setIsNavVisible] = useState(false);
+  const closeLessonDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useLessonStudyTimer(selectedLesson?.id ?? null);
 
@@ -359,6 +351,8 @@ const StudentCourseDetailPage = () => {
     useState(false);
   const [celebrationOpen, setCelebrationOpen] =
     useState(false);
+  const [certificateOpen, setCertificateOpen] =
+    useState(false);
 
   useEffect(() => {
     if (!course || lessons.length === 0) return;
@@ -501,41 +495,10 @@ const StudentCourseDetailPage = () => {
     }
   };
 
-  // ==========================================
-  // Quan sát vị trí video / khối chuyển bài
-  // ==========================================
-
-  useEffect(() => {
-    const videoEl = videoWrapRef.current;
-    const navEl = navWrapRef.current;
-
-    if (!videoEl || !navEl) {
-      setIsVideoVisible(!videoEl);
-      setIsNavVisible(Boolean(navEl));
-
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.target === videoEl) {
-            setIsVideoVisible(entry.isIntersecting);
-          }
-
-          if (entry.target === navEl) {
-            setIsNavVisible(entry.isIntersecting);
-          }
-        });
-      },
-      { threshold: 0 }
-    );
-
-    observer.observe(videoEl);
-    observer.observe(navEl);
-
-    return () => observer.disconnect();
-  }, [selectedLesson?.id, switchingLessonId]);
+  const handleOpenQuiz = () => {
+    contentRef.current?.querySelector("video")?.pause();
+    setQuizOpen(true);
+  };
 
   // ==========================================
   // Loading / error / not found
@@ -600,10 +563,6 @@ const StudentCourseDetailPage = () => {
 
   const isSwitchingLesson = Boolean(switchingLessonId);
 
-  const isCourseCompleted =
-    lessons.length > 0 &&
-    lessons.every((lesson) => lesson.isCompleted);
-
   const videoProgressPercent =
     selectedLesson?.videoDurationSeconds > 0
       ? Math.min(
@@ -626,16 +585,8 @@ const StudentCourseDetailPage = () => {
     selectedLesson.quiz.bestScore >=
     selectedLesson.quiz.passingScore;
 
-  const showNextBar =
-    Boolean(nextLesson) &&
-    !isVideoVisible &&
-    !isNavVisible &&
-    !isSwitchingLesson &&
-    !drawerOpen &&
-    !quizOpen;
-
   return (
-    <div className="min-h-full bg-[var(--surface-3)]">
+    <div className={`learning-page min-h-full ${selectedLesson ? "learning-watch-page" : ""}`}>
       <LearningHeader
         courseTitle={course.title}
         currentLessonNumber={
@@ -644,50 +595,18 @@ const StudentCourseDetailPage = () => {
         lessonCount={lessons.length}
         onBack={() => navigate("/student/courses")}
         onOpenLessons={() => setDrawerOpen(true)}
+        lessonsOpen={drawerOpen}
       />
 
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        {isCourseCompleted && (
-          <section className="mb-4 flex flex-col gap-3 rounded-2xl border border-[var(--brand-soft)] bg-[var(--brand-tint)] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--brand-solid)]">
-                <Award size={20} strokeWidth={1.8} />
-              </span>
-
-              <div className="min-w-0">
-                <p className="text-[14px] font-semibold leading-5 text-[var(--ink)]">
-                  Bạn đã hoàn thành khóa học
-                </p>
-
-                <p className="mt-0.5 text-[12px] leading-5 text-[var(--muted)]">
-                  Nhận chứng nhận để lưu lại thành quả của mình.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                navigate(
-                  `/student/courses/${courseId}/certificate`
-                )
-              }
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--brand-solid)] px-5 text-[13px] font-semibold text-white transition hover:bg-[var(--brand-solid-hover)]"
-            >
-              <Award size={16} />
-              Xem chứng nhận
-            </button>
-          </section>
-        )}
-
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
+      <div className="learning-page-body mx-auto w-full max-w-[1440px] px-4 pb-6 pt-0 sm:px-6 sm:pb-8 sm:pt-2 lg:px-8">
+        <div className="learning-page-grid xl:grid xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-6">
           <div
             ref={contentRef}
             aria-busy={isSwitchingLesson}
-            className="min-w-0 scroll-mt-20 space-y-4 pb-4"
+            className="learning-lesson-column min-w-0 scroll-mt-[calc(var(--learning-header-height,96px)_+_0.75rem)] space-y-4 pb-4"
           >
             {!selectedLesson ? (
-              <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-14 text-center shadow-sm">
+              <section className="learning-panel rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-14 text-center shadow-sm">
                 <div className="brand-tile mx-auto flex h-14 w-14 items-center justify-center rounded-2xl">
                   <BookOpen size={24} strokeWidth={1.7} />
                 </div>
@@ -734,239 +653,94 @@ const StudentCourseDetailPage = () => {
               <LessonSwitchSkeleton />
             ) : (
               <>
-                <div ref={videoWrapRef}>
-                  <LearningVideo
-                    lesson={selectedLesson}
-                    poster={course.thumbnail}
-                    onProgress={(payload) =>
-                      handleVideoProgress(
-                        selectedLesson.id,
-                        payload
-                      )
-                    }
-                  />
-                </div>
-
-                {/* Thông tin bài học */}
-                <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-                  <div className="p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-7 items-center rounded-lg bg-[var(--brand-soft)] px-2.5 text-[13px] font-semibold tabular-nums text-[var(--brand-text)]">
-                        Bài{" "}
-                        {String(
-                          selectedLesson.order ?? 0
-                        ).padStart(2, "0")}
-                      </span>
-
-                      {selectedLesson.duration != null && (
-                        <span className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 text-[13px] font-medium text-[var(--muted)]">
-                          <Clock3 size={13} />
-
-                          {formatDuration(
-                            selectedLesson.duration
-                          )}
-                        </span>
-                      )}
-
-                      {selectedLesson.isCompleted ? (
-                        <span className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--success-soft)] px-2.5 text-[13px] font-semibold text-[var(--success)]">
-                          <CheckCircle2 size={13} />
-                          Đã hoàn thành
-                        </span>
-                      ) : (
-                        <span className="inline-flex h-7 items-center rounded-full bg-[var(--brand-tint)] px-2.5 text-[13px] font-medium text-[var(--brand-text)]">
-                          Đang học
-                        </span>
-                      )}
-                    </div>
-
-                    <h1 className="mt-3 text-lg font-semibold leading-7 tracking-tight text-[var(--ink)] sm:text-xl">
-                      {selectedLesson.title}
-                    </h1>
-
-                    {selectedLesson.description && (
-                      <p className="mt-2 whitespace-pre-line text-[14px] leading-7 text-[var(--muted)]">
-                        {selectedLesson.description}
-                      </p>
-                    )}
-
-                    {!selectedLesson.isCompleted &&
-                      selectedLesson.quiz
-                        ?.requiresPassForCompletion && (
-                        <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface-3)] px-3 py-3">
-                          <p className="text-[12px] font-semibold text-[var(--ink)]">
-                            Điều kiện hoàn thành bài
-                          </p>
-
-                          <ul className="mt-2 space-y-2 text-[12px] leading-5 text-[var(--muted)]">
-                            {selectedLesson.video && (
-                              <li className="flex items-start gap-2">
-                                {videoWatched ? (
-                                  <CheckCircle2
-                                    size={15}
-                                    className="mt-0.5 shrink-0 text-[var(--success)]"
-                                  />
-                                ) : (
-                                  <Circle
-                                    size={15}
-                                    className="mt-0.5 shrink-0 text-[var(--faint)]"
-                                  />
-                                )}
-
-                                <span>
-                                  Xem ít nhất 90% video
-                                  {!videoWatched &&
-                                    videoProgressPercent >
-                                    0 && (
-                                      <span className="text-[var(--faint)]">
-                                        {" "}
-                                        (đã xem{" "}
-                                        {videoProgressPercent}
-                                        %)
-                                      </span>
-                                    )}
-                                </span>
-                              </li>
-                            )}
-
-                            <li className="flex items-start gap-2">
-                              {quizPassed ? (
-                                <CheckCircle2
-                                  size={15}
-                                  className="mt-0.5 shrink-0 text-[var(--success)]"
-                                />
-                              ) : (
-                                <Circle
-                                  size={15}
-                                  className="mt-0.5 shrink-0 text-[var(--faint)]"
-                                />
-                              )}
-
-                              <span>
-                                Đạt bài ôn tập (tối thiểu{" "}
-                                {
-                                  selectedLesson.quiz
-                                    .passingScore
-                                }
-                                %)
-                              </span>
-                            </li>
-                          </ul>
-                        </div>
-                      )}
-                  </div>
-                </section>
-
-                {/* Trắc nghiệm ôn tập (mobile/tablet) */}
-                {selectedLesson.quiz && (
-                  <div className="lg:hidden">
-                    <QuizCard
-                      quiz={selectedLesson.quiz}
-                      onStart={() => setQuizOpen(true)}
+                {selectedLesson.video && (
+                  <div className="learning-video-bleed">
+                    <LearningVideo
+                      lesson={selectedLesson}
+                      poster={course.thumbnail}
+                      previousLesson={previousLesson}
+                      nextLesson={nextLesson}
+                      onSelectLesson={handleSelectLesson}
+                      onProgress={(payload) =>
+                        handleVideoProgress(
+                          selectedLesson.id,
+                          payload
+                        )
+                      }
                     />
                   </div>
                 )}
 
-                {/* Tài liệu */}
-                {selectedLesson.documents?.length > 0 && (
-                  <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-                    <div className="flex items-center justify-between border-b border-[var(--surface-2)] px-4 py-3.5 sm:px-5">
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-[13px] font-semibold text-[var(--ink)]">
-                          Tài liệu bài học
-                        </h2>
+                <LessonWatchDetails
+                  key={selectedLesson.id}
+                  lesson={selectedLesson}
+                  videoWatched={videoWatched}
+                  videoProgressPercent={videoProgressPercent}
+                  quizPassed={quizPassed}
+                  onDownload={handleDownloadDocument}
+                  onOpenQuiz={handleOpenQuiz}
+                />
 
-                        <span className="rounded-md bg-[var(--brand-soft)] px-1.5 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--brand-text)]">
-                          {selectedLesson.documents.length}
-                        </span>
-                      </div>
-                    </div>
+                <div className="hidden sm:block">
+                  <LessonStudyPanel
+                    key={selectedLesson.id}
+                    lesson={selectedLesson}
+                    videoWatched={videoWatched}
+                    videoProgressPercent={videoProgressPercent}
+                    quizPassed={quizPassed}
+                  />
+                </div>
 
-                    <div className="divide-y divide-[var(--surface-2)]">
-                      {selectedLesson.documents.map(
-                        (document) => (
-                          <DocumentCard
-                            key={document.id}
-                            document={document}
-                            onDownload={
-                              handleDownloadDocument
-                            }
-                          />
-                        )
-                      )}
-                    </div>
-                  </section>
+                <div className="hidden sm:block xl:hidden">
+                  <LessonDocumentsPanel
+                    lesson={selectedLesson}
+                    onDownload={handleDownloadDocument}
+                    busy={isSwitchingLesson}
+                  />
+                </div>
+
+                {selectedLesson.quiz && (
+                  <div className="hidden sm:block">
+                    <QuizCard quiz={selectedLesson.quiz} onStart={handleOpenQuiz} />
+                  </div>
                 )}
 
                 {/* Chuyển bài */}
-                <div ref={navWrapRef}>
+                <div className="learning-lesson-navigation hidden sm:block">
                   <LessonNavigation
                     previousLesson={previousLesson}
                     nextLesson={nextLesson}
-                    currentCompleted={selectedLesson.isCompleted}
                     busy={isSwitchingLesson}
                     onSelectLesson={handleSelectLesson}
                   />
                 </div>
-
               </>
             )}
           </div>
 
-          {/* Sidebar desktop */}
-          <aside className="mt-6 hidden lg:mt-0 lg:block lg:self-stretch">
-            <div className="sticky top-20 space-y-4">
-              <LearningSidebar
-                lessons={lessons}
-                selectedLessonId={
-                  selectedLesson?.id ?? null
-                }
-                onSelectLesson={handleSelectLesson}
-                busy={isSwitchingLesson}
-              />
-
-              {selectedLesson?.quiz && (
-                <QuizCard
-                  quiz={selectedLesson.quiz}
-                  onStart={() => setQuizOpen(true)}
+          {/* Desktop keeps documents below the lesson list in the right column. */}
+          <aside className="hidden min-w-0 xl:block xl:self-stretch">
+            <div className="space-y-5 xl:sticky xl:-m-3 xl:p-3 xl:top-[calc(var(--learning-header-height,96px)_-_0.25rem)] xl:max-h-[calc(100dvh_-_var(--learning-header-height,96px)_-_0.25rem)] xl:overflow-y-auto xl:overscroll-contain">
+              <div className="hidden xl:block">
+                <LearningSidebar
+                  lessons={lessons}
+                  selectedLessonId={selectedLesson?.id ?? null}
+                  onSelectLesson={handleSelectLesson}
+                  busy={isSwitchingLesson}
                 />
-              )}
+              </div>
+
+              <LessonDocumentsPanel lesson={selectedLesson} onDownload={handleDownloadDocument} busy={isSwitchingLesson} />
             </div>
           </aside>
         </div>
       </div>
-
-      {showNextBar && nextLesson && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem_+_env(safe-area-inset-bottom))] z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-sm lg:hidden">
-          <button
-            type="button"
-            onClick={() => handleSelectLesson(nextLesson)}
-            disabled={isSwitchingLesson}
-            className="flex h-14 w-full items-center gap-3 px-4 text-left transition active:bg-[var(--surface-2)] disabled:opacity-60"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12px] font-semibold uppercase tracking-wide text-[var(--faint)]">
-                Bài tiếp theo
-              </span>
-
-              <span className="mt-0.5 block truncate text-[13px] font-semibold text-[var(--ink)]">
-                {nextLesson.title}
-              </span>
-            </span>
-
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-solid)] text-white">
-              <ChevronRight size={18} />
-            </span>
-          </button>
-        </div>
-      )}
-
       <LessonDrawer
         open={drawerOpen}
         lessons={lessons}
         selectedLessonId={selectedLesson?.id ?? null}
         onSelectLesson={handleSelectLesson}
-        onClose={() => setDrawerOpen(false)}
+        onClose={closeLessonDrawer}
         busy={isSwitchingLesson}
       />
 
@@ -989,10 +763,14 @@ const StudentCourseDetailPage = () => {
         }}
         onViewCertificate={() => {
           setCelebrationOpen(false);
-          navigate(
-            `/student/courses/${courseId}/certificate`
-          );
+          setCertificateOpen(true);
         }}
+      />
+
+      <CertificateModal
+        open={certificateOpen}
+        courseId={courseId}
+        onClose={() => setCertificateOpen(false)}
       />
     </div>
   );
@@ -1010,8 +788,8 @@ const LearningState = ({
   onBack,
 }) => {
   return (
-    <div className="flex min-h-full items-center justify-center bg-[var(--surface-3)] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-sm">
+    <div className="learning-page flex min-h-full items-center justify-center px-4 py-10">
+      <div className="learning-panel w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-sm">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-2)]">
           <Icon
             size={24}
@@ -1054,21 +832,24 @@ const LearningState = ({
 
 const LearningSkeleton = () => {
   return (
-    <div className="min-h-full bg-[var(--surface-3)]">
+    <div className="learning-page min-h-full">
       <div className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--surface)]">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-3 sm:px-5 lg:px-8">
+        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-2 px-2 sm:px-6 lg:h-16 lg:px-8">
           <div className="h-11 w-11 animate-pulse rounded-xl bg-[var(--surface-2)]" />
 
           <div className="min-w-0 flex-1 space-y-2">
             <div className="h-4 w-40 max-w-[60%] animate-pulse rounded bg-[var(--line)]" />
           </div>
+          <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--surface-2)] xl:hidden" />
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-4 pt-0 sm:px-6 sm:py-6 lg:px-8">
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-6">
           <div className="min-w-0 space-y-4">
-            <div className="aspect-video w-full animate-pulse rounded-2xl bg-[var(--line)]" />
+            <div className="learning-video-bleed">
+              <div className="aspect-video w-full animate-pulse bg-[var(--line)] sm:rounded-2xl" />
+            </div>
 
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
               <div className="h-6 w-20 animate-pulse rounded-lg bg-[var(--surface-2)]" />
@@ -1079,7 +860,7 @@ const LearningSkeleton = () => {
             </div>
           </div>
 
-          <div className="mt-6 hidden lg:mt-0 lg:block">
+          <div className="mt-6 hidden xl:mt-0 xl:block">
             <div className="h-[420px] animate-pulse rounded-2xl bg-[var(--line)]" />
           </div>
         </div>
@@ -1091,7 +872,9 @@ const LearningSkeleton = () => {
 const LessonSwitchSkeleton = () => {
   return (
     <div className="space-y-4">
-      <div className="aspect-video w-full animate-pulse rounded-2xl bg-[var(--line)] motion-reduce:animate-none" />
+      <div className="learning-video-bleed">
+        <div className="aspect-video w-full animate-pulse bg-[var(--line)] motion-reduce:animate-none sm:rounded-2xl" />
+      </div>
 
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap gap-2">

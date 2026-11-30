@@ -5,10 +5,12 @@ import { Router } from "express";
 import auth from "../../middlewares/auth.js";
 import authorize from "../../middlewares/authorize.js";
 import enrollmentController from "./enrollment.controller.js";
+import enrollmentRequestRoutes from "./enrollmentRequest.routes.js";
 
 const router = Router();
 
 router.use(auth);
+router.use(enrollmentRequestRoutes);
 
 // ==========================================
 // TEACHER

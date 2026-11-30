@@ -121,7 +121,7 @@ const RegisterPage = () => {
       <div className="relative z-10 flex min-h-[calc(100vh-3rem)] w-full items-center justify-center sm:min-h-[calc(100vh-4rem)]">
         <div className="w-full max-w-[430px]">
           {/* Card */}
-          <div className="relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_16px_45px_rgba(24,24,27,0.06)] sm:rounded-3xl sm:p-8">
+          <div className="relative overflow-hidden rounded-card border border-[var(--line)] bg-[var(--surface)] p-card-padding shadow-card sm:p-6">
             {/* Header */}
             <div className="text-center">
               <div className="mb-4 flex justify-center">
@@ -236,7 +236,7 @@ const RegisterPage = () => {
                     placeholder="Nhập mật khẩu"
                     autoComplete="new-password"
                     disabled={loading}
-                    className={`${inputClass} pl-10 pr-11`}
+                    className={`${inputClass} pl-10 pr-12`}
                   />
 
                   <button
@@ -252,7 +252,7 @@ const RegisterPage = () => {
                         ? "Ẩn mật khẩu"
                         : "Hiển thị mật khẩu"
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--faint)] transition-colors hover:text-[var(--ink-2)] disabled:cursor-not-allowed"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-[var(--faint)] transition-colors hover:text-[var(--ink-2)] disabled:cursor-not-allowed"
                   >
                     {showPassword ? (
                       <EyeOff size={17} />
@@ -295,7 +295,7 @@ const RegisterPage = () => {
                     placeholder="Nhập lại mật khẩu"
                     autoComplete="new-password"
                     disabled={loading}
-                    className={`${inputClass} pl-10 pr-11`}
+                    className={`${inputClass} pl-10 pr-12`}
                   />
 
                   <button
@@ -311,7 +311,7 @@ const RegisterPage = () => {
                         ? "Ẩn mật khẩu"
                         : "Hiển thị mật khẩu"
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--faint)] transition-colors hover:text-[var(--ink-2)] disabled:cursor-not-allowed"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-[var(--faint)] transition-colors hover:text-[var(--ink-2)] disabled:cursor-not-allowed"
                   >
                     {showConfirmPassword ? (
                       <EyeOff size={17} />
@@ -329,12 +329,12 @@ const RegisterPage = () => {
                 className={[
                   "mt-1 flex h-11 w-full",
                   "items-center justify-center",
-                  "rounded-full",
-                  "bg-[var(--solid)]",
+                  "rounded-button",
+                  "bg-[var(--brand-solid)]",
                   "px-4",
                   "text-sm font-semibold text-white",
                   "transition-colors",
-                  "hover:bg-[var(--solid-hover)]",
+                  "hover:bg-[var(--brand-solid-hover)]",
                   "focus:outline-none",
                   "focus:ring-2 focus:ring-[var(--line-strong)]",
                   "disabled:cursor-not-allowed",
@@ -348,11 +348,11 @@ const RegisterPage = () => {
             </form>
 
             {/* Login */}
-            <div className="mt-5 text-center text-xs text-[var(--muted)]">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1 text-center text-xs text-[var(--muted)]">
               Đã có tài khoản?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-[var(--brand-text)] transition-colors hover:text-[var(--brand-text)] hover:underline"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center align-middle font-semibold text-[var(--brand-text)] transition-colors hover:text-[var(--brand-text)] hover:underline"
               >
                 Đăng nhập
               </Link>

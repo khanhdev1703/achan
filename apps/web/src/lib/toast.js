@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 
-const TOAST_ID = "stady-toast";
+const TOAST_ID = "achan-toast";
 
 const toastSuccess = (message) => {
     toast.success(message, {

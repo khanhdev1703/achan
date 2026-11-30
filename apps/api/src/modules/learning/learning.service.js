@@ -1,14 +1,14 @@
 // src/modules/learning/learning.service.js
 
 import learningRepository from "./learning.repository.js";
+import enrollmentRequestService from "../enrollments/enrollmentRequest.service.js";
 import {
   buildCertificateCode,
-  buildFreeEnrollmentWindow,
   getCourseCompletionDate,
+  getCurrentStudyStreak,
   getLessonStudySeconds,
   getStudyDateKey,
   getWeekDateKeys,
-  isSelfEnrollableCourse,
   sortByRecentStudy,
 } from "./learning.helpers.js";
 
@@ -363,17 +363,21 @@ const learningService = {
     const todayKey = getStudyDateKey(now);
     const weekKeys = getWeekDateKeys(todayKey);
 
-    const [progressRows, attemptRows] = await Promise.all([
+    const [progressRows, attemptRows, activityRows] = await Promise.all([
       learningRepository.findProgressForStats(studentId),
       learningRepository.findQuizAttemptsForStats(studentId),
+      learningRepository.findStudyDatesForStats(studentId),
     ]);
 
-    const activityKeys = new Set();
+    const recordedDates = new Set(
+      activityRows.map((activity) => activity.dateKey).filter((date) => date <= todayKey)
+    );
+    const activityKeys = new Set(recordedDates);
 
     const addActivity = (value) => {
       const key = getStudyDateKey(value);
 
-      if (key) {
+      if (key && key <= todayKey) {
         activityKeys.add(key);
       }
 
@@ -384,6 +388,7 @@ const learningService = {
     let completedLessons = 0;
 
     progressRows.forEach((progress) => {
+      addActivity(progress.createdAt);
       addActivity(progress.lastAccessedAt);
       addActivity(progress.completedAt);
 
@@ -399,10 +404,18 @@ const learningService = {
       addActivity(attempt.submittedAt);
     });
 
+    // Preserve only dates the old records can prove. Earlier visits that were
+    // already overwritten cannot be reconstructed and must not be invented.
+    const missingDates = [...activityKeys].filter((date) => !recordedDates.has(date));
+    if (missingDates.length > 0) {
+      await learningRepository.recordStudyDates({ studentId, dates: missingDates });
+    }
+
     return {
       studySeconds,
       completedLessons,
       today: todayKey,
+      currentStreak: getCurrentStudyStreak(activityKeys, todayKey),
       weekActivity: weekKeys.map((date) => ({
         date,
         studied: activityKeys.has(date),
@@ -410,67 +423,25 @@ const learningService = {
     };
   },
 
+  async recordStudyActivity({ studentId, progress, previousDates = [], now = new Date() }) {
+    const todayKey = getStudyDateKey(now);
+    const dates = [
+      now,
+      progress?.createdAt,
+      progress?.lastAccessedAt,
+      progress?.completedAt,
+      ...previousDates,
+    ].map(getStudyDateKey).filter((date) => date && date <= todayKey);
+
+    await learningRepository.recordStudyDates({ studentId, dates });
+  },
+
   // ==========================================
   // Student self-enrollment for free courses
   // ==========================================
 
   async enrollFreeCourse({ courseId, studentId }) {
-    const course =
-      await learningRepository.findCourseById(courseId);
-
-    if (!course || course.isDelete) {
-      const error = new Error(
-        "Không tìm thấy khóa học."
-      );
-      error.statusCode = 404;
-      throw error;
-    }
-
-    if (!course.status) {
-      const error = new Error(
-        "Khóa học hiện đang tạm khóa."
-      );
-      error.statusCode = 403;
-      throw error;
-    }
-
-    if (!isSelfEnrollableCourse(course)) {
-      const error = new Error(
-        "Khóa học trả phí cần giáo viên ghi danh. Hãy gửi mã học sinh của bạn cho giáo viên."
-      );
-      error.statusCode = 400;
-      throw error;
-    }
-
-    const now = new Date();
-
-    const existing =
-      await learningRepository.findEnrollment({
-        studentId,
-        courseId,
-      });
-
-    if (existing && existing.expiresAt > now) {
-      return existing;
-    }
-
-    const window = buildFreeEnrollmentWindow({
-      now,
-      durationMonths: course.durationMonths,
-    });
-
-    if (existing) {
-      return learningRepository.updateEnrollment(
-        existing.id,
-        window
-      );
-    }
-
-    return learningRepository.createEnrollment({
-      studentId,
-      courseId,
-      ...window,
-    });
+    return enrollmentRequestService.submit({ courseId, studentId, type: "ENROLL" });
   },
 
   // ==========================================
@@ -762,6 +733,7 @@ const learningService = {
           // Không trả link video/tài liệu của bài
           // bị khóa cho học sinh chưa đăng ký.
           video: isLocked ? null : lesson.video,
+          vocabulary: isLocked ? [] : lesson.vocabulary ?? [],
           documents: isLocked
             ? []
             : lesson.documents,
@@ -868,6 +840,8 @@ const learningService = {
     const nextSeconds =
       getLessonStudySeconds(progress) + cappedSeconds;
 
+    await learningService.recordStudyActivity({ studentId, progress });
+
     if (progress) {
       return learningRepository.updateLessonProgress({
         studentId,
@@ -909,6 +883,8 @@ const learningService = {
     // ------------------------------------------
     // 6. Progress already exists
     // ------------------------------------------
+
+    await learningService.recordStudyActivity({ studentId, progress: existingProgress, now });
 
     if (existingProgress) {
       return learningRepository.updateLessonProgress({
@@ -987,6 +963,8 @@ const learningService = {
         ? Math.min(rawPosition, effectiveDuration)
         : rawPosition;
 
+    await learningService.recordStudyActivity({ studentId, progress: existingProgress });
+
     let progress;
 
     if (!existingProgress) {
@@ -1049,6 +1027,8 @@ const learningService = {
         quizPassed: false,
       });
     }
+
+    await learningService.recordStudyActivity({ studentId, progress });
 
     const { completion } =
       await evaluateLessonCompletion({

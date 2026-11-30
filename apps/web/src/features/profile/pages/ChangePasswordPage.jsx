@@ -118,7 +118,7 @@ const ChangePasswordPage = () => {
     return (
         <div className="min-h-full bg-[var(--surface-3)] text-[var(--ink)]">
             {/* HEADER */}
-            <header className="page-band sticky top-0 z-30 h-16">
+            <header className="page-band sticky top-0 z-30 h-14">
                 <div className="mx-auto flex h-full w-full max-w-[720px] items-center gap-2 px-4 sm:px-6">
                     <button
                         type="button"
@@ -127,17 +127,17 @@ const ChangePasswordPage = () => {
                         aria-label="Quay lại"
                     >
                         <ArrowLeft
-                            size={18}
+                            size={17}
                             strokeWidth={1.8}
                         />
                     </button>
 
-                    <h1 className="text-[17px] font-semibold text-[var(--ink)]">
+                    <h1 className="text-[15px] font-semibold text-[var(--ink)]">
                         Đổi mật khẩu
                     </h1>
 
                     <LockKeyhole
-                        size={16}
+                        size={15}
                         strokeWidth={2}
                         className="text-[var(--muted)]"
                     />

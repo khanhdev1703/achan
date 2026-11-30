@@ -1,5 +1,6 @@
 import {
     useEffect,
+    useId,
     useRef,
     useState,
 } from "react";
@@ -41,14 +42,16 @@ const QuizRunner = ({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [quiz, setQuiz] = useState(null);
-    const [attemptId, setAttemptId] = useState(null);
     const [selections, setSelections] = useState({});
     const [index, setIndex] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const [retrying, setRetrying] = useState(false);
     const [result, setResult] = useState(null);
     const [reloadKey, setReloadKey] = useState(0);
-    const persistQueueRef = useRef(Promise.resolve());
+    const submitLockRef = useRef(false);
+    const submissionIdRef = useRef(null);
+    const dialogRef = useRef(null);
+    const titleId = useId();
 
     const lessonId = lesson?.id;
 
@@ -57,50 +60,39 @@ const QuizRunner = ({
 
         let active = true;
 
-        const loadAttempt = async () => {
+        const loadQuiz = async () => {
             try {
                 setLoading(true);
                 setError("");
                 setResult(null);
                 setIndex(0);
                 setSelections({});
+                submissionIdRef.current = null;
 
                 const response =
-                    await quizApi.startAttempt(lessonId);
+                    await quizApi.getForStudent(lessonId);
 
                 if (!active) return;
 
                 const data = response?.data;
 
-                if (!data?.quiz || !data?.attempt?.id) {
+                if (!data?.quiz) {
                     throw new Error(
                         "Dữ liệu đề ôn tập không hợp lệ."
                     );
                 }
 
                 setQuiz(data.quiz);
-                setAttemptId(data.attempt.id);
 
-                const savedSelections = {};
-
-                (data.attempt.answers ?? []).forEach((answer) => {
-                    if (answer.selectedOptionId) {
-                        savedSelections[answer.questionId] =
-                            answer.selectedOptionId;
-                    }
-                });
-
-                setSelections(savedSelections);
             } catch (loadError) {
                 if (!active) return;
 
                 console.error(
-                    "Start quiz attempt error:",
+                    "Load quiz error:",
                     loadError
                 );
 
                 setQuiz(null);
-                setAttemptId(null);
                 setError(
                     getErrorMessage(
                         loadError,
@@ -115,7 +107,7 @@ const QuizRunner = ({
             }
         };
 
-        loadAttempt();
+        loadQuiz();
 
         return () => {
             active = false;
@@ -126,11 +118,16 @@ const QuizRunner = ({
         if (!open) return undefined;
 
         const previousOverflow = document.body.style.overflow;
+        const previousFocus = document.activeElement;
+        const dialog = dialogRef.current;
 
         document.body.style.overflow = "hidden";
+        dialog.showModal();
 
         return () => {
+            dialog.close();
             document.body.style.overflow = previousOverflow;
+            if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
         };
     }, [open]);
 
@@ -154,61 +151,35 @@ const QuizRunner = ({
                     nextSelections[question.id],
             }));
 
-    // Xếp hàng các lần lưu để hai yêu cầu không chạy song song
-    // và tạo ra đáp án trùng cho cùng một câu.
-    const persist = (nextSelections) => {
-        if (!attemptId || questions.length === 0) {
-            return persistQueueRef.current;
-        }
-
-        const payload = buildAnswers(nextSelections);
-
-        persistQueueRef.current =
-            persistQueueRef.current.then(async () => {
-                try {
-                    await quizApi.saveAnswers(
-                        attemptId,
-                        payload
-                    );
-                } catch (persistError) {
-                    console.error(
-                        "Save quiz answers error:",
-                        persistError
-                    );
-                }
-            });
-
-        return persistQueueRef.current;
-    };
-
     const handleSelect = (questionId, optionId) => {
-        const nextSelections = {
-            ...selections,
+        setSelections((previous) => ({
+            ...previous,
             [questionId]: optionId,
-        };
-
-        setSelections(nextSelections);
-        persist(nextSelections);
+        }));
     };
 
-    const handleClose = async () => {
-        if (!result && attemptId) {
-            await persist(selections);
-        }
-
+    const handleClose = () => {
+        if (submitLockRef.current) return;
         onClose();
     };
 
     const handleSubmit = async () => {
-        if (submitting) return;
+        if (submitLockRef.current || !quiz || !lessonId) return;
+        submitLockRef.current = true;
 
         try {
             setSubmitting(true);
 
-            await persist(selections);
+            // Reuse this key if a lost response requires submitting again.
+            submissionIdRef.current ??= Array.from(
+                crypto.getRandomValues(new Uint8Array(12)),
+                (byte) => byte.toString(16).padStart(2, "0")
+            ).join("");
 
             const response = await quizApi.submit(
-                attemptId
+                lessonId,
+                buildAnswers(selections),
+                submissionIdRef.current
             );
 
             setResult(response?.data ?? null);
@@ -224,6 +195,7 @@ const QuizRunner = ({
                 )
             );
         } finally {
+            submitLockRef.current = false;
             setSubmitting(false);
         }
     };
@@ -249,22 +221,28 @@ const QuizRunner = ({
             : 0;
 
     return (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface-3)] sm:items-center sm:justify-center sm:bg-black/50 sm:p-6">
+        <dialog
+            ref={dialogRef}
+            aria-modal="true"
+            aria-labelledby={titleId}
+            onCancel={(event) => {
+                event.preventDefault();
+                handleClose();
+            }}
+            className="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-full max-w-none flex-col border-0 bg-[var(--surface-3)] p-0 text-[var(--ink)] sm:items-center sm:justify-center sm:bg-black/50 sm:p-6"
+        >
             <div className="flex h-full w-full flex-col overflow-hidden bg-[var(--surface)] sm:h-auto sm:max-h-[88dvh] sm:max-w-2xl sm:rounded-3xl sm:shadow-xl">
                 {/* Header */}
                 <div className="shrink-0 border-b border-[var(--line)]">
                     <div className="flex items-center gap-2 px-3 py-2.5 sm:px-5">
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12px] font-medium text-[var(--faint)]">
-                                Ôn tập cuối bài
-                            </p>
 
-                            <h2 className="truncate text-[14px] font-semibold text-[var(--ink)]">
+                            <h2 id={titleId} className="truncate text-[14px] font-semibold text-[var(--ink)]">
                                 {result
                                     ? "Kết quả bài làm"
                                     : quiz?.title ||
-                                      lesson?.title ||
-                                      "Trắc nghiệm"}
+                                    lesson?.title ||
+                                    "Trắc nghiệm"}
                             </h2>
                         </div>
 
@@ -278,6 +256,7 @@ const QuizRunner = ({
                             type="button"
                             onClick={handleClose}
                             aria-label="Đóng bài ôn tập"
+                            disabled={submitting}
                             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
                         >
                             <X size={20} />
@@ -354,13 +333,14 @@ const QuizRunner = ({
                                     (option, optionIndex) => {
                                         const selected =
                                             selections[
-                                                currentQuestion.id
+                                            currentQuestion.id
                                             ] === option.id;
 
                                         return (
                                             <button
                                                 key={option.id}
                                                 type="button"
+                                                disabled={submitting}
                                                 onClick={() =>
                                                     handleSelect(
                                                         currentQuestion.id,
@@ -385,7 +365,7 @@ const QuizRunner = ({
                                                 >
                                                     {
                                                         optionLabels[
-                                                            optionIndex
+                                                        optionIndex
                                                         ]
                                                     }
                                                 </span>
@@ -409,12 +389,11 @@ const QuizRunner = ({
                             <button
                                 type="button"
                                 onClick={() => {
-                                    persist(selections);
                                     setIndex((value) =>
                                         Math.max(0, value - 1)
                                     );
                                 }}
-                                disabled={index === 0}
+                                disabled={submitting || index === 0}
                                 className="inline-flex h-11 items-center gap-1 rounded-full border border-[var(--line)] px-3 text-[13px] font-medium text-[var(--muted)] transition hover:bg-[var(--surface-3)] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <ChevronLeft size={16} />
@@ -441,7 +420,6 @@ const QuizRunner = ({
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        persist(selections);
                                         setIndex((value) =>
                                             Math.min(
                                                 questions.length - 1,
@@ -460,7 +438,7 @@ const QuizRunner = ({
                 )}
 
             </div>
-        </div>
+        </dialog>
     );
 };
 

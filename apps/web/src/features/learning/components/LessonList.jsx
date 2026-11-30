@@ -33,7 +33,7 @@ const LessonList = ({
         <div
             aria-busy={busy}
             className={[
-                "divide-y divide-[var(--surface-2)]",
+                "divide-y divide-[var(--line)]",
                 busy
                     ? "pointer-events-none opacity-60"
                     : "",
@@ -61,11 +61,11 @@ const LessonList = ({
                         }
                         onClick={() => onSelectLesson(lesson)}
                         className={[
-                            "flex min-h-[60px] w-full items-center gap-3",
-                            "px-3 py-3 text-left transition",
+                            "flex min-h-[52px] w-full items-center gap-2.5",
+                            "border-l-[3px] px-3.5 py-2.5 text-left transition",
                             isSelected
-                                ? "cursor-default bg-[var(--brand-tint)]"
-                                : "hover:bg-[var(--surface-3)]",
+                                ? "cursor-default border-l-[var(--brand-solid)] bg-[var(--brand-soft)]"
+                                : "border-l-transparent hover:bg-[var(--surface-2)]",
                             isLocked
                                 ? "cursor-not-allowed opacity-45"
                                 : "",
@@ -74,12 +74,12 @@ const LessonList = ({
                         {/* Số thứ tự / trạng thái */}
                         <span
                             className={[
-                                "flex h-8 w-8 shrink-0 items-center justify-center",
-                                "rounded-lg text-[12px] font-semibold tabular-nums",
+                                "flex h-7 w-7 shrink-0 items-center justify-center",
+                                "rounded-full text-[12px] font-semibold tabular-nums",
                                 isCompleted
                                     ? "bg-[var(--success-soft)] text-[var(--success)]"
                                     : isSelected
-                                        ? "bg-[var(--brand-solid)] text-white"
+                                        ? "bg-[var(--brand-solid)] text-[var(--on-brand)]"
                                         : "bg-[var(--surface-2)] text-[var(--muted)]",
                             ].join(" ")}
                         >
@@ -87,6 +87,8 @@ const LessonList = ({
                                 <Check
                                     size={15}
                                     strokeWidth={2.5}
+                                    role="img"
+                                    aria-label="Đã hoàn thành"
                                 />
                             ) : isLocked ? (
                                 <LockKeyhole size={14} />
@@ -101,7 +103,7 @@ const LessonList = ({
                         <span className="min-w-0 flex-1">
                             <span
                                 className={[
-                                    "block truncate text-[13px] font-medium",
+                                    "block line-clamp-2 text-[13px] font-semibold leading-[18px]",
                                     isSelected
                                         ? "text-[var(--brand-text)]"
                                         : "text-[var(--ink)]",
@@ -110,20 +112,16 @@ const LessonList = ({
                                 {lesson.title}
                             </span>
 
-                            <span className="mt-0.5 flex items-center gap-2 text-[13px]">
+                            <span className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[12px] leading-5">
                                 {lesson.duration != null && (
-                                    <span className="text-[var(--faint)]">
+                                    <span className={isCompleted ? "text-[var(--success)]" : "text-[var(--muted)]"}>
                                         {formatDuration(
                                             lesson.duration
                                         )}
                                     </span>
                                 )}
 
-                                {isCompleted && (
-                                    <span className="font-medium text-[var(--success)]">
-                                        Đã hoàn thành
-                                    </span>
-                                )}
+                                {isSelected && <span className="font-medium text-[var(--brand-text)]">· Đang xem</span>}
 
                                 {isLocked && (
                                     <span className="text-[var(--faint)]">
@@ -131,20 +129,14 @@ const LessonList = ({
                                     </span>
                                 )}
 
-                                {!isCompleted &&
-                                    isSelected && (
-                                        <span className="font-medium text-[var(--brand-text)]">
-                                            Đang học
-                                        </span>
-                                    )}
                             </span>
                         </span>
 
                         {/* Mũi tên */}
-                        {!isLocked && !isSelected && (
+                        {!isLocked && (
                             <ChevronRight
-                                size={16}
-                                className="shrink-0 text-gray-300"
+                                size={15}
+                                className="shrink-0 text-[var(--muted)]"
                             />
                         )}
                     </button>

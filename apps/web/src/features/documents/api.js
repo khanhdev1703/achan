@@ -19,18 +19,21 @@ const documentApi = {
         return response.data;
     },
 
-    async download(documentId, fileName) {
+    async getFileBlob(documentId, { signal } = {}) {
         const response = await apiClient.get(
             `/documents/${documentId}/download`,
-            { responseType: "blob" }
+            { responseType: "blob", signal }
         );
 
-        const blob = new Blob([response.data], {
+        return new Blob([response.data], {
             type:
                 response.headers["content-type"] ||
                 "application/octet-stream",
         });
+    },
 
+    async download(documentId, fileName) {
+        const blob = await documentApi.getFileBlob(documentId);
         const url = window.URL.createObjectURL(blob);
         const link = window.document.createElement("a");
 

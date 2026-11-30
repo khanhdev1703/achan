@@ -22,7 +22,7 @@ const CourseDetailTabs = ({ courseId }) => {
             <nav
                 className={[
                     "flex",
-                    "min-w-max",
+                    "min-w-0",
                     "gap-1",
                     "overflow-x-auto",
                     "px-3",
@@ -44,7 +44,7 @@ const CourseDetailTabs = ({ courseId }) => {
                         className={({ isActive }) =>
                             [
                                 // Layout
-                                "relative shrink-0",
+                                "relative inline-flex shrink-0 items-center gap-2",
                                 "px-3",
                                 "py-3",
 
@@ -61,10 +61,9 @@ const CourseDetailTabs = ({ courseId }) => {
                                 // Active / inactive
                                 isActive
                                     ? "text-[var(--brand-text)]"
-                                    : [
-                                        "text-[var(--muted)]",
-                                        "hover:text-[var(--ink-2)]",
-                                    ].join(" "),
+                                    : ["text-[var(--muted)]", "hover:text-[var(--ink-2)]"].join(
+                                          " ",
+                                      ),
 
                                 // Active underline
                                 "after:absolute",

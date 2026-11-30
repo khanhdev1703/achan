@@ -2,13 +2,31 @@
 
 import lessonRepository from "./lesson.repository.js";
 import courseRepository from "../courses/course.repository.js";
-import quizService from "../quizzes/quiz.service.js";
 import notificationService from "../notifications/notification.service.js";
 
 import storage from "../../utils/storage/index.js";
 import videoUtils from "../../utils/video.js";
+import { canAccessLessonMedia } from "../../utils/lessonMediaAccess.js";
+import { parseLessonVocabulary } from "./lessonVocabulary.js";
 
 const lessonService = {
+    async updateVocabulary({ lessonId, teacherId, vocabulary }) {
+        const lesson = await lessonRepository.findById(lessonId);
+        const course = lesson && await courseRepository.findById(lesson.courseId);
+        if (!course || course.isDelete) {
+            const error = new Error("Không tìm thấy bài học.");
+            error.statusCode = 404;
+            throw error;
+        }
+        if (course.teacherId !== teacherId) {
+            const error = new Error("Bạn không có quyền cập nhật từ vựng của bài học này.");
+            error.statusCode = 403;
+            throw error;
+        }
+        return lessonRepository.update(lessonId, {
+            vocabulary: parseLessonVocabulary(vocabulary),
+        });
+    },
     // ==========================================
     // Create lesson
     // ==========================================
@@ -78,19 +96,6 @@ const lessonService = {
         }
 
         // ==========================================
-        // Validate video
-        // ==========================================
-
-        if (!video) {
-            const error = new Error(
-                "Vui lòng upload video bài học."
-            );
-
-            error.statusCode = 400;
-            throw error;
-        }
-
-        // ==========================================
         // Validate isFree
         // ==========================================
 
@@ -138,20 +143,16 @@ const lessonService = {
             // Duration: seconds
             // ======================================
 
-            const duration =
-                await videoUtils.getVideoDuration(
-                    video.path
-                );
+            let duration = null;
 
             // ======================================
             // Upload video
             // ======================================
 
-            uploadedVideo =
-                await storage.upload(
-                    video,
-                    "lessons"
-                );
+            if (video) {
+                duration = await videoUtils.getVideoDuration(video.path);
+                uploadedVideo = await storage.upload(video, "lessons");
+            }
 
             // ======================================
             // Create lesson
@@ -167,7 +168,7 @@ const lessonService = {
                         description?.trim() || null,
 
                     video:
-                        uploadedVideo.url,
+                        uploadedVideo?.url ?? null,
 
                     duration,
 
@@ -284,9 +285,12 @@ const lessonService = {
         // Get lessons
         // ==========================================
 
-        return lessonRepository.findByCourse(
+        const lessons = await lessonRepository.findByCourse(
             courseId
         );
+        // Lesson listings do not need the full vocabulary. Learning content is
+        // delivered by the access-controlled learning endpoint.
+        return lessons.map((lesson) => ({ ...lesson, vocabulary: undefined }));
     },
 
     // ==========================================
@@ -376,7 +380,10 @@ const lessonService = {
         // Admin
         // ==========================================
 
-        return lesson;
+        const vocabularyAccess = role !== "STUDENT" || await canAccessLessonMedia({
+            user: { id: userId, role }, lesson, course,
+        });
+        return { ...lesson, vocabulary: vocabularyAccess ? lesson.vocabulary ?? [] : [] };
     },
 
     // ==========================================
@@ -702,45 +709,26 @@ const lessonService = {
         }
 
         // ==========================================
-        // Save current order
-        // ==========================================
-
-        const deletedOrder = lesson.order;
-
-        // ==========================================
         // Delete lesson
         // ==========================================
 
-        await quizService.deleteQuiz({
-            lessonId,
-            teacherId,
-        });
-
-        await lessonRepository.delete(
-            lessonId
-        );
+        await lessonRepository.delete(lessonId);
 
         // ==========================================
-        // Reorder remaining lessons
+        // Remove lesson media after the database transaction succeeds
         // ==========================================
 
-        await lessonRepository.decreaseOrderAfter(
-            lesson.courseId,
-            deletedOrder
-        );
+        const mediaUrls = [
+            lesson.video,
+            ...(lesson.documents || []).map((document) => document.url),
+        ].filter(Boolean);
 
-        // ==========================================
-        // Remove video
-        // ==========================================
-
-        if (lesson.video) {
+        for (const url of new Set(mediaUrls)) {
             try {
-                await storage.remove(
-                    lesson.video
-                );
+                await storage.remove(url);
             } catch (removeError) {
                 console.error(
-                    "Không thể xóa video của bài học:",
+                    "Không thể xóa tệp của bài học:",
                     removeError
                 );
             }

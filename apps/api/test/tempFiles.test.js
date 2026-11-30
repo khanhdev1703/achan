@@ -10,7 +10,7 @@ import {
 
 test("removeStaleTempFiles: chỉ xoá file cũ hơn ngưỡng", async () => {
     const dir = await fs.mkdtemp(
-        path.join(os.tmpdir(), "stady-tmp-")
+        path.join(os.tmpdir(), "achan-tmp-")
     );
 
     const oldFile = path.join(dir, "old.mp4");
@@ -37,7 +37,7 @@ test("removeStaleTempFiles: chỉ xoá file cũ hơn ngưỡng", async () => {
 
 test("removeStaleTempFiles: thư mục chưa tồn tại thì trả 0", async () => {
     const removed = await removeStaleTempFiles({
-        dir: path.join(os.tmpdir(), "stady-tmp-khong-ton-tai"),
+        dir: path.join(os.tmpdir(), "achan-tmp-khong-ton-tai"),
     });
 
     assert.equal(removed, 0);

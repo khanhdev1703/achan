@@ -330,7 +330,7 @@ async function main() {
 
     const admin = await ensureUser({
         email: "admin@gmail.com",
-        name: "Admin Stady",
+        name: "Admin Achan",
         role: "ADMIN",
         studentCode: "ADMIN",
     });

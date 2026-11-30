@@ -14,6 +14,9 @@ enum Role {
 }
 
 enum NotificationType {
+  ENROLLMENT_REQUEST
+  REQUEST_APPROVED
+  REQUEST_REJECTED
   COURSE_ENROLLED
   ENROLLMENT_RENEWED
   ENROLLMENT_REMOVED
@@ -35,9 +38,11 @@ model User {
   courses          Course[]
   enrollments      Enrollment[]
   lessonProgresses LessonProgress[]
+  studyActivities  StudyActivity[]
   quizAttempts     QuizAttempt[]
   certificates     Certificate[]
   notifications    Notification[]
+  enrollmentRequests EnrollmentRequest[]
 
   // Soft delete
   isDelete Boolean @default(false)
@@ -77,6 +82,7 @@ model Course {
 
   lessons     Lesson[]
   enrollments Enrollment[]
+  enrollmentRequests EnrollmentRequest[]
   certificates Certificate[]
 
   // Soft delete
@@ -102,6 +108,9 @@ model Lesson {
 
   // URL hoặc path của video
   video String?
+
+  // Ordered list of { id, lao, vietnamese, phonetic }; optional for older lessons.
+  vocabulary Json?
 
   // Thời lượng video, đơn vị: giây
   duration Int?
@@ -141,6 +150,36 @@ model LessonDocument {
   @@index([lessonId])
 }
 
+enum EnrollmentRequestType {
+  ENROLL
+  RENEW
+}
+
+enum EnrollmentRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+// A request never grants access. Enrollment is created/extended only on approval.
+model EnrollmentRequest {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  studentId String @db.ObjectId
+  student User @relation(fields: [studentId], references: [id])
+  courseId String @db.ObjectId
+  course Course @relation(fields: [courseId], references: [id])
+  type EnrollmentRequestType
+  status EnrollmentRequestStatus @default(PENDING)
+  durationMonths Int
+  reviewedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, courseId])
+  @@index([courseId, status])
+}
+
 model Enrollment {
   id String @id @default(auto()) @map("_id") @db.ObjectId
 
@@ -159,6 +198,19 @@ model Enrollment {
   @@index([studentId])
   @@index([courseId])
   @@index([expiresAt])
+}
+
+// One durable entry per student and Vietnam calendar day.
+model StudyActivity {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  studentId String @db.ObjectId
+  student   User   @relation(fields: [studentId], references: [id])
+  dateKey   String
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, dateKey])
+  @@index([studentId])
 }
 
 model LessonProgress {
@@ -278,7 +330,7 @@ model QuizAttempt {
 
   startedAt   DateTime  @default(now())
 
-  // null = đang làm
+  // Lượt mới chỉ tạo khi nộp; null dành cho dữ liệu nháp cũ.
   submittedAt DateTime?
 
   // Điểm phần trăm, chỉ có khi đã nộp

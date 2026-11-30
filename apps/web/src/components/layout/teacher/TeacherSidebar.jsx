@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { NavLink, useMatch, useNavigate } from "react-router-dom";
-import { LogOut, Menu, User, X } from "lucide-react";
+import { Inbox, LogOut, Menu, User, X } from "lucide-react";
 
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
 import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
 import useAuthStore from "@/stores/authStore";
 import teacherMenuItems from "@/components/layout/teacher/teacherMenuItems.js";
 
+import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
+
 const TeacherSidebar = () => {
+    const requests = useTeacherRequestStore((state) => state.requests);
+    const pendingCount = requests.filter((request) => request.status === "PENDING").length;
     const navigate = useNavigate();
-    const isLessonEditor = useMatch(
-        "/teacher/courses/:courseId/lessons/:lessonId"
-    );
+    const isLessonEditor = useMatch("/teacher/courses/:courseId/lessons/:lessonId");
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const user = useAuthStore((state) => state.user);
@@ -31,9 +33,7 @@ const TeacherSidebar = () => {
             <nav className="flex-1 overflow-y-auto px-3 py-5">
                 <div className="space-y-6">
                     {teacherMenuItems.map((section) => {
-                        const visibleItems = section.items.filter(
-                            (item) => item.isShowMenu
-                        );
+                        const visibleItems = section.items.filter((item) => item.isShowMenu);
 
                         if (!visibleItems.length) {
                             return null;
@@ -56,16 +56,10 @@ const TeacherSidebar = () => {
                                                 key={item.path}
                                                 to={item.path}
                                                 end={item.end}
-                                                onClick={
-                                                    isMobile
-                                                        ? closeMobileMenu
-                                                        : undefined
-                                                }
-                                                className={({
-                                                    isActive,
-                                                }) =>
+                                                onClick={isMobile ? closeMobileMenu : undefined}
+                                                className={({ isActive }) =>
                                                     [
-                                                        "group relative flex items-center gap-3",
+                                                        "group relative flex min-h-11 items-center gap-3",
                                                         "rounded-lg px-3 py-2.5 pl-4",
                                                         "text-[14px] font-medium",
                                                         "transition-all duration-150",
@@ -73,10 +67,10 @@ const TeacherSidebar = () => {
                                                         isActive
                                                             ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand-text)]"
                                                             : [
-                                                                "text-[var(--muted)]",
-                                                                "hover:bg-[var(--surface-3)]",
-                                                                "hover:text-[var(--brand-text)]",
-                                                            ].join(" "),
+                                                                  "text-[var(--muted)]",
+                                                                  "hover:bg-[var(--surface-3)]",
+                                                                  "hover:text-[var(--brand-text)]",
+                                                              ].join(" "),
                                                     ].join(" ")
                                                 }
                                             >
@@ -98,11 +92,7 @@ const TeacherSidebar = () => {
 
                                                         <Icon
                                                             size={19}
-                                                            strokeWidth={
-                                                                isActive
-                                                                    ? 2.1
-                                                                    : 1.8
-                                                            }
+                                                            strokeWidth={isActive ? 2.1 : 1.8}
                                                             className={[
                                                                 "transition-colors duration-150",
                                                                 isActive
@@ -111,9 +101,18 @@ const TeacherSidebar = () => {
                                                             ].join(" ")}
                                                         />
 
-                                                        <span>
-                                                            {item.label}
-                                                        </span>
+                                                        <span>{item.label}</span>
+                                                        {item.path === "/teacher/notifications" &&
+                                                            pendingCount > 0 && (
+                                                                <span
+                                                                    aria-label={`${pendingCount} chờ duyệt`}
+                                                                    className="ml-auto rounded-full bg-[var(--brand-solid)] px-2 py-0.5 text-xs font-semibold text-white"
+                                                                >
+                                                                    {pendingCount > 99
+                                                                        ? "99+"
+                                                                        : pendingCount}
+                                                                </span>
+                                                            )}
                                                     </>
                                                 )}
                                             </NavLink>
@@ -129,11 +128,9 @@ const TeacherSidebar = () => {
     };
 
     const renderProfile = () => {
-        const displayName =
-            user?.fullName || user?.name || "Giáo viên";
+        const displayName = user?.fullName || user?.name || "Giáo viên";
 
-        const email =
-            user?.email || "Tài khoản giáo viên";
+        const email = user?.email || "Tài khoản giáo viên";
 
         return (
             <div className="border-t border-[var(--line)] p-3">
@@ -156,9 +153,7 @@ const TeacherSidebar = () => {
                             {displayName}
                         </p>
 
-                        <p className="truncate text-[12px] text-[var(--muted)]">
-                            {email}
-                        </p>
+                        <p className="truncate text-[12px] text-[var(--muted)]">{email}</p>
                     </div>
                 </div>
 
@@ -169,8 +164,8 @@ const TeacherSidebar = () => {
                     type="button"
                     onClick={handleLogout}
                     className={[
-                        "mt-2 flex w-full items-center gap-3",
-                        "rounded-full px-3 py-2.5",
+                        "mt-2 flex min-h-11 w-full items-center gap-3",
+                        "rounded-button px-3 py-2.5",
                         "text-[14px] font-medium",
                         "text-[var(--muted)]",
                         "transition-colors duration-150",
@@ -219,30 +214,36 @@ const TeacherSidebar = () => {
             {!isLessonEditor && (
                 <header
                     className={[
-                        "page-band flex h-16 lg:hidden",
+                        "page-band sticky top-0 z-40 flex h-16 shrink-0 lg:hidden",
                         "items-center justify-between",
                         "px-4",
                     ].join(" ")}
                 >
                     <SidebarBrand />
 
-                    <button
-                        type="button"
-                        onClick={() => setMobileOpen(true)}
-                        aria-label="Mở menu"
-                        disabled={mobileOpen}
-                        className={[
-                            "flex h-11 w-11 items-center justify-center",
-                            "rounded-full",
-                            "text-[var(--muted)]",
-                            "transition-colors duration-150",
-                            "hover:bg-[var(--surface-2)]",
-                            "hover:text-[var(--ink)]",
-                            mobileOpen ? "invisible" : "",
-                        ].join(" ")}
-                    >
-                        <Menu size={22} strokeWidth={2} />
-                    </button>
+                    <div className="flex items-center gap-1">
+                        <NavLink
+                            to="/teacher/notifications"
+                            aria-label={`Yêu cầu học, ${pendingCount} chờ duyệt`}
+                            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--brand-text)] hover:bg-[var(--brand-soft)]"
+                        >
+                            <Inbox size={22} />
+                            {pendingCount > 0 && (
+                                <span className="absolute -right-0.5 top-0 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-solid)] px-1 text-[11px] font-bold text-white">
+                                    {pendingCount > 99 ? "99+" : pendingCount}
+                                </span>
+                            )}
+                        </NavLink>
+                        <button
+                            type="button"
+                            onClick={() => setMobileOpen(true)}
+                            aria-label="Mở menu"
+                            disabled={mobileOpen}
+                            className={`flex h-11 w-11 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] ${mobileOpen ? "invisible" : ""}`}
+                        >
+                            <Menu size={22} strokeWidth={2} />
+                        </button>
+                    </div>
                 </header>
             )}
 
@@ -254,11 +255,9 @@ const TeacherSidebar = () => {
                     type="button"
                     aria-label="Đóng menu"
                     onClick={closeMobileMenu}
-                    className={[
-                        "fixed inset-0 z-[60]",
-                        "bg-[var(--solid)]/30",
-                        "lg:hidden",
-                    ].join(" ")}
+                    className={["fixed inset-0 z-[60]", "bg-[var(--solid)]/30", "lg:hidden"].join(
+                        " ",
+                    )}
                 />
             )}
 
@@ -276,9 +275,7 @@ const TeacherSidebar = () => {
                     "bg-[var(--surface)]",
                     "shadow-xl",
                     "transition-transform duration-300 ease-out",
-                    mobileOpen
-                        ? "translate-x-0"
-                        : "-translate-x-full",
+                    mobileOpen ? "translate-x-0" : "-translate-x-full",
                 ].join(" ")}
             >
                 {/* DRAWER HEADER */}

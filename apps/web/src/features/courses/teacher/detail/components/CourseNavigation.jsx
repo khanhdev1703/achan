@@ -22,7 +22,7 @@ const CourseNavigation = ({ course }) => {
                 "z-30",
                 "bg-[var(--surface)]",
                 // Mobile
-                "sticky top-0",
+                "sticky top-16",
                 // Desktop
                 "lg:static",
             ].join(" ")}

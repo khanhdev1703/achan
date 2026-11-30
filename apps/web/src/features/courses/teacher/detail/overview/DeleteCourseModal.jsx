@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 
 const DeleteCourseModal = ({
@@ -10,12 +10,6 @@ const DeleteCourseModal = ({
 }) => {
     const [confirmText, setConfirmText] =
         useState("");
-
-    useEffect(() => {
-        if (open) {
-            setConfirmText("");
-        }
-    }, [open]);
 
     if (!open) {
         return null;

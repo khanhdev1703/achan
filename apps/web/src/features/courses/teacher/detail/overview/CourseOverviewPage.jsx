@@ -21,42 +21,24 @@ const CourseOverviewPage = () => {
     // ==========================================
     // Form state
     // ==========================================
-    const [form, setForm] = useState({
-        title: "",
-        description: "",
-        price: 0,
-        durationMonths: 6,
-        status: true,
+    const [form, setForm] = useState(() => ({
+        title: course?.title || "",
+        description: course?.description || "",
+        price: course?.price ?? 0,
+        durationMonths: course?.durationMonths ?? 0,
+        status: course?.status ?? true,
         thumbnailFile: null,
-    });
+    }));
 
     // ==========================================
     // UI state
     // ==========================================
-    const [thumbnailPreview, setThumbnailPreview] = useState("");
+    const [thumbnailPreview, setThumbnailPreview] = useState(
+        () => course?.thumbnail || ""
+    );
     const [saving, setSaving] = useState(false);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
-
-    // ==========================================
-    // Sync course -> form
-    // ==========================================
-    useEffect(() => {
-        if (!course) {
-            return;
-        }
-
-        setForm({
-            title: course.title || "",
-            description: course.description || "",
-            price: course.price ?? 0,
-            durationMonths: course.durationMonths ?? 0,
-            status: course.status ?? true,
-            thumbnailFile: null,
-        });
-
-        setThumbnailPreview(course.thumbnail || "");
-    }, [course]);
 
     // ==========================================
     // Cleanup object URL
@@ -350,17 +332,19 @@ const CourseOverviewPage = () => {
                 onDelete={() => setDeleteModalOpen(true)}
             />
 
-            <DeleteCourseModal
-                open={deleteModalOpen}
-                courseTitle={course.title}
-                deleting={deleting}
-                onClose={() => {
-                    if (!deleting) {
-                        setDeleteModalOpen(false);
-                    }
-                }}
-                onConfirm={handleDelete}
-            />
+            {deleteModalOpen && (
+                <DeleteCourseModal
+                    open
+                    courseTitle={course.title}
+                    deleting={deleting}
+                    onClose={() => {
+                        if (!deleting) {
+                            setDeleteModalOpen(false);
+                        }
+                    }}
+                    onConfirm={handleDelete}
+                />
+            )}
         </div>
     );
 };

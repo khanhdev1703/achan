@@ -3,6 +3,22 @@
 import lessonService from "./lesson.service.js";
 
 const lessonController = {
+    async updateVocabulary(req, res, next) {
+        try {
+            const lesson = await lessonService.updateVocabulary({
+                lessonId: req.params.id,
+                teacherId: req.user.id,
+                vocabulary: req.body.vocabulary,
+            });
+            res.json({
+                success: true,
+                message: "Đã lưu từ vựng bài học.",
+                data: { id: lesson.id, vocabulary: lesson.vocabulary },
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
     // ==========================================
     // Create lesson
     // POST /course/:courseId

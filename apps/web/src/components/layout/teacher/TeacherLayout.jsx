@@ -3,7 +3,14 @@ import { Outlet } from "react-router-dom";
 
 import TeacherSidebar from "@/components/layout/teacher/TeacherSidebar.jsx";
 
+import useNotificationPolling from "@/features/notifications/hooks/useNotificationPolling.js";
+import useNotificationStream from "@/features/notifications/hooks/useNotificationStream.js";
+import useTeacherRequests from "@/features/enrollments/hooks/useTeacherRequests.js";
+
 const TeacherLayout = () => {
+    useNotificationPolling();
+    useNotificationStream();
+    useTeacherRequests();
     return (
         <div className="app-canvas flex min-h-dvh flex-col">
             <TeacherSidebar />

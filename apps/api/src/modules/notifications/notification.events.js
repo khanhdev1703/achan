@@ -30,7 +30,7 @@ const addClient = (userId, res) => {
     };
 };
 
-const emitNotification = (userId, notification) => {
+const emitEvent = (userId, event, data) => {
     const userClients = clients.get(userId);
 
     if (!userClients) {
@@ -38,7 +38,7 @@ const emitNotification = (userId, notification) => {
     }
 
     for (const res of userClients) {
-        if (!writeEvent(res, "notification", { notification })) {
+        if (!writeEvent(res, event, data)) {
             userClients.delete(res);
             res.end();
         }
@@ -49,4 +49,12 @@ const emitNotification = (userId, notification) => {
     }
 };
 
-export { addClient, emitNotification };
+const emitNotification = (userId, notification) =>
+    emitEvent(userId, "notification", { notification });
+const emitEnrollmentRequestChanged = (userId, request) =>
+    emitEvent(userId, "enrollment-request-changed", {
+        requestId: request.id,
+        status: request.status,
+    });
+
+export { addClient, emitNotification, emitEnrollmentRequestChanged };

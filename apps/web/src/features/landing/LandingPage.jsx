@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -10,39 +11,47 @@ import {
 } from "lucide-react";
 
 import Brand from "@/components/ui/Brand.jsx";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
+import { DEFAULT_THEME } from "@/lib/themes.js";
+import useThemeStore from "@/stores/themeStore.js";
 
 const LandingPage = () => {
+    const previewTheme = useThemeStore((state) => state.previewTheme);
+    const restoreTheme = useThemeStore((state) => state.restoreTheme);
+
+    useLayoutEffect(() => {
+        previewTheme(DEFAULT_THEME);
+
+        return restoreTheme;
+    }, [previewTheme, restoreTheme]);
+
     return (
         <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--surface)] text-[var(--ink)]">
             {/* Header */}
             <header className="relative z-30 border-b border-[var(--line)] bg-[var(--surface)]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
-                <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between sm:h-[76px]">
+                <div className="mx-auto flex h-14 max-w-6xl items-center justify-between sm:h-16">
                     {/* Brand */}
                     <div className="flex items-center">
-                        <Brand width={140} />
+                        <Brand width={112} className="h-auto w-[104px] sm:w-[120px]" />
                     </div>
 
-                    {/* Theme + Login */}
-                    <div className="flex items-center gap-2">
-                        <ThemeSwitcher variant="floating" />
-
+                    {/* Login */}
+                    <div className="flex items-center">
                         <Link
                             to="/login"
                         className="
-                            shrink-0
-                            rounded-xl
+                            inline-flex min-h-11 shrink-0 items-center justify-center
+                            rounded-button
                             border border-[var(--line)]
                             bg-[var(--surface)]
                             px-4 py-2.5
                             text-xs font-bold
                             text-[var(--brand-text)]
-                            shadow-[0_2px_8px_rgba(0,0,0,0.04)]
+                            shadow-card
                             transition-all duration-200
                             hover:border-[var(--brand)]
                             hover:bg-[var(--brand)]
                             hover:text-[var(--on-brand)]
-                            hover:shadow-[0_8px_20px_rgba(0,0,0,0.12)]
+                            hover:shadow-md
                             sm:px-5 sm:text-sm
                         "
                     >
@@ -123,7 +132,7 @@ const LandingPage = () => {
                                     rounded-[24px]
                                     border border-white
                                     bg-[var(--surface)]/95
-                                    shadow-[0_25px_80px_-30px_rgba(0,0,0,0.20)]
+                                    shadow-card
                                     backdrop-blur-xl
                                     sm:w-[370px]
                                     sm:rounded-[24px]
@@ -153,7 +162,7 @@ const LandingPage = () => {
                                 <div className="absolute h-[70%] w-[70%] rounded-full border border-[var(--brand)]/[0.10]" />
 
                                 {/* Gold dot */}
-                                <div className="absolute -right-1 top-14 z-20 h-4 w-4 rounded-full bg-[var(--accent)] shadow-[0_6px_18px_rgba(232,154,0,0.20)] sm:right-1 sm:top-16 sm:h-5 sm:w-5" />
+                                <div className="absolute -right-1 top-14 z-20 h-4 w-4 rounded-full bg-[var(--accent)] shadow-card sm:right-1 sm:top-16 sm:h-5 sm:w-5" />
 
                                 {/* Blue dot */}
                                 <div className="absolute -left-1 top-24 z-20 h-3 w-3 rounded-full bg-[var(--brand)]/70 sm:left-1 sm:top-28 sm:h-3.5 sm:w-3.5" />
@@ -169,8 +178,11 @@ const LandingPage = () => {
                                 {/* Logo */}
                                 <div className="relative z-10 w-[67%] sm:w-[72%]">
                                     <img
-                                        src="/badge-amber.png"
+                                        src="/badge-amber.webp"
                                         alt="Achan - Học tiếng Lào"
+                                        width={500}
+                                        height={500}
+                                        decoding="async"
                                         className="
                                             h-auto
                                             w-full
@@ -180,7 +192,7 @@ const LandingPage = () => {
                                 </div>
 
                                 {/* Floating information card */}
-                                <div className="absolute -bottom-4 -right-2 z-20 hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[0_14px_35px_-15px_rgba(0,0,0,0.20)] sm:block sm:-right-5">
+                                <div className="absolute -bottom-4 -right-2 z-20 hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-card sm:block sm:-right-5">
                                     <div className="flex items-center gap-3">
                                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--surface-3)]">
                                             <Languages
@@ -218,7 +230,7 @@ const LandingPage = () => {
                                     px-3.5 py-2
                                     text-[12px] font-bold
                                     text-[var(--brand-text)]
-                                    shadow-[0_4px_14px_rgba(0,0,0,0.06)]
+                                    shadow-card
                                     backdrop-blur-sm
                                     sm:mb-6 sm:px-4 sm:text-xs
                                 "
@@ -292,11 +304,11 @@ const LandingPage = () => {
                                         bg-[var(--brand)]
                                         px-6 py-3.5
                                         text-sm font-bold text-white
-                                        shadow-[0_12px_28px_-10px_rgba(232,154,0,0.35)]
+                                        shadow-card
                                         transition-all duration-200
                                         hover:-translate-y-0.5
                                         hover:bg-[var(--brand-solid)]
-                                        hover:shadow-[0_18px_34px_-10px_rgba(232,154,0,0.40)]
+                                        hover:shadow-md
                                         sm:w-auto sm:px-7
                                     "
                                 >
@@ -319,12 +331,12 @@ const LandingPage = () => {
                                         px-6 py-3.5
                                         text-sm font-bold
                                         text-[var(--ink)]
-                                        shadow-[0_3px_10px_rgba(0,0,0,0.04)]
+                                        shadow-card
                                         transition-all duration-200
                                         hover:-translate-y-0.5
                                         hover:border-[var(--brand)]/40
                                         hover:text-[var(--brand-text)]
-                                        hover:shadow-[0_10px_22px_rgba(0,0,0,0.08)]
+                                        hover:shadow-md
                                         sm:w-auto sm:px-7
                                     "
                                 >
@@ -335,7 +347,7 @@ const LandingPage = () => {
                     </div>
 
                     {/* Feature strip */}
-                    <div className="relative mx-auto mt-14 grid w-full max-w-6xl gap-3 sm:grid-cols-3 sm:gap-4 lg:mt-20">
+                    <div className="relative mx-auto mt-14 grid w-full max-w-6xl gap-card-gap sm:grid-cols-3 lg:mt-20">
                         {[
                             {
                                 icon: BookOpen,
@@ -355,7 +367,7 @@ const LandingPage = () => {
                         ].map(({ icon: Icon, title, text }) => (
                             <div
                                 key={title}
-                                className="flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 p-4 shadow-[0_10px_30px_-22px_var(--ring)] backdrop-blur-sm"
+                                className="flex items-start gap-3 rounded-card border border-[var(--line)] bg-[var(--surface)]/85 p-card-padding sm:p-6 shadow-card backdrop-blur-sm"
                             >
                                 <span className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                                     <Icon size={19} strokeWidth={2} />

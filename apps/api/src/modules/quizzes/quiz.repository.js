@@ -160,45 +160,6 @@ const quizRepository = {
         });
     },
 
-    async findInProgressAttempt({
-        quizId,
-        studentId,
-    }) {
-        return prisma.quizAttempt.findFirst({
-            where: {
-                quizId,
-                studentId,
-                submittedAt: null,
-            },
-            orderBy: {
-                startedAt: "desc",
-            },
-            include: {
-                answers: {
-                    orderBy: {
-                        order: "asc",
-                    },
-                },
-            },
-        });
-    },
-
-    async createAttempt({
-        quizId,
-        studentId,
-        totalQuestions,
-    }) {
-        return prisma.quizAttempt.create({
-            data: {
-                quizId,
-                studentId,
-                totalQuestions,
-                // Ghi rõ null để bộ lọc "đang làm" khớp trên MongoDB.
-                submittedAt: null,
-            },
-        });
-    },
-
     async countSubmittedAttempts({
         quizId,
         studentId,
@@ -234,6 +195,30 @@ const quizRepository = {
     // ==========================================
     // Answers
     // ==========================================
+
+    async createSubmittedAttempt({ attemptId, quizId, studentId, answers, submittedAt, correctCount, totalQuestions, score }) {
+        try {
+            // Nested create commits the attempt, grade and all answers atomically.
+            return await prisma.quizAttempt.create({
+                data: {
+                    id: attemptId, quizId, studentId,
+                    startedAt: submittedAt, submittedAt,
+                    correctCount, totalQuestions, score,
+                    answers: { create: answers },
+                },
+                include: { answers: { orderBy: { order: "asc" } } },
+            });
+        } catch (error) {
+            // A repeated submission key must never create another counted attempt.
+            if (error.code === "P2002" || error.code === "P2034") {
+                const existing = await quizRepository.findAttemptById(attemptId);
+                if (existing?.submittedAt && existing.studentId === studentId && existing.quizId === quizId) {
+                    return existing;
+                }
+            }
+            throw error;
+        }
+    },
 
     async findAnswersByAttemptId(attemptId) {
         return prisma.quizAnswer.findMany({

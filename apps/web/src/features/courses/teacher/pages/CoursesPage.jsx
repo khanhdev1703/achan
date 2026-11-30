@@ -14,30 +14,41 @@ const CoursesPage = () => {
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
-    const fetchCourses = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const response = await courseApi.getMyCourses();
-
-            setCourses(response.data || []);
-        } catch (error) {
-            console.error(error);
-
-            setError(
-                error?.response?.data?.message ||
-                    "Không thể tải danh sách khóa học."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
-        fetchCourses();
-    }, []);
+        let active = true;
+
+        const loadCourses = async () => {
+            try {
+                const response = await courseApi.getMyCourses();
+
+                if (!active) return;
+
+                setCourses(response.data || []);
+            } catch (error) {
+                if (!active) return;
+
+                console.error(error);
+
+                setError(error?.response?.data?.message || "Không thể tải danh sách khóa học.");
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        loadCourses();
+
+        return () => {
+            active = false;
+        };
+    }, [reloadKey]);
+
+    const handleRetry = () => {
+        setLoading(true);
+        setError("");
+        setReloadKey((value) => value + 1);
+    };
 
     const handleCreateCourse = () => {
         navigate("/teacher/courses/create");
@@ -46,10 +57,10 @@ const CoursesPage = () => {
     const summary = loading
         ? "Đang tải…"
         : error
-            ? "Không tải được danh sách"
-            : courses.length > 0
-                ? `${courses.length} khóa học`
-                : "Quản lý các khóa học của bạn";
+          ? "Không tải được danh sách"
+          : courses.length > 0
+            ? `${courses.length} khóa học`
+            : "Quản lý các khóa học của bạn";
 
     return (
         <div className="min-h-dvh bg-[var(--surface-3)]">
@@ -76,7 +87,7 @@ const CoursesPage = () => {
                             onClick={handleCreateCourse}
                             className={[
                                 "inline-flex h-11 shrink-0 items-center justify-center gap-1.5",
-                                "rounded-full px-3 sm:px-4",
+                                "rounded-button px-3 sm:px-4",
                                 "bg-[var(--brand-solid)] text-sm font-semibold text-white",
                                 "shadow-sm shadow-[var(--ring)]",
                                 "transition-colors duration-150",
@@ -94,7 +105,7 @@ const CoursesPage = () => {
 
                 {/* CONTENT */}
                 {loading && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-card-gap sm:grid-cols-2 xl:grid-cols-3">
                         {Array.from({ length: 3 }).map((_, index) => (
                             <CourseCardSkeleton key={index} />
                         ))}
@@ -104,17 +115,15 @@ const CoursesPage = () => {
                 {/* ERROR */}
                 {!loading && error && (
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-16 text-center">
-                        <p className="text-sm font-medium text-[var(--muted)]">
-                            {error}
-                        </p>
+                        <p className="text-sm font-medium text-[var(--muted)]">{error}</p>
 
                         <button
                             type="button"
-                            onClick={fetchCourses}
+                            onClick={handleRetry}
                             className={[
-                                "mt-4 rounded-full",
+                                "mt-4 rounded-button",
                                 "border border-[var(--line)]",
-                                "bg-[var(--surface)] px-4 py-2",
+                                "bg-[var(--surface)] px-4 py-2.5",
                                 "text-sm font-medium text-[var(--ink)]",
                                 "transition-colors duration-150",
                                 "hover:bg-[var(--surface-3)]",
@@ -132,12 +141,9 @@ const CoursesPage = () => {
 
                 {/* COURSES */}
                 {!loading && !error && courses.length > 0 && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-card-gap sm:grid-cols-2 xl:grid-cols-3">
                         {courses.map((course) => (
-                            <CourseCard
-                                key={course.id}
-                                course={course}
-                            />
+                            <CourseCard key={course.id} course={course} />
                         ))}
                     </div>
                 )}

@@ -18,23 +18,13 @@ router.get(
     quizController.getQuizForStudent
 );
 
-router.post(
-    "/lessons/:lessonId/quiz/attempts",
-    quizController.startAttempt
-);
-
 router.get(
     "/quiz-attempts/:attemptId",
     quizController.getAttemptResult
 );
 
-router.patch(
-    "/quiz-attempts/:attemptId/answers",
-    quizController.saveAnswers
-);
-
 router.post(
-    "/quiz-attempts/:attemptId/submit",
+    "/lessons/:lessonId/quiz/submit",
     quizController.submitAttempt
 );
 

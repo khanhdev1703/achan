@@ -3,58 +3,15 @@ import assert from "node:assert/strict";
 
 import {
     buildCertificateCode,
-    buildFreeEnrollmentWindow,
     getCourseCompletionDate,
+    getCurrentStudyStreak,
     getLessonStudySeconds,
     getStudyDateKey,
     getWeekDateKeys,
     getWeekStartKey,
-    isSelfEnrollableCourse,
     shiftDateKey,
     sortByRecentStudy,
 } from "../src/modules/learning/learning.helpers.js";
-
-const course = {
-    price: 0,
-    status: true,
-    isDelete: false,
-    durationMonths: 3,
-};
-
-test("chỉ khóa miễn phí đang mở và chưa xóa mới tự ghi danh được", () => {
-    assert.equal(isSelfEnrollableCourse(course), true);
-    assert.equal(isSelfEnrollableCourse({ ...course, price: 299 }), false);
-    assert.equal(isSelfEnrollableCourse({ ...course, status: false }), false);
-    assert.equal(isSelfEnrollableCourse({ ...course, isDelete: true }), false);
-    assert.equal(isSelfEnrollableCourse(null), false);
-});
-
-test("khóa miễn phí có thời hạn theo durationMonths", () => {
-    const now = new Date("2026-01-15T08:00:00.000Z");
-    const window = buildFreeEnrollmentWindow({
-        now,
-        durationMonths: 3,
-    });
-
-    assert.equal(window.enrolledAt, now);
-    assert.equal(
-        window.expiresAt.toISOString(),
-        "2026-04-15T08:00:00.000Z"
-    );
-});
-
-test("thời hạn mặc định là 6 tháng khi khóa không khai báo", () => {
-    const now = new Date("2026-01-15T08:00:00.000Z");
-    const window = buildFreeEnrollmentWindow({
-        now,
-        durationMonths: 0,
-    });
-
-    assert.equal(
-        window.expiresAt.toISOString(),
-        "2026-07-15T08:00:00.000Z"
-    );
-});
 
 test("khóa học xếp theo lần học gần nhất, khóa chưa học xuống cuối", () => {
     const sorted = sortByRecentStudy([
@@ -91,6 +48,58 @@ test("khóa học xếp theo lần học gần nhất, khóa chưa học xuống
     );
 });
 
+test("khóa đã hoàn thành xuống sau dù vừa học lại gần nhất", () => {
+    const courses = [
+        {
+            id: "completed-recent",
+            lastStudiedAt: "2026-03-06T00:00:00.000Z",
+            course: { totalLessons: 5, completedLessons: 5 },
+        },
+        {
+            id: "not-started",
+            lastStudiedAt: null,
+            enrolledAt: "2026-03-01T00:00:00.000Z",
+            course: { totalLessons: 5, completedLessons: 0 },
+        },
+        {
+            id: "in-progress-old",
+            lastStudiedAt: "2026-03-01T00:00:00.000Z",
+            course: { totalLessons: 5, completedLessons: 2 },
+        },
+        {
+            id: "completed-old",
+            lastStudiedAt: "2026-02-01T00:00:00.000Z",
+            course: { totalLessons: 5, completedLessons: 5 },
+        },
+        {
+            id: "in-progress-recent",
+            lastStudiedAt: "2026-03-05T00:00:00.000Z",
+            course: { totalLessons: 5, completedLessons: 4 },
+        },
+    ];
+    const originalOrder = courses.map(({ id }) => id);
+
+    assert.deepEqual(sortByRecentStudy(courses).map(({ id }) => id), [
+        "in-progress-recent",
+        "in-progress-old",
+        "not-started",
+        "completed-recent",
+        "completed-old",
+    ]);
+    assert.deepEqual(courses.map(({ id }) => id), originalOrder);
+});
+
+test("khóa chưa có bài học không bị coi là đã hoàn thành", () => {
+    const courses = [
+        { id: "completed", course: { totalLessons: 1, completedLessons: 1 } },
+        { id: "empty", course: { totalLessons: 0, completedLessons: 0 } },
+    ];
+
+    assert.deepEqual(sortByRecentStudy(courses).map(({ id }) => id), [
+        "empty", "completed",
+    ]);
+});
+
 test("ngày hoàn thành khóa học là lần hoàn thành muộn nhất", () => {
     const completedAt = getCourseCompletionDate([
         { completedAt: new Date("2026-03-01T10:00:00.000Z") },
@@ -117,10 +126,10 @@ test("chưa hoàn thành bài nào thì chưa có ngày hoàn thành", () => {
     assert.equal(getCourseCompletionDate(), null);
 });
 
-test("mã chứng nhận có tiền tố STADY và 8 ký tự hex", () => {
+test("mã chứng nhận có tiền tố ACHAN và 8 ký tự hex", () => {
     const code = buildCertificateCode();
 
-    assert.match(code, /^STADY-[0-9A-F]{8}$/);
+    assert.match(code, /^ACHAN-[0-9A-F]{8}$/);
     assert.notEqual(code, buildCertificateCode());
 });
 
@@ -182,6 +191,46 @@ test("tuần trả đủ 7 ngày từ thứ Hai tới Chủ nhật", () => {
         "2026-11-28",
         "2026-11-29",
     ]);
+});
+
+test("chuỗi học nối qua tuần và tháng, không đếm trùng một ngày", () => {
+    const days = [
+        "2026-10-29", "2026-10-30", "2026-10-31",
+        "2026-11-01", "2026-11-02", "2026-11-03",
+        "2026-11-04", "2026-11-05", "2026-11-06",
+        "2026-11-06", "2026-11-07",
+    ];
+
+    assert.equal(getCurrentStudyStreak(days, "2026-11-07"), 10);
+});
+
+test("hôm nay chưa học vẫn giữ chuỗi từ hôm qua đến hết ngày", () => {
+    assert.equal(
+        getCurrentStudyStreak(new Set(["2026-12-30", "2026-12-31"]), "2027-01-01"),
+        2
+    );
+});
+
+test("ngày bỏ học ngắt chuỗi, ngày tương lai không được tính", () => {
+    assert.equal(
+        getCurrentStudyStreak(["2026-11-22", "2026-11-24", "2026-11-25", "2026-11-26"], "2026-11-25"),
+        2
+    );
+    assert.equal(getCurrentStudyStreak(["2026-11-23"], "2026-11-25"), 0);
+    assert.equal(getCurrentStudyStreak([], "2026-11-25"), 0);
+    assert.equal(getCurrentStudyStreak(["2026-11-25"], null), 0);
+});
+
+test("chuỗi ngày học dùng ngày địa phương Việt Nam đã chuẩn hóa", () => {
+    const activityDays = [
+        getStudyDateKey("2026-11-23T18:00:00Z"),
+        getStudyDateKey("2026-11-24T18:00:00Z"),
+    ];
+
+    assert.equal(
+        getCurrentStudyStreak(activityDays, getStudyDateKey("2026-11-24T18:30:00Z")),
+        2
+    );
 });
 
 test("thời gian học ưu tiên số đo thực tế, chưa có thì lấy mốc video", () => {

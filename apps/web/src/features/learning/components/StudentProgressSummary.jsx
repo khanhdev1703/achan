@@ -1,4 +1,4 @@
-import { BookOpen, Check, Clock3 } from "lucide-react";
+import { BookOpen, Check, Clock3, Flame } from "lucide-react";
 
 const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -26,11 +26,12 @@ const StudentProgressSummary = ({ progress }) => {
         studySeconds = 0,
         completedLessons = 0,
         weekActivity = [],
+        currentStreak = 0,
         today,
     } = progress;
 
     return (
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+        <section className="rounded-card border border-[var(--line)] bg-[var(--surface)] p-card-padding shadow-card sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <div className="min-w-0 sm:flex-1">
                     <h2 className="text-[14px] font-semibold text-[var(--ink)]">
@@ -83,9 +84,24 @@ const StudentProgressSummary = ({ progress }) => {
                 </div>
 
                 <div className="border-t border-[var(--line)] pt-3 sm:w-[360px] sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-                    <p className="text-[12px] font-medium text-[var(--muted)]">
-                        Tuần này
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[12px] font-medium text-[var(--muted)]">
+                            Tuần này
+                        </p>
+
+                        <span
+                            aria-label={`Chuỗi ngày học: ${currentStreak} ngày liên tiếp`}
+                            className={[
+                                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold",
+                                currentStreak > 0
+                                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                                    : "bg-[var(--surface-2)] text-[var(--muted)]",
+                            ].join(" ")}
+                        >
+                            <Flame size={15} strokeWidth={1.9} aria-hidden="true" />
+                            <span className="tabular-nums">Chuỗi: {currentStreak} ngày</span>
+                        </span>
+                    </div>
 
                     <div className="mt-2 grid grid-cols-7 gap-1.5">
                         {WEEKDAY_LABELS.map((label, index) => {

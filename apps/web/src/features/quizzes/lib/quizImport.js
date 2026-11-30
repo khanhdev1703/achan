@@ -14,7 +14,7 @@ const QUESTION_LINE =
     /^\s*(?:(?:câu|cau|ຄຳຖາມ|ຄໍາຖາມ)\s*)?(\d{1,3})\s*[.)、:：\-–—]\s*(?!\d)(.*)$/iu;
 
 const OPTION_LINE =
-    /^\s*([*•+])?\s*([A-Za-z\u0E81-\u0EAE\u0ED0-\u0ED9])\s*([.)、:：/\-]|\*)\s*(.*)$/u;
+    /^\s*([*•+])?\s*([A-Za-z\u0E81-\u0EAE\u0ED0-\u0ED9])\s*([.)、:：/-]|\*)\s*(.*)$/u;
 
 const normalizeText = (value = "") => {
     let text = String(value)

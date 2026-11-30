@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Logo from "/badge-amber.png";
+import Logo from "/badge-amber.webp";
 import { faqs } from "@/features/profile/faqs.js";
 
 const FB_URL = "https://www.facebook.com/achan.phuong";
@@ -25,7 +25,7 @@ const HelpPage = () => {
     return (
         <div className="min-h-full bg-[var(--surface-3)] text-[var(--ink)]">
             {/* HEADER */}
-            <header className="page-band sticky top-0 z-30 h-16">
+            <header className="page-band sticky top-0 z-30 h-14">
                 <div className="mx-auto flex h-full w-full max-w-[720px] items-center gap-2 px-4 sm:px-6">
                     <button
                         type="button"
@@ -34,16 +34,16 @@ const HelpPage = () => {
                         aria-label="Quay lại"
                     >
                         <ChevronLeft
-                            size={19}
+                            size={18}
                             strokeWidth={1.8}
                         />
                     </button>
 
-                    <h1 className="text-[17px] font-semibold text-[var(--ink)]">
+                    <h1 className="text-[15px] font-semibold text-[var(--ink)]">
                         Trợ giúp
                     </h1>
                     <CircleHelp
-                        size={22}
+                        size={20}
                         strokeWidth={1.7}
                     />
                 </div>
@@ -133,6 +133,9 @@ const HelpPage = () => {
                             <img
                                 src={Logo}
                                 alt="Achan Phương"
+                                width={44}
+                                height={44}
+                                decoding="async"
                                 className="h-full w-full object-cover"
                             />
                         </div>

@@ -63,26 +63,10 @@ const quizApi = {
         return response.data;
     },
 
-    async startAttempt(lessonId) {
+    async submit(lessonId, answers, submissionId) {
         const response = await apiClient.post(
-            `/learning/lessons/${lessonId}/quiz/attempts`
-        );
-
-        return response.data;
-    },
-
-    async saveAnswers(attemptId, answers) {
-        const response = await apiClient.patch(
-            `/learning/quiz-attempts/${attemptId}/answers`,
-            { answers }
-        );
-
-        return response.data;
-    },
-
-    async submit(attemptId) {
-        const response = await apiClient.post(
-            `/learning/quiz-attempts/${attemptId}/submit`
+            `/learning/lessons/${lessonId}/quiz/submit`,
+            { answers, submissionId }
         );
 
         return response.data;

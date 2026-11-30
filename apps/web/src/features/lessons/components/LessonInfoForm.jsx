@@ -26,22 +26,6 @@ const LessonInfoForm = ({ lesson, onLessonUpdated }) => {
         Boolean(form.isFree) !== Boolean(savedForm.isFree);
 
     useEffect(() => {
-        if (!lesson) return;
-
-        setForm((prev) => ({
-            ...prev,
-            title: lesson.title || "",
-            description: lesson.description || "",
-            isFree: lesson.isFree || false,
-        }));
-    }, [
-        lesson?.id,
-        lesson?.title,
-        lesson?.description,
-        lesson?.isFree,
-    ]);
-
-    useEffect(() => {
         if (!dirty) return undefined;
 
         const handleBeforeUnload = (event) => {

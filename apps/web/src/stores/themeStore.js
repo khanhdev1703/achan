@@ -50,6 +50,14 @@ const useThemeStore = create((set) => ({
 
         set({ theme: theme.id });
     },
+
+    previewTheme: (id) => {
+        paint(getTheme(id).id);
+    },
+
+    restoreTheme: () => {
+        paint(useThemeStore.getState().theme);
+    },
 }));
 
 export default useThemeStore;

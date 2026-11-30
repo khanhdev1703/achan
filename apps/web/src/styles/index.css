@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-lao";
 @import "tailwindcss";
 
 /* ============================================================
@@ -7,6 +8,9 @@
    ============================================================ */
 
 @theme {
+  --font-sans: "Inter Variable", "Noto Sans Lao Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-lao: "Noto Sans Lao Variable", "Inter Variable", sans-serif;
+
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
@@ -28,31 +32,36 @@
   --color-danger: var(--danger);
 
   --radius-card: 16px;
-  --radius-frame: 24px;
+  --radius-button: 12px;
+  --radius-frame: 16px;
+  --spacing-card-gap: 20px;
+  --spacing-card-padding: 20px;
 
   --shadow-xs: 0 1px 2px var(--shadow-color-soft);
-  --shadow-sm: 0 4px 16px var(--shadow-color);
-  --shadow-card: 0 4px 16px var(--shadow-color);
-  --shadow-md: 0 8px 24px var(--shadow-color);
-  --shadow-lg: 0 16px 40px var(--shadow-color);
+  --shadow-sm: 0 2px 8px var(--shadow-color);
+  --shadow-card: 0 2px 8px var(--shadow-color);
+  --shadow-md: 0 4px 16px var(--shadow-color);
+  --shadow-lg: 0 8px 24px var(--shadow-color);
+  --shadow-xl: 0 12px 28px var(--shadow-color);
+  --shadow-2xl: 0 16px 36px var(--shadow-color);
 }
 
 /* ---------- Nền tảng dùng chung cho mọi theme ---------- */
 :root {
   color-scheme: light;
 
-  --bg: #f5f5f5;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #f2f2f2;
-  --surface-3: #fafafa;
+  --surface-2: #f1f5f9;
+  --surface-3: #f8fafc;
 
-  --ink: #222222;
-  --ink-2: #3d3d3d;
-  --muted: #6b6b6b;
-  --faint: #8a8a8a;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #475569;
+  --faint: #64748b;
 
-  --line: #eeeeee;
-  --line-strong: #e2e2e2;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
 
   --success: #0f6b45;
   --success-soft: #e7f6ef;
@@ -61,19 +70,19 @@
   --danger-solid: #c0342c;
   --danger-soft: #fdedec;
   --on-danger: #ffffff;
-  --info: #2f5fd0;
+  --info: #315ccb;
   --info-soft: #e9effc;
 
-  --shadow-color: rgba(0, 0, 0, 0.08);
-  --shadow-color-soft: rgba(0, 0, 0, 0.04);
+  --shadow-color: rgba(15, 23, 42, 0.05);
+  --shadow-color-soft: rgba(15, 23, 42, 0.025);
 
   --r-pill: 999px;
   --r-card: 16px;
-  --r-frame: 24px;
+  --r-button: 12px;
+  --r-frame: 16px;
 }
 
-/* ---------- Theme: Hổ phách (mặc định) ---------- */
-:root,
+/* ---------- Theme: Hổ phách ---------- */
 [data-theme="dat"] {
   color-scheme: light;
 
@@ -96,13 +105,14 @@
   --ring: rgba(232, 154, 0, 0.4);
 }
 
-/* ---------- Theme: Biển xanh ---------- */
+/* ---------- Theme: Biển xanh (mặc định) ---------- */
+:root:not([data-theme]),
 [data-theme="bien"] {
   color-scheme: light;
 
-  --brand: #2f5fd0;
+  --brand: #315ccb;
   --brand-strong: #2449a8;
-  --brand-solid: #2f5fd0;
+  --brand-solid: #315ccb;
   --brand-solid-hover: #2449a8;
   --brand-soft: #e9effc;
   --brand-tint: #f4f7fe;
@@ -116,7 +126,7 @@
   --solid: #17233d;
   --solid-hover: #24365b;
 
-  --ring: rgba(47, 95, 208, 0.4);
+  --ring: rgba(49, 92, 203, 0.3);
 }
 
 /* ---------- Theme: Tím ---------- */
@@ -231,8 +241,8 @@
   --solid: #2f2f2f;
   --solid-hover: #3d3d3d;
 
-  --shadow-color: rgba(0, 0, 0, 0.5);
-  --shadow-color-soft: rgba(0, 0, 0, 0.35);
+  --shadow-color: rgba(0, 0, 0, 0.3);
+  --shadow-color-soft: rgba(0, 0, 0, 0.2);
 
   --ring: rgba(242, 168, 28, 0.5);
 }
@@ -243,13 +253,20 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Luôn giữ chỗ thanh cuộn để chuyển tab (đổi chiều cao trang) không đẩy cả trang sang ngang. */
+  overflow-y: scroll;
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--ink);
   transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Chữ Lào không gắn lang vẫn dùng font dự phòng theo bộ ký tự. */
+:lang(lo) {
+  font-family: var(--font-lao);
 }
 
 ::selection {
@@ -272,7 +289,7 @@ body {
    Trang trí dùng chung
    ============================================================ */
 
-/* Dải tiêu đề trang: nền sáng có quầng màu thương hiệu + chỉ vàng ở chân. */
+/* Dải tiêu đề trang dùng sắc thương hiệu nhẹ và viền mảnh. */
 .page-band {
   background-color: var(--surface);
   background-image: linear-gradient(180deg, var(--brand-tint) 0%, var(--surface) 100%);

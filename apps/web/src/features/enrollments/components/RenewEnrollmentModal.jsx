@@ -1,55 +1,48 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CalendarPlus, X } from "lucide-react";
 
 import appToast from "@/lib/toast.js";
 import formatDate from "@/lib/format/formatDate.js";
 import enrollmentApi from "@/features/enrollments/api.js";
+import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
 
 const BASE_OPTIONS = [1, 3, 6, 12];
 
 const RenewEnrollmentModal = ({
     open,
     enrollment,
+    request = null,
     courseDurationMonths,
     onClose,
     onRenewed,
 }) => {
+    const review = useTeacherRequestStore((state) => state.review);
     const options = useMemo(() => {
+        if (request) return [request.durationMonths];
         const values = new Set(BASE_OPTIONS);
 
-        if (
-            Number.isInteger(courseDurationMonths) &&
-            courseDurationMonths > 0
-        ) {
+        if (Number.isInteger(courseDurationMonths) && courseDurationMonths > 0) {
             values.add(courseDurationMonths);
         }
 
         return [...values].sort((a, b) => a - b);
-    }, [courseDurationMonths]);
+    }, [courseDurationMonths, request]);
 
-    const [months, setMonths] = useState(3);
-    const [submitting, setSubmitting] = useState(false);
-
-    useEffect(() => {
-        if (!open) return;
-
-        setMonths(
-            Number.isInteger(courseDurationMonths) &&
-                courseDurationMonths > 0
+    const [months, setMonths] = useState(
+        () =>
+            request?.durationMonths ||
+            (Number.isInteger(courseDurationMonths) && courseDurationMonths > 0
                 ? courseDurationMonths
-                : 3
-        );
-    }, [open, courseDurationMonths]);
+                : 3),
+    );
+    const [submitting, setSubmitting] = useState(false);
 
     if (!open || !enrollment) {
         return null;
     }
 
-    const studentName =
-        enrollment.student?.name ||
-        enrollment.studentName ||
-        "học sinh";
+    const studentName = enrollment.student?.name || enrollment.studentName || "học sinh";
 
     const expiresAt = enrollment.expiresAt;
 
@@ -65,11 +58,31 @@ const RenewEnrollmentModal = ({
         try {
             setSubmitting(true);
 
-            const response =
-                await enrollmentApi.updateExpiration(
-                    enrollment.id,
-                    months
+            if (request) {
+                const result = await review(request, "APPROVED");
+                if (!result) return;
+                onRenewed?.(result.enrollment);
+                onClose();
+                return;
+            }
+
+            const latestRequest = useTeacherRequestStore
+                .getState()
+                .requests.find(
+                    (item) =>
+                        item.courseId === enrollment.courseId &&
+                        item.studentId === enrollment.studentId &&
+                        item.type === "RENEW" &&
+                        item.status === "PENDING",
                 );
+            if (latestRequest) {
+                appToast.error(
+                    "Học sinh vừa gửi yêu cầu gia hạn. Vui lòng mở lại Gia hạn để kiểm tra.",
+                );
+                return;
+            }
+
+            const response = await enrollmentApi.updateExpiration(enrollment.id, months);
 
             onRenewed?.(response.data);
 
@@ -78,10 +91,7 @@ const RenewEnrollmentModal = ({
         } catch (error) {
             console.error("Renew enrollment error:", error);
 
-            appToast.error(
-                error?.response?.data?.message ||
-                "Không thể gia hạn khóa học."
-            );
+            appToast.error(error?.response?.data?.message || "Không thể gia hạn khóa học.");
         } finally {
             setSubmitting(false);
         }
@@ -139,14 +149,11 @@ const RenewEnrollmentModal = ({
                         </p>
 
                         <p className="mt-0.5 text-[12px] text-[var(--muted)]">
-                            Hết hạn ngày{" "}
-                            {formatDate(expiresAt)}
+                            Hết hạn ngày {formatDate(expiresAt)}
                         </p>
                     </div>
 
-                    <p className="mt-4 text-[12px] font-medium text-[var(--ink-2)]">
-                        Gia hạn thêm
-                    </p>
+                    <p className="mt-4 text-[12px] font-medium text-[var(--ink-2)]">Gia hạn thêm</p>
 
                     <div className="mt-2 grid grid-cols-4 gap-2">
                         {options.map((option) => {
@@ -156,9 +163,7 @@ const RenewEnrollmentModal = ({
                                 <button
                                     key={option}
                                     type="button"
-                                    onClick={() =>
-                                        setMonths(option)
-                                    }
+                                    onClick={() => setMonths(option)}
                                     disabled={submitting}
                                     aria-pressed={isActive}
                                     className={[
@@ -178,9 +183,8 @@ const RenewEnrollmentModal = ({
                     </div>
 
                     <p className="mt-3 text-[12px] leading-5 text-[var(--faint)]">
-                        Thời hạn mới được cộng từ ngày hết hạn
-                        hiện tại; nếu khóa đã hết hạn thì tính
-                        từ hôm nay.
+                        Thời hạn mới được cộng từ ngày hết hạn hiện tại; nếu khóa đã hết hạn thì
+                        tính từ hôm nay.
                     </p>
                 </div>
 
@@ -201,9 +205,7 @@ const RenewEnrollmentModal = ({
                         disabled={submitting}
                         className="h-11 flex-[1.4] rounded-full bg-[var(--brand-solid)] text-[13px] font-semibold text-white transition hover:bg-[var(--brand-solid-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {submitting
-                            ? "Đang gia hạn..."
-                            : "Xác nhận"}
+                        {submitting ? "Đang gia hạn..." : "Xác nhận"}
                     </button>
                 </div>
             </div>

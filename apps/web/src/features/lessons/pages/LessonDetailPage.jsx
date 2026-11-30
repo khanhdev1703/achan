@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 
 import {
     ArrowLeft,
+    BookOpen,
     FileText,
     ListChecks,
     Settings2,
+    Trash2,
 } from "lucide-react";
 
 import {
@@ -15,15 +17,22 @@ import {
 import lessonApi from "@/features/lessons/api.js";
 
 import LessonInfoForm from "@/features/lessons/components/LessonInfoForm.jsx";
+import LessonVocabularyEditor from "@/features/lessons/components/LessonVocabularyEditor.jsx";
 import LessonVideoStage from "@/features/lessons/components/LessonVideoStage.jsx";
 import LessonDocuments from "@/features/documents/components/LessonDocuments.jsx";
 import QuizEditor from "@/features/quizzes/components/QuizEditor.jsx";
+import DeleteLessonDialog from "@/features/lessons/components/DeleteLessonDialog.jsx";
 
 const TABS = [
     {
         id: "info",
         label: "Thông tin",
         icon: Settings2,
+    },
+    {
+        id: "vocabulary",
+        label: "Từ vựng",
+        icon: BookOpen,
     },
     {
         id: "documents",
@@ -38,13 +47,14 @@ const TABS = [
 ];
 
 const LessonDetailPage = () => {
-    const { lessonId } = useParams();
+    const { lessonId, courseId } = useParams();
     const navigate = useNavigate();
 
     const [lesson, setLesson] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [activeTab, setActiveTab] = useState("info");
+    const [deleteOpen, setDeleteOpen] = useState(false);
 
     useEffect(() => {
         const fetchLesson = async () => {
@@ -222,7 +232,7 @@ const LessonDetailPage = () => {
                 <div
                     role="tablist"
                     aria-label="Nội dung bài học"
-                    className="mx-auto flex w-full max-w-md gap-1 px-3 py-1.5 sm:px-0"
+                    className="mx-auto flex w-full max-w-xl gap-1 overflow-x-auto px-3 py-1.5 sm:px-0"
                 >
                     {TABS.map((tab) => {
                         const Icon = tab.icon;
@@ -238,12 +248,12 @@ const LessonDetailPage = () => {
                                 aria-controls={`panel-${tab.id}`}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={[
-                                    "inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5",
+                                    "inline-flex h-11 min-w-max flex-1 items-center justify-center gap-1.5",
                                     "rounded-full px-2",
-                                    "text-[13px] font-medium",
+                                    "text-[13px] font-semibold",
                                     "transition-colors",
                                     isActive
-                                        ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand-text)]"
+                                        ? "bg-[var(--brand-soft)] text-[var(--brand-text)]"
                                         : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]",
                                 ].join(" ")}
                             >
@@ -297,6 +307,7 @@ const LessonDetailPage = () => {
                             <div className="grid grid-cols-1 @[52rem]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
                                 <div className="p-4 sm:p-5 @[52rem]:order-2 @[52rem]:border-l @[52rem]:border-[var(--surface-2)]">
                                     <LessonInfoForm
+                                        key={lesson.id}
                                         lesson={lesson}
                                         onLessonUpdated={
                                             handleLessonUpdated
@@ -326,6 +337,25 @@ const LessonDetailPage = () => {
                             </div>
                         </div>
                     </section>
+                    <section className="mt-4 flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                            <h2 className="text-sm font-semibold text-[var(--ink)]">Xóa bài học</h2>
+                            <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Xóa vĩnh viễn bài học cùng tài liệu, câu hỏi và tiến độ học.</p>
+                        </div>
+                        <button type="button" onClick={() => setDeleteOpen(true)}
+                            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--danger)] px-4 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]">
+                            <Trash2 size={16} aria-hidden="true" /> Xóa bài học
+                        </button>
+                    </section>
+                </div>
+
+                <div
+                    id="panel-vocabulary"
+                    role="tabpanel"
+                    aria-labelledby="tab-vocabulary"
+                    className={panelClass("vocabulary")}
+                >
+                    <LessonVocabularyEditor key={lesson.id} lesson={lesson} onLessonUpdated={handleLessonUpdated} />
                 </div>
 
                 <div
@@ -349,6 +379,11 @@ const LessonDetailPage = () => {
                     <QuizEditor lesson={lesson} />
                 </div>
             </div>
+            {deleteOpen && <DeleteLessonDialog
+                lesson={lesson}
+                onClose={() => setDeleteOpen(false)}
+                onDeleted={() => navigate(`/teacher/courses/${courseId}/lessons`, { replace: true })}
+            />}
         </div>
     );
 };

@@ -18,6 +18,8 @@ import convertToVNTime from "@/lib/format/convertTimeVN.js";
 import appToast from "@/lib/toast.js";
 
 const TYPE_META = {
+    REQUEST_APPROVED: { icon: CheckCheck, tone: "brand" },
+    REQUEST_REJECTED: { icon: UserMinus, tone: "muted" },
     COURSE_ENROLLED: {
         icon: UserPlus,
         tone: "brand",
@@ -174,7 +176,7 @@ const StudentNotifications = () => {
 
             if (courseId) {
                 navigate(
-                    `/student/courses/${courseId}`
+                    `/student/explore/${courseId}`
                 );
             }
 
@@ -217,7 +219,7 @@ const StudentNotifications = () => {
         const courseId = notification.data?.courseId;
 
         if (courseId) {
-            navigate(`/student/courses/${courseId}`);
+            navigate(`/student/explore/${courseId}`);
         }
     };
 
@@ -300,13 +302,13 @@ const StudentNotifications = () => {
                 Header
             ================================== */}
 
-            <header className="page-band sticky top-0 z-30 h-16">
+            <header className="page-band sticky top-0 z-30 h-14">
                 <div className="mx-auto flex h-full w-full max-w-[720px] items-center gap-3 px-4 sm:px-6">
-                    <span className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                        <Bell size={19} strokeWidth={2} />
+                    <span className="brand-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+                        <Bell size={17} strokeWidth={2} />
                     </span>
 
-                    <h1 className="min-w-0 flex-1 text-[17px] font-semibold tracking-tight text-[var(--ink)]">
+                    <h1 className="min-w-0 flex-1 text-[15px] font-semibold tracking-tight text-[var(--ink)]">
                         Thông báo
                     </h1>
 

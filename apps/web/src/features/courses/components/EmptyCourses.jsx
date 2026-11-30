@@ -21,7 +21,7 @@ const EmptyCourses = ({ onCreate }) => {
                     onClick={onCreate}
                     className={[
                         "mt-5 inline-flex h-11 items-center justify-center gap-1.5",
-                        "rounded-full px-4",
+                        "rounded-button px-4",
                         "bg-[var(--brand-solid)] text-sm font-semibold text-white",
                         "shadow-sm shadow-[var(--ring)]",
                         "transition-colors duration-150",

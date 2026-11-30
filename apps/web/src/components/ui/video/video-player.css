@@ -1,0 +1,679 @@
+/* Video player kiểu YouTube: tiêu đề trên, thanh điều khiển dưới,
+   progress phía trên hàng nút, menu cài đặt dạng popover.
+   Màu nhấn (progress, thumb, focus, nút chính) lấy từ theme; menu và
+   chip thông báo dùng surface/ink/line của theme. */
+
+.video-player {
+  --vp-accent: var(--brand-solid, #315ccb);
+  --vp-menu-bg: var(--surface, #1c1c1c);
+  --vp-menu-fg: var(--ink, #ededed);
+  --vp-menu-line: var(--line, #2c2c2c);
+  --vp-menu-hover: var(--surface-2, #232323);
+  --vp-menu-muted: var(--muted, #a3a3a3);
+  --vp-menu-active: var(--brand-text, #5433c4);
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 160px;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.video-player:focus {
+  outline: none;
+}
+
+.video-player:focus-visible {
+  outline: 2px solid var(--vp-accent);
+  outline-offset: -3px;
+}
+
+.video-player>video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.video-player video::-webkit-media-controls {
+  display: none !important;
+}
+
+.video-player video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+
+.video-player-surface {
+  position: absolute;
+  inset: 0;
+  touch-action: manipulation;
+}
+
+.video-player-bottom-shade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(0deg, #000000d9, #00000066 55%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+
+.video-player-bottom-shade[data-visible="true"] {
+  opacity: 1;
+}
+
+.video-player button,
+.video-player input {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.video-player button {
+  cursor: pointer;
+  border: 0;
+  color: #fff;
+}
+
+.video-player button:disabled {
+  cursor: default;
+  opacity: .4;
+}
+
+.video-player button:focus-visible,
+.video-player input:focus-visible {
+  outline: 2px solid var(--vp-accent);
+  outline-offset: -2px;
+}
+
+.video-player-icon {
+  display: inline-flex;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.video-player-icon:hover {
+  background: #ffffff26;
+}
+
+.video-player-icon:active {
+  background: #ffffff33;
+}
+
+.video-player-big-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  width: 60px;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #000000a6;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+  transition: background 120ms, transform 120ms;
+}
+
+.video-player-big-play:hover {
+  background: #000000cc;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.video-player-big-play svg {
+  pointer-events: none;
+}
+
+.video-player-buffering {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px #00000080);
+}
+
+.video-player-controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+  transition: opacity 160ms;
+}
+
+.video-player-controls[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.video-player[data-controls-visible="false"] {
+  cursor: none;
+}
+
+.video-player-toolbar {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.video-player-toolbar-spacer {
+  flex: 1;
+  min-width: 0;
+}
+
+.video-player-time {
+  margin: 0 2px 0 6px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+
+.video-player-time>span {
+  color: #ffffffb8;
+}
+
+.video-player-volume {
+  display: none;
+  align-items: center;
+}
+
+.video-player-volume-slider {
+  width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  accent-color: var(--vp-accent);
+  pointer-events: auto;
+  transition: width 140ms ease, opacity 140ms ease, margin 140ms ease;
+}
+
+/* Thanh tua nằm phía trên hàng nút như YouTube. Vùng chạm cao 44px
+   nhưng mở rộng lên trên để không đè lên các nút bên dưới. */
+.video-player-seek {
+  position: relative;
+  display: flex;
+  height: 22px;
+  align-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.video-player-track {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  overflow: hidden;
+  background: #ffffff42;
+  pointer-events: none;
+  transition: height 120ms ease;
+}
+
+.video-player-seek:hover .video-player-track,
+.video-player-seek[data-scrubbing="true"] .video-player-track {
+  height: 5px;
+}
+
+.video-player-track>span {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.video-player-buffered {
+  background: #ffffff6b;
+}
+
+.video-player-progress {
+  background: var(--vp-accent);
+}
+
+.video-player-hover {
+  width: 4px;
+  background: #ffffff80;
+  transform: translateX(-2px);
+}
+
+.video-player-thumb {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--vp-accent);
+  transform: translateY(-50%) scale(0);
+  transition: transform 120ms ease;
+  pointer-events: none;
+}
+
+.video-player-seek:hover .video-player-thumb,
+.video-player-seek[data-scrubbing="true"] .video-player-thumb {
+  transform: translateY(-50%) scale(1);
+}
+
+.video-player-seek>input {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.video-player-seek>input::-webkit-slider-runnable-track {
+  height: 22px;
+  background: transparent;
+}
+
+.video-player-seek>input::-moz-range-track {
+  height: 22px;
+  background: transparent;
+}
+
+.video-player-seek>input::-webkit-slider-thumb {
+  width: 1px;
+  height: 1px;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+
+.video-player-seek>input::-moz-range-thumb {
+  width: 1px;
+  height: 1px;
+  border: 0;
+  background: transparent;
+}
+
+.video-player-seek>input:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.video-player-seek-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: clamp(22px, var(--vp-preview-x, 50%), calc(100% - 22px));
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #000000d9;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.video-player-mini-progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 3px;
+  background: #ffffff33;
+  pointer-events: none;
+}
+
+.video-player-mini-progress>span {
+  display: block;
+  height: 100%;
+  background: var(--vp-accent);
+}
+
+.video-player-notice {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  z-index: 3;
+  max-width: calc(100% - 24px);
+  padding: 5px 10px;
+  border: 1px solid var(--vp-menu-line);
+  border-radius: var(--r-pill, 999px);
+  background: var(--vp-menu-bg);
+  color: var(--vp-menu-fg);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadow-sm, 0 2px 8px #0003);
+  pointer-events: none;
+}
+
+.video-player-play-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 12px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--vp-menu-line);
+  border-radius: 8px;
+  background: var(--vp-menu-bg);
+  color: var(--vp-menu-fg);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.video-player-feedback {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  width: 92px;
+  height: 92px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #00000073;
+  font-size: 11px;
+  pointer-events: none;
+  animation: video-player-ripple 180ms ease-out;
+}
+
+.video-player-feedback--backward {
+  left: 16%;
+}
+
+.video-player-feedback--forward {
+  left: 84%;
+}
+
+.video-player-error {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: #000000c7;
+  text-align: center;
+}
+
+.video-player-error p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.video-player .video-player-retry {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--vp-accent);
+  color: var(--on-brand, #fff);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.video-player .video-player-retry+.video-player-retry {
+  margin-top: 2px;
+  background: #ffffff2b;
+  color: #fff;
+}
+
+/* Menu cài đặt: popover nhỏ neo trên nút bánh răng, dùng màu của theme. */
+.video-player-menu {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  z-index: 6;
+  width: min(268px, calc(100% - 20px));
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--vp-menu-line);
+  border-radius: 12px;
+  background: var(--vp-menu-bg);
+  color: var(--vp-menu-fg);
+  box-shadow: 0 12px 32px #00000059;
+  pointer-events: auto;
+}
+
+.video-player-menu button {
+  color: inherit;
+}
+
+.video-player-menu button:focus-visible {
+  outline: 2px solid var(--vp-accent);
+  outline-offset: -2px;
+}
+
+.video-player-menu-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+
+.video-player-menu-row:hover {
+  background: var(--vp-menu-hover);
+}
+
+.video-player-menu-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--vp-menu-muted);
+  font-size: 12px;
+}
+
+.video-player-menu-head {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.video-player-menu-back {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.video-player-menu-back:hover {
+  background: var(--vp-menu-hover);
+}
+
+.video-player-menu-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.video-player-menu-option {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 3px;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.video-player-menu-option:hover {
+  background: var(--vp-menu-hover);
+}
+
+.video-player-menu-option[aria-checked="true"] {
+  background: var(--brand-soft, #efeafe);
+  color: var(--vp-menu-active);
+  font-weight: 650;
+}
+
+.video-player-menu-option[aria-checked="true"] .video-player-menu-value {
+  color: inherit;
+}
+
+.video-player-spinner {
+  animation: video-player-spin 800ms linear infinite;
+}
+
+@keyframes video-player-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes video-player-ripple {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.75);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.video-player:fullscreen,
+.video-player[data-expanded="true"] {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.video-player:-webkit-full-screen {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.video-player[data-expanded="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.video-player:fullscreen .video-player-menu,
+.video-player[data-expanded="true"] .video-player-menu {
+  bottom: calc(80px + env(safe-area-inset-bottom));
+}
+
+@media (hover: hover) and (min-width: 640px) {
+  .video-player-volume {
+    display: flex;
+  }
+
+  .video-player-volume:hover .video-player-volume-slider,
+  .video-player-volume:focus-within .video-player-volume-slider {
+    width: 64px;
+    margin: 0 6px 0 0;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 480px) {
+  .video-player-menu {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 479px) {
+  .video-player-controls {
+    padding-inline: 8px;
+  }
+
+  .video-player-time {
+    margin-left: 2px;
+  }
+
+  .video-player-big-play {
+    width: 54px;
+    height: 54px;
+  }
+
+  .video-player-menu {
+    right: 8px;
+    bottom: calc(52px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .video-player-controls,
+  .video-player-bottom-shade,
+  .video-player-track,
+  .video-player-thumb,
+  .video-player-big-play,
+  .video-player-volume-slider {
+    transition: none;
+  }
+
+  .video-player-spinner {
+    animation: none;
+  }
+
+  .video-player-feedback {
+    animation: none;
+  }
+}

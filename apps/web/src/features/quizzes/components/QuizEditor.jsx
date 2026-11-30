@@ -511,13 +511,15 @@ const QuizEditor = ({ lesson }) => {
                 )}
             </section>
 
-            <QuizImportStudio
-                open={importOpen}
-                onClose={() => setImportOpen(false)}
-                onImport={handleImport}
-                importing={importing}
-                existingCount={formState.count}
-            />
+            {importOpen && (
+                <QuizImportStudio
+                    open
+                    onClose={() => setImportOpen(false)}
+                    onImport={handleImport}
+                    importing={importing}
+                    existingCount={formState.count}
+                />
+            )}
 
             <DeleteQuizModal
                 open={confirmDelete}

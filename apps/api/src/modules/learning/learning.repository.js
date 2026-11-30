@@ -370,6 +370,7 @@ const learningRepository = {
         studentId,
       },
       select: {
+        createdAt: true,
         lastAccessedAt: true,
         completedAt: true,
         timeSpentSeconds: true,
@@ -377,6 +378,36 @@ const learningRepository = {
         videoDurationSeconds: true,
       },
     });
+  },
+
+  async findStudyDatesForStats(studentId) {
+    return prisma.studyActivity.findMany({
+      where: { studentId },
+      select: { dateKey: true },
+    });
+  },
+
+  async recordStudyDates({ studentId, dates }) {
+    await Promise.all([...new Set(dates)].map(async (dateKey) => {
+      const where = { studentId_dateKey: { studentId, dateKey } };
+
+      try {
+        await prisma.studyActivity.upsert({
+          where,
+          create: { studentId, dateKey },
+          update: {},
+        });
+      } catch (error) {
+        // Ignore a concurrent insert only after verifying that this exact
+        // student's calendar day exists. Other constraint errors must surface.
+        if (error.code !== "P2002") throw error;
+        const recorded = await prisma.studyActivity.findUnique({
+          where,
+          select: { id: true },
+        });
+        if (!recorded) throw error;
+      }
+    }));
   },
 
   async createLessonProgress(data) {

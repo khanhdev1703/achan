@@ -121,10 +121,40 @@ const lessonRepository = {
      */
 
     async delete(lessonId) {
-        return prisma.lesson.delete({
-            where: {
-                id: lessonId,
-            },
+        return prisma.$transaction(async (tx) => {
+            const lesson = await tx.lesson.findUniqueOrThrow({
+                where: { id: lessonId },
+            });
+            const quiz = await tx.quiz.findUnique({ where: { lessonId } });
+
+            if (quiz) {
+                const attempts = await tx.quizAttempt.findMany({
+                    where: { quizId: quiz.id },
+                    select: { id: true },
+                });
+                const questions = await tx.question.findMany({
+                    where: { quizId: quiz.id },
+                    select: { id: true },
+                });
+                await tx.quizAnswer.deleteMany({
+                    where: { attemptId: { in: attempts.map(({ id }) => id) } },
+                });
+                await tx.quizAttempt.deleteMany({ where: { quizId: quiz.id } });
+                await tx.questionOption.deleteMany({
+                    where: { questionId: { in: questions.map(({ id }) => id) } },
+                });
+                await tx.question.deleteMany({ where: { quizId: quiz.id } });
+                await tx.quiz.delete({ where: { id: quiz.id } });
+            }
+
+            await tx.lessonDocument.deleteMany({ where: { lessonId } });
+            await tx.lessonProgress.deleteMany({ where: { lessonId } });
+            const deleted = await tx.lesson.delete({ where: { id: lessonId } });
+            await tx.lesson.updateMany({
+                where: { courseId: lesson.courseId, order: { gt: lesson.order } },
+                data: { order: { decrement: 1 } },
+            });
+            return deleted;
         });
     },
 

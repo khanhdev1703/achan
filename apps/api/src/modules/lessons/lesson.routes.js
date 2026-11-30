@@ -37,6 +37,12 @@ router.get(
     lessonController.getLessonById
 );
 
+router.put(
+    "/:id/vocabulary",
+    authorize("TEACHER"),
+    lessonController.updateVocabulary
+);
+
 // Cập nhật lesson
 // PUT /lesson/:id
 router.put(
@@ -46,7 +52,7 @@ router.put(
     lessonController.updateLesson
 );
 
-// Xóa mềm lesson
+// Xóa bài học và dữ liệu liên quan
 // DELETE /lesson/:id
 router.delete(
     "/:id",

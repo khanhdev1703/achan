@@ -118,14 +118,14 @@ const ExplorePage = () => {
     return (
         <div className="min-h-full bg-[var(--bg)]">
             {/* HEADER */}
-            <header className="page-band sticky top-0 z-30 h-16">
+            <header className="page-band sticky top-0 z-30 h-14">
                 <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                            <Compass size={19} strokeWidth={2} />
+                        <span className="brand-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+                            <Compass size={17} strokeWidth={2} />
                         </span>
 
-                        <h1 className="truncate text-lg font-semibold tracking-tight text-[var(--ink)]">
+                        <h1 className="truncate text-[16px] font-semibold tracking-tight text-[var(--ink)]">
                             Khám phá
                         </h1>
                     </div>
@@ -165,7 +165,7 @@ const ExplorePage = () => {
                             placeholder="Tìm khóa học..."
                             aria-label="Tìm kiếm khóa học"
                             className={[
-                                "h-11 w-full rounded-full border border-[var(--line)]",
+                                "h-11 w-full rounded-button border border-[var(--line)]",
                                 "bg-[var(--surface)] pl-11 pr-11",
                                 "text-base text-[var(--ink)] sm:text-sm",
                                 "outline-none transition",
@@ -182,7 +182,7 @@ const ExplorePage = () => {
                                 type="button"
                                 onClick={() => setQuery("")}
                                 aria-label="Xóa từ khóa"
-                                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--faint)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink-2)]"
+                                className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-[var(--faint)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink-2)]"
                             >
                                 <X size={16} />
                             </button>
@@ -247,7 +247,7 @@ const ExplorePage = () => {
                             onClick={() =>
                                 setReloadKey((value) => value + 1)
                             }
-                            className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-[var(--brand-solid)] px-5 text-sm font-medium text-white transition hover:bg-[var(--brand-solid-hover)]"
+                            className="mt-4 inline-flex h-11 items-center justify-center rounded-button bg-[var(--brand-solid)] px-5 text-sm font-medium text-white transition hover:bg-[var(--brand-solid-hover)]"
                         >
                             Thử lại
                         </button>
@@ -258,7 +258,7 @@ const ExplorePage = () => {
                 {!error && courses.length > 0 && (
                     <div
                         className={[
-                            "grid gap-5",
+                            "grid gap-card-gap",
                             "[grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr))]",
                         ].join(" ")}
                     >
@@ -282,14 +282,14 @@ const ExplorePage = () => {
                                     }
                                     className={[
                                         "group flex h-full flex-col",
-                                        "overflow-hidden rounded-2xl",
+                                        "overflow-hidden rounded-card shadow-card",
                                         "border border-[var(--line)]",
                                         "bg-[var(--surface)]",
                                         "text-left",
                                         "transition-all duration-200",
                                         "hover:-translate-y-1",
                                         "hover:border-[var(--brand)]",
-                                        "hover:shadow-[0_14px_34px_-12px_var(--ring)]",
+                                        "hover:shadow-md",
                                         "focus-visible:outline-none",
                                         "focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30",
                                     ].join(" ")}
@@ -302,6 +302,8 @@ const ExplorePage = () => {
                                                     course.thumbnail
                                                 )}
                                                 alt={course.title}
+                                                width={640}
+                                                height={360}
                                                 loading="lazy"
                                                 decoding="async"
                                                 className={[
@@ -330,7 +332,7 @@ const ExplorePage = () => {
                                                     "rounded-full",
                                                     "px-3 py-1.5",
                                                     "text-[12px] font-semibold",
-                                                    "shadow-[0_2px_8px_rgba(0,0,0,0.15)]",
+                                                    "shadow-sm",
                                                     "backdrop-blur-sm",
                                                     isFree
                                                         ? "bg-[var(--surface)]/95 text-[var(--success)]"
@@ -347,7 +349,7 @@ const ExplorePage = () => {
                                     </div>
 
                                     {/* CONTENT */}
-                                    <div className="flex flex-1 flex-col p-4">
+                                    <div className="flex flex-1 flex-col p-card-padding sm:p-6">
                                         {/* TITLE */}
                                         <h2 className="line-clamp-2 text-[15px] font-semibold leading-[21px] text-[var(--ink)]">
                                             {course.title}
@@ -425,7 +427,7 @@ const ExplorePage = () => {
                                                 <span
                                                     className={[
                                                         "inline-flex h-11 w-full items-center justify-center gap-2",
-                                                        "rounded-full",
+                                                        "rounded-button",
                                                         "bg-[var(--brand-solid)]",
                                                         "px-4",
                                                         "text-[13px] font-semibold text-white",
@@ -445,7 +447,7 @@ const ExplorePage = () => {
                                                 <span
                                                     className={[
                                                         "inline-flex h-11 w-full items-center justify-center gap-2",
-                                                        "rounded-full",
+                                                        "rounded-button",
                                                         "border border-[var(--line)]",
                                                         "bg-transparent px-4",
                                                         "text-[13px] font-medium text-[var(--ink-2)]",
@@ -507,7 +509,7 @@ const ExplorePage = () => {
                             <button
                                 type="button"
                                 onClick={() => setQuery("")}
-                                className="mt-4 inline-flex h-11 items-center justify-center rounded-full border border-[var(--line)] px-5 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--surface-3)]"
+                                className="mt-4 inline-flex h-11 items-center justify-center rounded-button border border-[var(--line)] px-5 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--surface-3)]"
                             >
                                 Xóa từ khóa
                             </button>

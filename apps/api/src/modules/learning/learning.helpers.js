@@ -2,7 +2,6 @@
 
 import { randomBytes } from "node:crypto";
 
-const DEFAULT_FREE_COURSE_MONTHS = 6;
 const STUDY_TIME_ZONE = "Asia/Ho_Chi_Minh";
 
 const studyDateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -12,37 +11,23 @@ const studyDateFormatter = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
 });
 
-export const isSelfEnrollableCourse = (course) =>
-  Boolean(
-    course &&
-      !course.isDelete &&
-      course.status &&
-      Number(course.price || 0) <= 0
-  );
-
-export const buildFreeEnrollmentWindow = ({
-  now = new Date(),
-  durationMonths,
-} = {}) => {
-  const months =
-    Number(durationMonths) > 0
-      ? Number(durationMonths)
-      : DEFAULT_FREE_COURSE_MONTHS;
-
-  const expiresAt = new Date(now);
-  expiresAt.setMonth(expiresAt.getMonth() + months);
-
-  return { enrolledAt: now, expiresAt };
-};
-
 const toTime = (value) => {
   const time = value ? new Date(value).getTime() : 0;
 
   return Number.isFinite(time) ? time : 0;
 };
 
+const isCompletedCourse = ({ course }) =>
+  (course?.totalLessons ?? 0) > 0 &&
+  (course?.completedLessons ?? 0) >= course.totalLessons;
+
 export const sortByRecentStudy = (courses = []) =>
   [...courses].sort((a, b) => {
+    const completedDiff =
+      Number(isCompletedCourse(a)) - Number(isCompletedCourse(b));
+
+    if (completedDiff !== 0) return completedDiff;
+
     const studiedDiff =
       toTime(b.lastStudiedAt) - toTime(a.lastStudiedAt);
 
@@ -52,7 +37,7 @@ export const sortByRecentStudy = (courses = []) =>
   });
 
 export const buildCertificateCode = () =>
-  `STADY-${randomBytes(4).toString("hex").toUpperCase()}`;
+  `ACHAN-${randomBytes(4).toString("hex").toUpperCase()}`;
 
 export const getCourseCompletionDate = (progresses = []) =>
   progresses.reduce((latest, progress) => {
@@ -115,6 +100,24 @@ export const getWeekDateKeys = (key) => {
   return Array.from({ length: 7 }, (_, index) =>
     shiftDateKey(startKey, index)
   );
+};
+
+export const getCurrentStudyStreak = (activityKeys = [], todayKey) => {
+  if (!todayKey) return 0;
+
+  const activityDays = new Set(activityKeys);
+  // Today's study can still extend a streak that ended yesterday.
+  let date = activityDays.has(todayKey)
+    ? todayKey
+    : shiftDateKey(todayKey, -1);
+  let streak = 0;
+
+  while (date && activityDays.has(date)) {
+    streak += 1;
+    date = shiftDateKey(date, -1);
+  }
+
+  return streak;
 };
 
 export const getLessonStudySeconds = (progress) => {

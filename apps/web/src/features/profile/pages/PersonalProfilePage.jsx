@@ -26,21 +26,15 @@ const PersonalProfilePage = () => {
 
     const { user, setUser } = useAuthStore();
 
-    const [name, setName] = useState("");
+    const [name, setName] = useState(
+        () => user?.name || ""
+    );
     const [selectedAvatar, setSelectedAvatar] =
-        useState(DEFAULT_AVATAR);
+        useState(() => user?.avatar || DEFAULT_AVATAR);
 
     const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
-
-    /**
-     * Đồng bộ dữ liệu từ authStore
-     */
-    useEffect(() => {
-        setName(user?.name || "");
-        setSelectedAvatar(user?.avatar || DEFAULT_AVATAR);
-    }, [user?.name, user?.avatar]);
 
     useEffect(() => {
         if (isAvatarModalOpen) {
@@ -133,7 +127,7 @@ const PersonalProfilePage = () => {
     return (
         <div className="min-h-full bg-[var(--surface-3)] text-[var(--ink)]">
             {/* ==================== HEADER ==================== */}
-            <header className="page-band sticky top-0 z-30 h-16">
+            <header className="page-band sticky top-0 z-30 h-14">
                 <div className="mx-auto flex h-full max-w-[720px] items-center px-4 sm:px-6">
                     {/* Back */}
                     <button
@@ -142,11 +136,11 @@ const PersonalProfilePage = () => {
                         className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
                         aria-label="Quay lại"
                     >
-                        <ChevronLeft size={18} />
+                        <ChevronLeft size={17} />
                     </button>
 
                     {/* Title */}
-                    <h1 className="flex-1 text-center text-[15px] font-semibold text-[var(--ink)]">
+                    <h1 className="flex-1 text-center text-[14px] font-semibold text-[var(--ink)]">
                         Hồ sơ
                     </h1>
 

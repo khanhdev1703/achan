@@ -216,8 +216,8 @@ const courseService = {
             // học sinh đã được ghi danh.
             lessons: (course.lessons || []).map((lesson) =>
                 lesson.isFree
-                    ? lesson
-                    : { ...lesson, video: null }
+                    ? { ...lesson, vocabulary: course.status ? lesson.vocabulary ?? [] : [] }
+                    : { ...lesson, video: null, vocabulary: [] }
             ),
 
             teacher: course.teacher

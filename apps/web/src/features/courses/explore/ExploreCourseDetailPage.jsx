@@ -5,7 +5,6 @@ import {
     ArrowLeft,
     BookOpen,
     CalendarDays,
-    Copy,
     Heart,
     LockKeyhole,
     PlayCircle,
@@ -17,25 +16,22 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import courseApi from "@/features/courses/api.js";
 import learningApi from "@/features/learning/api.js";
-import useAuthStore from "@/stores/authStore.js";
+import StudentEnrollmentRequest from "@/features/enrollments/components/StudentEnrollmentRequest.jsx";
+import LessonPreviewVideo from "@/features/learning/components/LessonPreviewVideo.jsx";
 
 import formatPrice from "@/lib/format/formatPrice.js";
 import formatDuration from "@/lib/format/formatDuration.js";
 import getUrl from "@/lib/getUrl.js";
-import appToast from "@/lib/toast.js";
 
 const ExploreCourseDetailPage = () => {
     const navigate = useNavigate();
     const { courseId } = useParams();
 
-    const user = useAuthStore((state) => state.user);
 
     const [isFavorite, setIsFavorite] = useState(false);
     const [course, setCourse] = useState(null);
     const [hasFullAccess, setHasFullAccess] = useState(false);
     const [previewLesson, setPreviewLesson] = useState(null);
-    const [enrollInfoOpen, setEnrollInfoOpen] = useState(false);
-    const [enrolling, setEnrolling] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
@@ -52,40 +48,6 @@ const ExploreCourseDetailPage = () => {
 
         if (hasFullAccess) {
             navigate(`/student/courses/${courseId}`);
-        }
-    };
-
-    const handleCopyStudentCode = async () => {
-        if (!user?.studentCode) {
-            appToast.error("Tài khoản chưa có mã học sinh.");
-            return;
-        }
-
-        try {
-            await navigator.clipboard.writeText(user.studentCode);
-            appToast.success("Đã sao chép mã học sinh");
-        } catch (copyError) {
-            console.error("Copy student code error:", copyError);
-            appToast.error("Không sao chép được, vui lòng thử lại.");
-        }
-    };
-
-    const handleFreeEnroll = async () => {
-        if (enrolling) return;
-
-        setEnrolling(true);
-
-        try {
-            await learningApi.enrollFreeCourse(courseId);
-            navigate(`/student/courses/${courseId}`);
-        } catch (enrollError) {
-            console.error("Enroll free course error:", enrollError);
-            appToast.error(
-                enrollError?.response?.data?.message ||
-                    "Không thể mở khóa học. Vui lòng thử lại."
-            );
-        } finally {
-            setEnrolling(false);
         }
     };
 
@@ -239,7 +201,7 @@ const ExploreCourseDetailPage = () => {
     return (
         <div className="min-h-screen bg-[var(--surface)] text-[var(--ink)]">
             {/* HEADER */}
-            <header className="page-band sticky top-0 z-30 h-16">
+            <header className="page-band sticky top-0 z-30 h-14">
                 <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <button
                         onClick={handleBack}
@@ -274,7 +236,7 @@ const ExploreCourseDetailPage = () => {
                 </div>
             </header>
 
-            <div className="mx-auto max-w-6xl px-3 pt-4 pb-28 sm:px-6 sm:py-8 sm:pb-10 lg:px-8">
+            <div className="mx-auto max-w-6xl px-3 pt-4 pb-28 sm:px-6 sm:py-8 sm:pb-28 lg:pb-10 lg:px-8">
                 {/* THUMBNAIL */}
                 <section>
                     <div className="relative overflow-hidden rounded-xl bg-[var(--bg)]">
@@ -285,6 +247,9 @@ const ExploreCourseDetailPage = () => {
                                         course.thumbnail
                                     )}
                                     alt={course.title}
+                                    width={1280}
+                                    height={720}
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                 />
                             ) : (
@@ -338,9 +303,17 @@ const ExploreCourseDetailPage = () => {
                 <section className="mt-5">
                     <div className="min-w-0">
                         {/* TITLE */}
-                        <h1 className="text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--ink)] sm:text-[20px]">
-                            {course.title}
-                        </h1>
+                        <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
+                            <h1 className="min-w-0 flex-1 break-words text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--ink)] sm:text-[20px]">
+                                {course.title}
+                            </h1>
+                            <StudentEnrollmentRequest
+                                key={courseId}
+                                courseId={courseId}
+                                isOpen={!isLocked}
+                                onAccessChange={setHasFullAccess}
+                            />
+                        </div>
 
 
                         {/* COURSE META */}
@@ -383,34 +356,7 @@ const ExploreCourseDetailPage = () => {
                             </div>
                         )}
 
-                        {hasFullAccess && (
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    navigate(
-                                        `/student/courses/${courseId}`
-                                    )
-                                }
-                                className="mt-5 hidden h-11 items-center gap-2 rounded-full bg-[var(--brand-solid)] px-5 text-[13px] font-semibold text-white transition hover:bg-[var(--brand-solid-hover)] lg:inline-flex"
-                            >
-                                <PlayCircle size={16} />
-                                Vào học
-                            </button>
-                        )}
 
-                        {!hasFullAccess && isFree && !isLocked && (
-                            <button
-                                type="button"
-                                onClick={handleFreeEnroll}
-                                disabled={enrolling}
-                                className="mt-5 hidden h-11 items-center gap-2 rounded-full bg-[var(--brand-solid)] px-5 text-[13px] font-semibold text-white transition hover:bg-[var(--brand-solid-hover)] disabled:cursor-not-allowed disabled:opacity-60 lg:inline-flex"
-                            >
-                                <PlayCircle size={16} />
-                                {enrolling
-                                    ? "Đang mở khóa học..."
-                                    : "Học miễn phí"}
-                            </button>
-                        )}
                     </div>
                 </section>
 
@@ -538,131 +484,6 @@ const ExploreCourseDetailPage = () => {
                 </section>
             </div>
 
-            {/* CTA dính đáy (mobile) */}
-            <div className="fixed inset-x-0 bottom-[calc(4rem_+_env(safe-area-inset-bottom))] z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 px-3 py-2.5 backdrop-blur-sm lg:hidden">
-                <div className="mx-auto flex max-w-6xl items-center gap-3">
-                    {!hasFullAccess && (
-                        <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-medium text-[var(--faint)]">
-                                Học phí
-                            </p>
-
-                            <p className="truncate text-[14px] font-semibold text-[var(--ink)]">
-                                {isFree
-                                    ? "Miễn phí"
-                                    : formatPrice(course.price)}
-                            </p>
-                        </div>
-                    )}
-
-                    {hasFullAccess ? (
-                        <button
-                            type="button"
-                            onClick={() =>
-                                navigate(
-                                    `/student/courses/${courseId}`
-                                )
-                            }
-                            className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--brand-solid)] px-5 text-[13px] font-semibold text-white transition active:bg-[var(--brand-solid-hover)]"
-                        >
-                            <PlayCircle size={16} />
-                            Vào học
-                        </button>
-                    ) : isLocked ? (
-                        <button
-                            type="button"
-                            disabled
-                            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] px-5 text-[13px] font-semibold text-[var(--muted)]"
-                        >
-                            Tạm đóng
-                        </button>
-                    ) : isFree ? (
-                        <button
-                            type="button"
-                            onClick={handleFreeEnroll}
-                            disabled={enrolling}
-                            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand-solid)] px-5 text-[13px] font-semibold text-white transition active:bg-[var(--brand-solid-hover)] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            {enrolling
-                                ? "Đang mở khóa học..."
-                                : "Học miễn phí"}
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => setEnrollInfoOpen(true)}
-                            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand-solid)] px-5 text-[13px] font-semibold text-white transition active:bg-[var(--brand-solid-hover)]"
-                        >
-                            Đăng ký học
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            {/* Hướng dẫn đăng ký khóa trả phí */}
-            {enrollInfoOpen && (
-                <div className="fixed inset-0 z-50 lg:hidden">
-                    <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-                        onClick={() => setEnrollInfoOpen(false)}
-                    />
-
-                    <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-[var(--surface)] px-5 pb-[calc(1.25rem_+_env(safe-area-inset-bottom))] pt-3 shadow-2xl">
-                        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[var(--line)]" />
-
-                        <h2 className="text-[16px] font-semibold text-[var(--ink)]">
-                            Đăng ký khóa học
-                        </h2>
-
-                        <p className="mt-1.5 text-[13px] leading-6 text-[var(--muted)]">
-                            Khóa học trả phí được giáo viên thêm trực
-                            tiếp vào lớp. Gửi mã học sinh của bạn cho
-                            giáo viên để được cấp quyền học.
-                        </p>
-
-                        <div className="mt-4 flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-3)] px-3.5 py-3">
-                            <div className="min-w-0 flex-1">
-                                <p className="text-[12px] text-[var(--faint)]">
-                                    Mã học sinh
-                                </p>
-
-                                <p className="mt-0.5 truncate text-[15px] font-semibold tracking-wide text-[var(--ink)]">
-                                    {user?.studentCode || "Chưa có mã"}
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={handleCopyStudentCode}
-                                disabled={!user?.studentCode}
-                                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--brand-text)] transition active:bg-[var(--surface-2)] disabled:opacity-50"
-                            >
-                                <Copy size={14} />
-                                Sao chép
-                            </button>
-                        </div>
-
-                        <div className="mt-3 flex items-center justify-between gap-3 text-[12px] text-[var(--muted)]">
-                            <span className="truncate">
-                                {course.title}
-                            </span>
-
-                            <span className="shrink-0 font-semibold text-[var(--ink)]">
-                                {formatPrice(course.price)}
-                            </span>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => setEnrollInfoOpen(false)}
-                            className="mt-5 h-11 w-full rounded-full bg-[var(--brand-solid)] text-[13px] font-semibold text-white transition active:bg-[var(--brand-solid-hover)]"
-                        >
-                            Đã hiểu
-                        </button>
-                    </div>
-                </div>
-            )}
-
             {/* PREVIEW MODAL */}
             <div
                 className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm transition-all duration-200 sm:p-6 ${previewLesson
@@ -703,7 +524,7 @@ const ExploreCourseDetailPage = () => {
                         <button
                             type="button"
                             onClick={() => setPreviewLesson(null)}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
                             aria-label="Đóng"
                         >
                             <X size={19} strokeWidth={1.8} />
@@ -711,33 +532,16 @@ const ExploreCourseDetailPage = () => {
                     </div>
 
                     {/* VIDEO */}
-                    <div className="flex w-full items-center justify-center bg-[var(--surface-2)] p-2 sm:p-4">
-                        {previewLesson?.video ? (
-                            <video
-                                src={getUrl(previewLesson.video)}
-                                className="aspect-video w-full max-h-[75vh] rounded-lg bg-black object-contain"
-                                controls
-                                controlsList="nodownload noplaybackrate"
-                                disablePictureInPicture
-                                autoPlay
-                                playsInline
-                            />
-                        ) : (
-                            <div className="flex aspect-video w-full items-center justify-center rounded-lg bg-[var(--surface-2)]">
-                                <div className="text-center">
-                                    <PlayCircle
-                                        size={42}
-                                        strokeWidth={1.2}
-                                        className="mx-auto text-[var(--faint)]"
-                                    />
-
-                                    <p className="mt-4 text-[12px] text-[var(--muted)]">
-                                        Video chưa khả dụng
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    {previewLesson?.video && (
+                        <div className="flex w-full items-center justify-center bg-[var(--surface-2)] p-2 sm:p-4">
+                            <LessonPreviewVideo key={previewLesson.id} lesson={previewLesson} />
+                        </div>
+                    )}
+                    {previewLesson?.description && (
+                        <div className="max-h-[60dvh] overflow-y-auto p-4">
+                            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[var(--muted)]">{previewLesson.description}</p>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

@@ -93,22 +93,6 @@ const QuizImportStudio = ({
     }, [open, importing, onClose]);
 
     useEffect(() => {
-        if (open) return;
-
-        setStep("source");
-        setSource("file");
-        setDragging(false);
-        setParsing(false);
-        setFileName("");
-        setPasteValue("");
-        setErrorMessage("");
-        setQuestions([]);
-        setWarnings([]);
-        setSelected(new Set());
-        setMode(existingCount > 0 ? "append" : "replace");
-    }, [open, existingCount]);
-
-    useEffect(() => {
         if (open) {
             closeRef.current?.focus();
         }

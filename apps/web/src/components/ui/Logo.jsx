@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import LogoImage from "@/assets/logo-amber.png";
+import LogoImage from "@/assets/logo-amber.webp";
 
 const Logo = ({ size = 50, link, className = "" }) => {
   const navigate = useNavigate();

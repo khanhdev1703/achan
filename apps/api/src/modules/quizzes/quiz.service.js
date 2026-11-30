@@ -191,15 +191,6 @@ const toStudentQuiz = (quiz) => ({
     })),
 });
 
-const toAttemptSummary = (attempt) => ({
-    id: attempt.id,
-    startedAt: attempt.startedAt,
-    answers: (attempt.answers ?? []).map((answer) => ({
-        questionId: answer.questionId,
-        selectedOptionId: answer.selectedOptionId,
-    })),
-});
-
 const toReview = (attempt, passingScore) => ({
     id: attempt.id,
     submittedAt: attempt.submittedAt,
@@ -483,7 +474,7 @@ const quizService = {
 
         const quiz = await getPublishedQuiz(lessonId);
 
-        const [bestScore, attemptCount, inProgress] =
+        const [bestScore, attemptCount] =
             await Promise.all([
                 quizRepository.findBestScore({
                     quizId: quiz.id,
@@ -493,281 +484,90 @@ const quizService = {
                     quizId: quiz.id,
                     studentId,
                 }),
-                quizRepository.findInProgressAttempt({
-                    quizId: quiz.id,
-                    studentId,
-                }),
             ]);
 
         return {
             quiz: toStudentQuiz(quiz),
             bestScore,
             attemptCount,
-            inProgressAttempt: inProgress
-                ? toAttemptSummary(inProgress)
-                : null,
         };
     },
 
-    async startAttempt({
-        lessonId,
-        studentId,
-    }) {
-        await learningService.assertLessonAccess({
-            lessonId,
-            studentId,
-        });
+    async submitAttempt({ lessonId, studentId, answers, submissionId }) {
+        if (typeof submissionId !== "string" || !/^[a-f0-9]{24}$/.test(submissionId)) {
+            throw createError("Mã nộp bài không hợp lệ. Vui lòng mở lại bài.", 400);
+        }
+        await learningService.assertLessonAccess({ lessonId, studentId });
+        const quiz = await quizRepository.findByLessonId(lessonId);
+        if (!quiz) throw createError("Không tìm thấy đề trắc nghiệm.", 404);
 
-        const quiz = await getPublishedQuiz(lessonId);
-
-        const existing =
-            await quizRepository.findInProgressAttempt({
-                quizId: quiz.id,
-                studentId,
-            });
-
+        const existing = await quizRepository.findAttemptById(submissionId);
         if (existing) {
-            const questionIds = new Set(
-                quiz.questions.map((question) => question.id)
-            );
-
-            const hasStaleAnswer = existing.answers.some(
-                (answer) => !questionIds.has(answer.questionId)
-            );
-
-            // Đề bị sửa giữa chừng: bỏ lượt làm cũ để không trộn câu hỏi.
-            if (hasStaleAnswer) {
-                await quizRepository.deleteAnswersByAttemptIds([
-                    existing.id,
-                ]);
-                await quizRepository.deleteAttempt(existing.id);
-            } else {
-                return {
-                    quiz: toStudentQuiz(quiz),
-                    attempt: toAttemptSummary(existing),
-                };
+            assertStudentAttempt(existing, studentId);
+            if (existing.quizId !== quiz.id || !existing.submittedAt) {
+                throw createError("Mã nộp bài đã được sử dụng. Vui lòng mở lại bài.", 409);
             }
+            return toReview(existing, quiz.passingScore);
+        }
+        if (!quiz.isPublished || quiz.questions.length === 0) {
+            throw createError("Đề ôn tập hiện không khả dụng. Vui lòng mở lại bài.", 409);
+        }
+        if (!Array.isArray(answers) || answers.length > MAX_QUESTIONS) {
+            throw createError("Danh sách đáp án nộp bài không hợp lệ.", 400);
         }
 
-        const attempt =
-            await quizRepository.createAttempt({
-                quizId: quiz.id,
-                studentId,
-                totalQuestions: quiz.questions.length,
-            });
-
-        return {
-            quiz: toStudentQuiz(quiz),
-            attempt: toAttemptSummary(attempt),
-        };
-    },
-
-    async saveAnswers({
-        attemptId,
-        studentId,
-        answers,
-    }) {
-        const attempt =
-            await quizRepository.findAttemptById(attemptId);
-
-        assertStudentAttempt(attempt, studentId);
-
-        if (attempt.submittedAt) {
-            throw createError(
-                "Bài làm đã được nộp.",
-                400
-            );
+        const questionMap = new Map(quiz.questions.map((question) => [question.id, question]));
+        const selected = new Map();
+        for (const answer of answers) {
+            const question = questionMap.get(answer?.questionId);
+            const option = question?.options.find((item) => item.id === answer?.selectedOptionId);
+            if (!question || !option || selected.has(question.id)) {
+                throw createError("Đáp án không thuộc đề hoặc bị trùng câu hỏi. Vui lòng kiểm tra lại.", 400);
+            }
+            selected.set(question.id, option);
         }
 
-        const quiz = await quizRepository.findById(
-            attempt.quizId
-        );
-
-        if (!quiz) {
-            throw createError(
-                "Không tìm thấy đề trắc nghiệm.",
-                404
-            );
-        }
-
-        const questionMap = new Map(
-            quiz.questions.map((question) => [
-                question.id,
-                question,
-            ])
-        );
-
-        const list = Array.isArray(answers) ? answers : [];
-        let savedCount = 0;
-
-        for (const answer of list) {
-            const question = questionMap.get(
-                answer?.questionId
-            );
-
-            if (!question) continue;
-
-            const option = question.options.find(
-                (item) => item.id === answer?.selectedOptionId
-            );
-
-            if (!option) continue;
-
-            const correctOption = question.options.find(
-                (item) => item.isCorrect
-            );
-
-            if (!correctOption) continue;
-
-            await quizRepository.upsertAnswer({
-                attemptId,
+        // Snapshot every question from this submission, including unanswered ones.
+        // Old draft answers are never used to grade the new submission.
+        const snapshots = quiz.questions.map((question) => {
+            const correct = question.options.find((option) => option.isCorrect);
+            if (!correct) throw createError("Đề ôn tập đã thay đổi. Vui lòng mở lại bài.", 409);
+            const option = selected.get(question.id);
+            return {
                 questionId: question.id,
                 order: question.order,
                 questionContent: question.content,
-                selectedOptionId: option.id,
-                selectedContent: option.content,
-                correctOptionId: correctOption.id,
-                correctContent: correctOption.content,
+                selectedOptionId: option?.id ?? null,
+                selectedContent: option?.content ?? null,
+                correctOptionId: correct.id,
+                correctContent: correct.content,
                 explanation: question.explanation ?? null,
-                isCorrect: option.id === correctOption.id,
-            });
-
-            savedCount += 1;
-        }
-
-        return { savedCount };
-    },
-
-    async submitAttempt({ attemptId, studentId }) {
-        const attempt =
-            await quizRepository.findAttemptById(attemptId);
-
-        assertStudentAttempt(attempt, studentId);
-
-        const quiz = await quizRepository.findById(
-            attempt.quizId
-        );
-
-        if (!quiz) {
-            throw createError(
-                "Không tìm thấy đề trắc nghiệm.",
-                404
-            );
-        }
-
-        if (attempt.submittedAt) {
-            return toReview(attempt, quiz.passingScore);
-        }
-
-        await quizRepository.deleteAnswersExceptQuestions({
-            attemptId,
-            questionIds: quiz.questions.map(
-                (question) => question.id
-            ),
+                isCorrect: option?.id === correct.id,
+            };
+        });
+        const correctCount = snapshots.filter((answer) => answer.isCorrect).length;
+        const totalQuestions = snapshots.length;
+        const score = Math.round((correctCount / totalQuestions) * 100);
+        const submittedAt = new Date();
+        const review = await quizRepository.createSubmittedAttempt({
+            attemptId: submissionId, quizId: quiz.id, studentId,
+            answers: snapshots, submittedAt, correctCount, totalQuestions, score,
         });
 
-        const answers = await quizRepository.findAnswersByAttemptId(
-            attemptId
-        );
-
-        const answerMap = new Map(
-            answers.map((answer) => [
-                answer.questionId,
-                answer,
-            ])
-        );
-
-        let correctCount = 0;
-
-        for (const question of quiz.questions) {
-            const correctOption = question.options.find(
-                (option) => option.isCorrect
-            );
-
-            if (!correctOption) continue;
-
-            const existing = answerMap.get(question.id);
-
-            if (!existing) {
-                // Câu chưa trả lời: vẫn ghi lại để màn xem kết quả đủ câu.
-                await quizRepository.upsertAnswer({
-                    attemptId,
-                    questionId: question.id,
-                    order: question.order,
-                    questionContent: question.content,
-                    selectedOptionId: null,
-                    selectedContent: null,
-                    correctOptionId: correctOption.id,
-                    correctContent: correctOption.content,
-                    explanation: question.explanation ?? null,
-                    isCorrect: false,
-                });
-
-                continue;
-            }
-
-            const isCorrect =
-                existing.selectedOptionId === correctOption.id;
-
-            if (isCorrect) correctCount += 1;
-
-            if (isCorrect !== existing.isCorrect) {
-                await quizRepository.upsertAnswer({
-                    attemptId,
-                    questionId: question.id,
-                    order: question.order,
-                    questionContent: question.content,
-                    selectedOptionId: existing.selectedOptionId,
-                    selectedContent: existing.selectedContent,
-                    correctOptionId: correctOption.id,
-                    correctContent: correctOption.content,
-                    explanation: question.explanation ?? null,
-                    isCorrect,
-                });
-            }
-        }
-
-        const totalQuestions = quiz.questions.length;
-        const score =
-            totalQuestions > 0
-                ? Math.round(
-                    (correctCount / totalQuestions) * 100
-                )
-                : 0;
-
-        await quizRepository.updateAttempt(attemptId, {
-            submittedAt: new Date(),
-            correctCount,
-            totalQuestions,
-            score,
+        await learningService.recordStudyActivity({
+            studentId, now: submittedAt,
         });
-
         let lessonCompletion = null;
-
-        if (score >= quiz.passingScore) {
+        if (review.score >= quiz.passingScore) {
             try {
-                lessonCompletion =
-                    await learningService.refreshLessonCompletion(
-                    {
-                        lessonId: quiz.lessonId,
-                        studentId,
-                    }
-                );
+                lessonCompletion = await learningService.refreshLessonCompletion({
+                    lessonId: quiz.lessonId, studentId,
+                });
             } catch (completionError) {
-                console.error(
-                    "Sync lesson completion error:",
-                    completionError
-                );
+                console.error("Sync lesson completion error:", completionError);
             }
         }
-
-        const review =
-            await quizRepository.findAttemptById(attemptId);
-
-        return {
-            ...toReview(review, quiz.passingScore),
-            lessonCompletion,
-        };
+        return { ...toReview(review, quiz.passingScore), lessonCompletion };
     },
 
     async getAttemptResult({ attemptId, studentId }) {

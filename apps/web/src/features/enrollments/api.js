@@ -1,6 +1,23 @@
 import apiClient from "@/lib/apiClient";
 
 const enrollmentApi = {
+    async getRequestStatus(courseId) {
+        return (await apiClient.get(`/enrollments/course/${courseId}/request`)).data;
+    },
+    async getRequests(courseId) {
+        return (await apiClient.get("/enrollments/requests", { params: courseId ? { courseId } : {} })).data;
+    },
+    async submitRequest(courseId, type, durationMonths) {
+        return (await apiClient.post(`/enrollments/course/${courseId}/request`, { type, durationMonths })).data;
+    },
+    async reviewRequest(request, decision) {
+        return (await apiClient.patch(`/enrollments/requests/${request.id}`, { decision, updatedAt: request.updatedAt })).data;
+    },
+    async cancelRequest(request) {
+        return (await apiClient.patch(`/enrollments/requests/${request.id}/cancel`, {
+            updatedAt: request.updatedAt,
+        })).data;
+    },
     async getByCourse(courseId) {
         const response = await apiClient.get(
             `/enrollments/course/${courseId}`

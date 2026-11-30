@@ -132,49 +132,14 @@ const quizController = {
         }
     },
 
-    // POST /learning/lessons/:lessonId/quiz/attempts
-    async startAttempt(req, res, next) {
-        try {
-            const data = await quizService.startAttempt({
-                lessonId: req.params.lessonId,
-                studentId: req.user.id,
-            });
-
-            return res.status(201).json({
-                success: true,
-                message: "Bắt đầu làm bài.",
-                data,
-            });
-        } catch (error) {
-            next(error);
-        }
-    },
-
-    // PATCH /learning/quiz-attempts/:attemptId/answers
-    async saveAnswers(req, res, next) {
-        try {
-            const data = await quizService.saveAnswers({
-                attemptId: req.params.attemptId,
-                studentId: req.user.id,
-                answers: req.body?.answers,
-            });
-
-            return res.status(200).json({
-                success: true,
-                message: "Đã lưu bài làm.",
-                data,
-            });
-        } catch (error) {
-            next(error);
-        }
-    },
-
-    // POST /learning/quiz-attempts/:attemptId/submit
+    // POST /learning/lessons/:lessonId/quiz/submit
     async submitAttempt(req, res, next) {
         try {
             const data = await quizService.submitAttempt({
-                attemptId: req.params.attemptId,
+                lessonId: req.params.lessonId,
                 studentId: req.user.id,
+                answers: req.body?.answers,
+                submissionId: req.body?.submissionId,
             });
 
             return res.status(200).json({

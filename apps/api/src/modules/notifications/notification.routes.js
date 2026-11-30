@@ -8,7 +8,7 @@ import notificationController from "./notification.controller.js";
 const router = Router();
 
 router.use(auth);
-router.use(authorize("STUDENT"));
+router.use(authorize("STUDENT", "TEACHER"));
 
 router.get(
     "/stream",

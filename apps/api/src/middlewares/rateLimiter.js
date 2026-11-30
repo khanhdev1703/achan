@@ -17,7 +17,7 @@ const globalLimiter = rateLimit({
 // Rate limit riêng cho Auth
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 phút
-    max: 60,
+    max: 100,
 
     standardHeaders: "draft-8",
     legacyHeaders: false,
