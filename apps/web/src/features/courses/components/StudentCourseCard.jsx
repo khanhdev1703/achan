@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import {
-  BookOpen,
   CalendarDays,
   CircleCheck,
   CircleHelp,
@@ -120,37 +119,18 @@ const StudentCourseCard = ({ enrollment }) => {
         tabIndex={-1}
         className="relative aspect-video w-full overflow-hidden rounded-xl bg-[var(--brand-soft)] sm:aspect-auto sm:min-h-36 sm:w-auto sm:self-stretch sm:rounded-2xl"
       >
-        {course.thumbnail ? (
-          <>
-            <CourseThumbnail
-              src={course.thumbnail}
-              alt=""
-              width={640}
-              height={360}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+        <CourseThumbnail
+          src={course.thumbnail}
+          alt=""
+          width={640}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
 
-            {!canOpen && (
-              <span className="absolute inset-0 bg-black/40" />
-            )}
-          </>
-        ) : (
-          <span
-            className={[
-              "absolute inset-0 flex items-center justify-center bg-linear-to-br from-[var(--brand-soft)] to-[var(--brand-tint)]",
-              canOpen
-                ? "text-[var(--brand-text)]"
-                : "text-[var(--muted)]",
-            ].join(" ")}
-          >
-            {canOpen ? (
-              <BookOpen size={28} strokeWidth={1.4} />
-            ) : (
-              <LockKeyhole size={28} strokeWidth={1.4} />
-            )}
-          </span>
+        {!canOpen && (
+          <span className="absolute inset-0 bg-black/40" />
         )}
 
         {!canOpen && (

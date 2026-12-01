@@ -57,18 +57,27 @@ const Demo = () => (
             </div>
         </div>
 
-        <p className="mt-6 text-[13px] font-medium text-[var(--muted)]">
-            Card học sinh — ảnh lỗi
-        </p>
-        <div className="mt-2 grid gap-4">
-            <StudentCourseCard
-                enrollment={{
-                    ...{ id: "enrollment" },
-                    course: { ...course, totalLessons: 6, completedLessons: 2, thumbnail: broken },
-                    expiresAt: activeAt,
-                }}
-            />
-        </div>
+        {[
+            { label: "Chưa có ảnh", thumbnail: null },
+            { label: "Ảnh lỗi", thumbnail: broken },
+            { label: "Tạm khoá, chưa có ảnh", thumbnail: null, status: false },
+            { label: "Hết hạn, chưa có ảnh", thumbnail: null, expiresAt: "2020-01-01T00:00:00Z" },
+        ].map(({ label, thumbnail, status = true, expiresAt = activeAt }) => (
+            <section key={label}>
+                <p className="mt-6 text-[13px] font-medium text-[var(--muted)]">
+                    Card học sinh — {label}
+                </p>
+                <div className="mt-2 grid gap-4">
+                    <StudentCourseCard
+                        enrollment={{
+                            id: label,
+                            course: { ...course, status, totalLessons: 6, completedLessons: 2, thumbnail },
+                            expiresAt,
+                        }}
+                    />
+                </div>
+            </section>
+        ))}
 
         <p className="mt-6 text-[13px] font-medium text-[var(--muted)]">
             Card giáo viên — chưa có ảnh
