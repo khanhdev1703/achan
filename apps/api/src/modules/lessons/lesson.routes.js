@@ -5,10 +5,12 @@ import authorize from "../../middlewares/authorize.js";
 import { videoUpload } from "../../middlewares/upload.js";
 
 import lessonController from "./lesson.controller.js";
+import lessonVideoUploadRoutes from "./lessonVideoUpload.js";
 
 const router = Router();
 
 router.use(auth);
+router.use("/video-uploads", lessonVideoUploadRoutes);
 
 // ==========================================
 // Lesson

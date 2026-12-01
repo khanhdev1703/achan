@@ -1,6 +1,7 @@
 // src/modules/lesson/lesson.controller.js
 
 import lessonService from "./lesson.service.js";
+import { resolveLessonVideo, cleanupLessonVideo } from "./lessonVideoUpload.js";
 
 const lessonController = {
     async updateVocabulary(req, res, next) {
@@ -24,7 +25,9 @@ const lessonController = {
     // POST /course/:courseId
     // ==========================================
     async createLesson(req, res, next) {
+        let video = req.file;
         try {
+            video = await resolveLessonVideo(req, { type: "course", id: req.params.courseId });
             const {
                 title,
                 description,
@@ -41,7 +44,7 @@ const lessonController = {
 
                 // Multer xử lý video.
                 // Service sẽ xử lý upload và duration.
-                video: req.file,
+                video,
             });
 
             res.status(201).json({
@@ -51,6 +54,8 @@ const lessonController = {
             });
         } catch (error) {
             next(error);
+        } finally {
+            await cleanupLessonVideo(video);
         }
     },
 
@@ -105,7 +110,9 @@ const lessonController = {
     // PUT /:id
     // ==========================================
     async updateLesson(req, res, next) {
+        let video = req.file;
         try {
+            video = await resolveLessonVideo(req, { type: "lesson", id: req.params.id });
             const {
                 title,
                 description,
@@ -123,7 +130,7 @@ const lessonController = {
 
                     // Nếu có video mới:
                     // service sẽ upload và tính lại duration.
-                    video: req.file,
+                    video,
                 });
 
             res.status(200).json({
@@ -133,6 +140,8 @@ const lessonController = {
             });
         } catch (error) {
             next(error);
+        } finally {
+            await cleanupLessonVideo(video);
         }
     },
 

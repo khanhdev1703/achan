@@ -1,4 +1,5 @@
 import apiClient from "@/lib/apiClient";
+import { saveLessonWithVideo } from "./lib/videoUpload.js";
 
 const lessonApi = {
     async updateVocabulary(lessonId, vocabulary) {
@@ -25,53 +26,17 @@ const lessonApi = {
     },
 
     async create(courseId, data, onProgress) {
-        const response = await apiClient.post(
-            `/lessons/course/${courseId}`,
-            data,
-            {
-                timeout: 0,
-
-                onUploadProgress: (event) => {
-                    if (!event.total) {
-                        return;
-                    }
-
-                    const progress = Math.round(
-                        (event.loaded * 100) /
-                        event.total
-                    );
-
-                    onProgress?.(progress);
-                },
-            }
-        );
-
-        return response.data;
+        return saveLessonWithVideo({
+            client: apiClient, method: "post", url: `/lessons/course/${courseId}`,
+            target: { type: "course", id: courseId }, data, onProgress,
+        });
     },
 
     async update(lessonId, data, onProgress) {
-        const response = await apiClient.put(
-            `/lessons/${lessonId}`,
-            data,
-            {
-                timeout: 0,
-
-                onUploadProgress: (event) => {
-                    if (!event.total) {
-                        return;
-                    }
-
-                    const progress = Math.round(
-                        (event.loaded * 100) /
-                        event.total
-                    );
-
-                    onProgress?.(progress);
-                },
-            }
-        );
-
-        return response.data;
+        return saveLessonWithVideo({
+            client: apiClient, method: "put", url: `/lessons/${lessonId}`,
+            target: { type: "lesson", id: lessonId }, data, onProgress,
+        });
     },
 
     async delete(lessonId) {

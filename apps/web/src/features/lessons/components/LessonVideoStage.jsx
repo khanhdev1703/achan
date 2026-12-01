@@ -10,6 +10,7 @@ import {
 import appToast from "@/lib/toast.js";
 import getUrl from "@/lib/getUrl.js";
 import lessonApi from "@/features/lessons/api.js";
+import { getVideoUploadErrorMessage } from "../lib/videoUpload.js";
 
 const MAX_VIDEO_SIZE = 500 * 1024 * 1024;
 
@@ -161,8 +162,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
             console.error("Update lesson video error:", error);
 
             appToast.error(
-                error?.response?.data?.message ||
-                "Không thể cập nhật video bài học."
+                getVideoUploadErrorMessage(error, "Không thể cập nhật video bài học.")
             );
 
             setUploadProgress(0);

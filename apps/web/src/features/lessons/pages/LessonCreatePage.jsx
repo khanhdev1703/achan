@@ -16,6 +16,7 @@ import {
 
 import appToast from "@/lib/toast.js";
 import lessonApi from "@/features/lessons/api.js";
+import { getVideoUploadErrorMessage } from "../lib/videoUpload.js";
 
 const LessonCreatePage = () => {
     const { courseId } = useParams();
@@ -296,8 +297,7 @@ const LessonCreatePage = () => {
             );
 
             appToast.error(
-                error?.response?.data?.message ||
-                "Không thể tạo bài học."
+                getVideoUploadErrorMessage(error, "Không thể tạo bài học.")
             );
 
             setUploadProgress(0);
