@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 
 import Logo from "@/components/ui/Logo.jsx";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
 import authApi from "@/features/auth/api.js";
 import toast from "@/lib/toast.js";
 import { getRoleHome } from "@/lib/roles.js";
@@ -57,10 +56,6 @@ const LoginPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[var(--bg)] px-4 py-6 sm:px-6 sm:py-8">
-      <div className="absolute right-4 top-4 z-40 sm:right-6 sm:top-6">
-        <ThemeSwitcher variant="floating" />
-      </div>
-
       {/* ==================================================
           Soft EdTech Background
       ================================================== */}

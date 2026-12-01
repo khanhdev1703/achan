@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -11,18 +10,10 @@ import {
 } from "lucide-react";
 
 import Brand from "@/components/ui/Brand.jsx";
-import { DEFAULT_THEME } from "@/lib/themes.js";
-import useThemeStore from "@/stores/themeStore.js";
+import useDefaultTheme from "@/hooks/useDefaultTheme.js";
 
 const LandingPage = () => {
-    const previewTheme = useThemeStore((state) => state.previewTheme);
-    const restoreTheme = useThemeStore((state) => state.restoreTheme);
-
-    useLayoutEffect(() => {
-        previewTheme(DEFAULT_THEME);
-
-        return restoreTheme;
-    }, [previewTheme, restoreTheme]);
+    useDefaultTheme();
 
     return (
         <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--surface)] text-[var(--ink)]">
