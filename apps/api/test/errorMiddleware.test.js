@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import errorMiddleware from "../src/middlewares/errorMiddleware.js";
+import AppError from "../src/utils/appError.js";
 
 const run = (err) =>
     new Promise((resolve) => {
@@ -47,4 +48,37 @@ test("errorMiddleware: lỗi 500 không trả nội dung kỹ thuật", async ()
 
     assert.equal(res.statusCode, 500);
     assert.equal(res.body.message, "Đã xảy ra lỗi máy chủ");
+});
+
+test("errorMiddleware: trả kèm mã lỗi nghiệp vụ cho client", async () => {
+    const res = await run(
+        new AppError(
+            "Token không hợp lệ hoặc đã hết hạn.",
+            401,
+            "AUTH_SESSION_INVALID"
+        )
+    );
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.code, "AUTH_SESSION_INVALID");
+});
+
+test("errorMiddleware: lỗi không phải nghiệp vụ thì không kèm mã", async () => {
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    let res;
+
+    try {
+        res = await run(
+            Object.assign(new Error("boom"), {
+                code: "P2002",
+            })
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.code, undefined);
 });

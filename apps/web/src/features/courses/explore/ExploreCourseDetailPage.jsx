@@ -16,12 +16,12 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import courseApi from "@/features/courses/api.js";
 import learningApi from "@/features/learning/api.js";
+import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 import StudentEnrollmentRequest from "@/features/enrollments/components/StudentEnrollmentRequest.jsx";
 import LessonPreviewVideo from "@/features/learning/components/LessonPreviewVideo.jsx";
 
 import formatPrice from "@/lib/format/formatPrice.js";
 import formatDuration from "@/lib/format/formatDuration.js";
-import getUrl from "@/lib/getUrl.js";
 
 const ExploreCourseDetailPage = () => {
     const navigate = useNavigate();
@@ -241,26 +241,14 @@ const ExploreCourseDetailPage = () => {
                 <section>
                     <div className="relative overflow-hidden rounded-xl bg-[var(--bg)]">
                         <div className="aspect-[16/9] sm:aspect-[16/7] lg:aspect-[16/6]">
-                            {course.thumbnail ? (
-                                <img
-                                    src={getUrl(
-                                        course.thumbnail
-                                    )}
-                                    alt={course.title}
-                                    width={1280}
-                                    height={720}
-                                    decoding="async"
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <div className="flex h-full w-full items-center justify-center">
-                                    <BookOpen
-                                        size={48}
-                                        strokeWidth={1.2}
-                                        className="text-[var(--faint)]"
-                                    />
-                                </div>
-                            )}
+                            <CourseThumbnail
+                                src={course.thumbnail}
+                                alt={course.title}
+                                width={1280}
+                                height={720}
+                                decoding="async"
+                                className="h-full w-full object-cover"
+                            />
                         </div>
 
                         {/* OVERLAY */}

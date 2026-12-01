@@ -266,18 +266,6 @@ const learningRepository = {
     });
   },
 
-  async findQuizAttemptsForStats(studentId) {
-    return prisma.quizAttempt.findMany({
-      where: {
-        studentId,
-      },
-      select: {
-        startedAt: true,
-        submittedAt: true,
-      },
-    });
-  },
-
   async findPublishedQuizByLesson(lessonId) {
     return prisma.quiz.findFirst({
       where: {
@@ -370,44 +358,45 @@ const learningRepository = {
         studentId,
       },
       select: {
-        createdAt: true,
-        lastAccessedAt: true,
         completedAt: true,
-        timeSpentSeconds: true,
-        videoPositionSeconds: true,
-        videoDurationSeconds: true,
       },
     });
   },
 
-  async findStudyDatesForStats(studentId) {
+  async findStudyActivitiesForStats(studentId) {
     return prisma.studyActivity.findMany({
       where: { studentId },
-      select: { dateKey: true },
+      select: {
+        dateKey: true,
+        studySeconds: true,
+        completedLessons: true,
+        quizSubmissions: true,
+      },
     });
   },
 
-  async recordStudyDates({ studentId, dates }) {
-    await Promise.all([...new Set(dates)].map(async (dateKey) => {
-      const where = { studentId_dateKey: { studentId, dateKey } };
-
-      try {
-        await prisma.studyActivity.upsert({
-          where,
-          create: { studentId, dateKey },
-          update: {},
-        });
-      } catch (error) {
-        // Ignore a concurrent insert only after verifying that this exact
-        // student's calendar day exists. Other constraint errors must surface.
-        if (error.code !== "P2002") throw error;
-        const recorded = await prisma.studyActivity.findUnique({
-          where,
-          select: { id: true },
-        });
-        if (!recorded) throw error;
-      }
-    }));
+  async recordStudyActivity({
+    studentId,
+    dateKey,
+    studySeconds = 0,
+    completedLessons = 0,
+    quizSubmissions = 0,
+  }) {
+    return prisma.studyActivity.upsert({
+      where: { studentId_dateKey: { studentId, dateKey } },
+      create: {
+        studentId,
+        dateKey,
+        studySeconds,
+        completedLessons,
+        quizSubmissions,
+      },
+      update: {
+        studySeconds: { increment: studySeconds },
+        completedLessons: { increment: completedLessons },
+        quizSubmissions: { increment: quizSubmissions },
+      },
+    });
   },
 
   async createLessonProgress(data) {

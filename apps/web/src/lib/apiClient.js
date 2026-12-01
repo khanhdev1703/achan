@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import useAuthStore from "@/stores/authStore";
+import { shouldLogoutSession } from "@/lib/session";
 
 const apiClient = axios.create({
     baseURL: `${import.meta.env.VITE_API_URL || ""}/api`,
@@ -36,15 +37,15 @@ apiClient.interceptors.response.use(
         return response;
     },
     (error) => {
-        const status =
-            error?.response?.status;
+        const { accessToken, logout } =
+            useAuthStore.getState();
 
-        if (status === 401) {
+        // Chỉ đăng xuất khi server báo phiên không còn hiệu lực.
+        // Mất mạng, timeout hay lỗi máy chủ thì giữ nguyên phiên.
+        if (shouldLogoutSession(error, accessToken)) {
             // ProtectedRoute thấy token rỗng sẽ tự đưa về /login,
             // không reload cả trang như trước
-            useAuthStore
-                .getState()
-                .logout();
+            logout();
         }
 
         return Promise.reject(error);

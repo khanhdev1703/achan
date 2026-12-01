@@ -369,14 +369,13 @@ const ADMIN_TABLES = [
         key: "lessonProgress",
         model: "lessonProgress",
         label: "Tiến độ bài học",
-        description: "Trạng thái học và thời gian học từng bài.",
+        description: "Trạng thái học và tiến độ từng bài.",
         group: "Học tập",
         searchFields: [],
         listFields: [
             "studentId",
             "lessonId",
             "completedAt",
-            "timeSpentSeconds",
             "lastAccessedAt",
         ],
         fields: [
@@ -416,12 +415,6 @@ const ADMIN_TABLES = [
                 type: "int",
                 min: 0,
             },
-            {
-                key: "timeSpentSeconds",
-                label: "Thời gian học (giây)",
-                type: "int",
-                min: 0,
-            },
             CREATED_AT_FIELD,
             UPDATED_AT_FIELD,
         ],
@@ -433,7 +426,13 @@ const ADMIN_TABLES = [
         description: "Mỗi ngày học của từng học sinh.",
         group: "Học tập",
         searchFields: ["dateKey"],
-        listFields: ["studentId", "dateKey", "createdAt"],
+        listFields: [
+            "studentId",
+            "dateKey",
+            "studySeconds",
+            "completedLessons",
+            "quizSubmissions",
+        ],
         fields: [
             ID_FIELD,
             {
@@ -446,6 +445,24 @@ const ADMIN_TABLES = [
                 key: "dateKey",
                 label: "Ngày (YYYY-MM-DD)",
                 type: "text",
+            },
+            {
+                key: "studySeconds",
+                label: "Thời gian học (giây)",
+                type: "int",
+                min: 0,
+            },
+            {
+                key: "completedLessons",
+                label: "Bài hoàn thành",
+                type: "int",
+                min: 0,
+            },
+            {
+                key: "quizSubmissions",
+                label: "Lượt nộp quiz",
+                type: "int",
+                min: 0,
             },
             CREATED_AT_FIELD,
         ],

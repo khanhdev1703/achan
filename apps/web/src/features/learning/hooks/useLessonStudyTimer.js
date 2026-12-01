@@ -1,22 +1,66 @@
 import { useEffect } from "react";
 
 import learningApi from "@/features/learning/api.js";
+import { shouldCountStudySecond } from "@/features/learning/studyTimer.js";
 
 const TICK_MS = 1000;
 const FLUSH_MS = 15000;
+const INTERACTION_THROTTLE_MS = 250;
 
-// Đếm thời gian thực tế khi trang bài học đang mở và tab
-// đang hiển thị. Quiz là modal trong trang này nên thời gian
-// làm quiz cũng được cộng vào bài.
-const useLessonStudyTimer = (lessonId) => {
+// Đếm thời gian học thật: video đang phát, hoặc video dừng nhưng
+// người học vừa tương tác với bài trong vòng 15 giây.
+const useLessonStudyTimer = (lessonId, contentRef) => {
     useEffect(() => {
         if (!lessonId) return undefined;
 
         let seconds = 0;
+        let lastInteractionAt = 0;
+        let lastMarkedAt = 0;
+        let wasPlaying = false;
         let flushing = false;
 
+        const isVideoPlaying = () => {
+            const video = contentRef?.current?.querySelector("video");
+
+            return Boolean(
+                video &&
+                    !video.paused &&
+                    !video.ended &&
+                    video.readyState >= 3
+            );
+        };
+
+        const markInteraction = () => {
+            if (document.visibilityState !== "visible") return;
+
+            const now = Date.now();
+
+            if (now - lastMarkedAt < INTERACTION_THROTTLE_MS) return;
+
+            lastMarkedAt = now;
+            lastInteractionAt = now;
+        };
+
         const tick = window.setInterval(() => {
-            if (document.visibilityState === "visible") {
+            const now = Date.now();
+            const playing = isVideoPlaying();
+
+            // Video vừa dừng: mốc 15 giây bắt đầu từ lúc dừng.
+            if (wasPlaying && !playing) {
+                lastInteractionAt = now;
+                lastMarkedAt = now;
+            }
+
+            wasPlaying = playing;
+
+            if (
+                shouldCountStudySecond({
+                    tabVisible: document.visibilityState === "visible",
+                    videoPlaying: playing,
+                    now,
+                    lastInteractionAt,
+                })
+            ) {
                 seconds += 1;
             }
         }, TICK_MS);
@@ -58,26 +102,51 @@ const useLessonStudyTimer = (lessonId) => {
         const handleVisibility = () => {
             if (document.visibilityState === "hidden") {
                 flush();
+                return;
             }
+
+            lastInteractionAt = Date.now();
+            lastMarkedAt = lastInteractionAt;
         };
+
+        const interactionEvents = [
+            ["pointerdown", window],
+            ["keydown", window],
+            ["touchstart", window],
+            ["scroll", window],
+            ["wheel", window],
+            ["selectionchange", document],
+        ];
+
+        interactionEvents.forEach(([event, target]) => {
+            target.addEventListener(event, markInteraction, {
+                capture: true,
+                passive: true,
+            });
+        });
 
         document.addEventListener(
             "visibilitychange",
             handleVisibility
         );
-        window.addEventListener("pagehide", flush);
 
         return () => {
             window.clearInterval(tick);
             window.clearInterval(flushTimer);
+
+            interactionEvents.forEach(([event, target]) => {
+                target.removeEventListener(event, markInteraction, {
+                    capture: true,
+                });
+            });
+
             document.removeEventListener(
                 "visibilitychange",
                 handleVisibility
             );
-            window.removeEventListener("pagehide", flush);
             flush();
         };
-    }, [lessonId]);
+    }, [lessonId, contentRef]);
 };
 
 export default useLessonStudyTimer;

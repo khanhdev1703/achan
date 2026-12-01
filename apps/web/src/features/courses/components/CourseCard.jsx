@@ -1,6 +1,6 @@
 import { BookOpen, Users } from "lucide-react";
 import { Link } from "react-router-dom";
-import getUrl from "@/lib/getUrl.js";
+import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 import formatPrice from "@/lib/format/formatPrice.js";
 
 export default function CourseCard({ course }) {
@@ -13,20 +13,14 @@ export default function CourseCard({ course }) {
                 className="flex min-h-11 flex-1 items-start gap-3 p-4 sm:flex-col sm:gap-0 sm:p-0"
             >
                 <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--brand-soft)] sm:aspect-[2/1] sm:h-auto sm:w-full sm:rounded-none">
-                    {course.thumbnail ? (
-                        <img
-                            src={getUrl(course.thumbnail)}
-                            alt=""
-                            width={640}
-                            height={320}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform group-hover:scale-[1.03]"
-                        />
-                    ) : (
-                        <span className="flex h-full w-full items-center justify-center text-[var(--brand-text)]">
-                            <BookOpen size={28} strokeWidth={1.5} />
-                        </span>
-                    )}
+                    <CourseThumbnail
+                        src={course.thumbnail}
+                        alt=""
+                        width={640}
+                        height={320}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform group-hover:scale-[1.03]"
+                    />
                     <span
                         className={`absolute left-2 top-2 rounded-full px-2 py-1 text-[11px] font-semibold ${isOpen ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--accent-soft)] text-[var(--accent)]"}`}
                     >

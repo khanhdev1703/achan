@@ -5,17 +5,14 @@ const ScrollToTop = ({ scrollRef }) => {
     const { pathname } = useLocation();
 
     useLayoutEffect(() => {
-        const scrollContainer = scrollRef?.current;
+        const behavior = "instant";
 
-        if (!scrollContainer) {
+        if (scrollRef) {
+            scrollRef.current?.scrollTo({ top: 0, left: 0, behavior });
             return;
         }
 
-        scrollContainer.scrollTo({
-            top: 0,
-            left: 0,
-            behavior: "instant",
-        });
+        window.scrollTo({ top: 0, left: 0, behavior });
     }, [pathname, scrollRef]);
 
     return null;

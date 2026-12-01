@@ -18,10 +18,10 @@ import Loading from "@/components/ui/Loading.jsx";
 
 import courseApi from "@/features/courses/api.js";
 import learningApi from "@/features/learning/api.js";
+import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 
 import formatDuration from "@/lib/format/formatDuration.js";
 import formatPrice from "@/lib/format/formatPrice.js";
-import getUrl from "@/lib/getUrl.js";
 
 const ExplorePage = () => {
     const [courses, setCourses] = useState([]);
@@ -296,30 +296,19 @@ const ExplorePage = () => {
                                 >
                                     {/* THUMBNAIL */}
                                     <div className="relative aspect-[16/9] overflow-hidden bg-[var(--bg)]">
-                                        {course.thumbnail ? (
-                                            <img
-                                                src={getUrl(
-                                                    course.thumbnail
-                                                )}
-                                                alt={course.title}
-                                                width={640}
-                                                height={360}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className={[
-                                                    "h-full w-full object-cover",
-                                                    "transition-transform duration-300",
-                                                    "group-hover:scale-[1.03]",
-                                                ].join(" ")}
-                                            />
-                                        ) : (
-                                            <div className="flex h-full items-center justify-center text-[var(--faint)]">
-                                                <BookOpen
-                                                    size={32}
-                                                    strokeWidth={1.5}
-                                                />
-                                            </div>
-                                        )}
+                                        <CourseThumbnail
+                                            src={course.thumbnail}
+                                            alt={course.title}
+                                            width={640}
+                                            height={360}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className={[
+                                                "h-full w-full object-cover",
+                                                "transition-transform duration-300",
+                                                "group-hover:scale-[1.03]",
+                                            ].join(" ")}
+                                        />
 
                                         {/* DARK OVERLAY */}
                                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
@@ -356,10 +345,10 @@ const ExplorePage = () => {
                                         </h2>
 
                                         {/* TEACHER */}
-                                        <p className="mt-2 truncate text-[13px] text-[var(--muted)]">
+                                        {/* <p className="mt-2 truncate text-[13px] text-[var(--muted)]">
                                             {course.teacher?.name ||
                                                 "Giáo viên Achan"}
-                                        </p>
+                                        </p> */}
 
                                         {/* META */}
                                         <div className="mt-4 border-t border-[var(--surface-2)] pt-3.5">

@@ -330,16 +330,46 @@ body {
   color: var(--muted);
 }
 
-/* iOS Safari tự phóng to trang khi focus ô nhập có cỡ chữ dưới 16px,
-   nên trên mobile mọi ô nhập trong app dùng chung một cỡ 16px. */
+/* Nhãn thanh điều hướng dưới: nhỏ và gọn hơn chữ nội dung. */
+.bottom-nav-label {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* ---------- Cỡ chữ trên mobile ----------
+   Điện thoại cần thang chữ lớn hơn màn hình rộng một bậc: cỡ 11–14px rất
+   khó đọc, nhất là chữ Lào nhiều dấu. Nâng chữ dưới 640px, desktop giữ
+   nguyên thiết kế. */
 @media (max-width: 639px) {
+  .text-xs,
+  .text-\[11px\],
+  .text-\[12px\] {
+    font-size: 13px;
+  }
+
+  .text-\[13px\] {
+    font-size: 14px;
+  }
+
+  .text-\[14px\] {
+    font-size: 15px;
+  }
+
+  .text-\[15px\] {
+    font-size: 16px;
+  }
+
+  /* iOS Safari tự phóng to trang khi focus ô nhập có cỡ chữ dưới 16px,
+     nên trên mobile mọi ô nhập trong app dùng chung một cỡ 16px và đủ
+     cao để chạm. Thanh trượt và ô màu giữ nguyên kích thước. */
   .app-canvas
     :is(
-      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
       select,
       textarea
     ) {
     font-size: 16px;
+    min-height: 44px;
   }
 }
 

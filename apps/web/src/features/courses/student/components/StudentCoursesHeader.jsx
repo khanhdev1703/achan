@@ -7,7 +7,7 @@ const StudentCoursesHeader = () => {
     const unreadCount = useNotificationStore((state) => state.unreadCount);
 
     return (
-        <header className="sticky top-0 z-30 h-14 bg-[var(--bg)]/95 backdrop-blur-md lg:h-16">
+        <header className="h-14 shrink-0 bg-[var(--bg)] lg:h-16">
             <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                 <div className="flex min-w-0 items-center gap-3">
                     <span aria-hidden="true" className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">

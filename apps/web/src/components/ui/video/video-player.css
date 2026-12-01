@@ -632,6 +632,33 @@
   }
 }
 
+/* Trên điện thoại, chữ trong trình phát cần lớn hơn để đọc được. */
+@media (max-width: 639px) {
+  .video-player-time,
+  .video-player-seek-tooltip,
+  .video-player-notice {
+    font-size: 12px;
+  }
+
+  .video-player-play-error {
+    font-size: 13px;
+  }
+
+  .video-player-error p {
+    font-size: 14px;
+  }
+
+  .video-player-menu-row,
+  .video-player-menu-value,
+  .video-player-menu-head {
+    font-size: 13px;
+  }
+
+  .video-player-menu-option {
+    font-size: 14px;
+  }
+}
+
 @media (min-width: 480px) {
   .video-player-menu {
     bottom: calc(78px + env(safe-area-inset-bottom));

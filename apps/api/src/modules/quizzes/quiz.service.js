@@ -555,7 +555,7 @@ const quizService = {
         });
 
         await learningService.recordStudyActivity({
-            studentId, now: submittedAt,
+            studentId, now: submittedAt, quizSubmissions: 1,
         });
         let lessonCompletion = null;
         if (review.score >= quiz.passingScore) {

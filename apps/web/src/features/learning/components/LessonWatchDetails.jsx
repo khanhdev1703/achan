@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { CheckCircle2, Play } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import DocumentCard from "@/features/documents/components/DocumentCard.jsx";
 import LessonVocabulary from "./LessonVocabulary.jsx";
 import { vocabularyPreviewWords } from "../data/vocabularyPreview.js";
@@ -140,14 +140,6 @@ const LessonWatchDetails = ({
             words={vocabularyPreview ? vocabularyPreviewWords : vocabularyWords}
             preview={vocabularyPreview}
           />
-          {import.meta.env.DEV && !vocabularyPreview && vocabularyWords.length === 0 && (
-            <Link
-              to={{ search: `?${previewParams.toString()}` }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[var(--surface-2)] px-3 text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-3)]"
-            >
-              Xem thử với từ vựng từ ảnh
-            </Link>
-          )}
         </div>
         <div
           id={`${tabsId}-documents-panel`}

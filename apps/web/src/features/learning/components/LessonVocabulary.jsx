@@ -2,7 +2,7 @@ const LessonVocabulary = ({ words = [], preview = false }) => {
   if (words.length === 0) {
     return (
       <p className="text-[14px] leading-7 text-[var(--muted)]">
-        Bài học này chưa có danh sách từ vựng riêng. Bạn có thể tham khảo video và tài liệu của bài.
+        Bài học này không có từ vựng riêng.
       </p>
     );
   }

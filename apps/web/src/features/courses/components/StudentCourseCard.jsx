@@ -17,9 +17,9 @@ import {
 import { Link } from "react-router-dom";
 
 import CertificateModal from "@/features/certificates/components/CertificateModal.jsx";
+import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 
 import formatDate from "@/lib/format/formatDate.js";
-import getUrl from "@/lib/getUrl.js";
 
 const getRemainingDays = (expiresAt) => {
   if (!expiresAt) return null;
@@ -122,8 +122,8 @@ const StudentCourseCard = ({ enrollment }) => {
       >
         {course.thumbnail ? (
           <>
-            <img
-              src={getUrl(course.thumbnail)}
+            <CourseThumbnail
+              src={course.thumbnail}
               alt=""
               width={640}
               height={360}

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import useAuthStore from "@/stores/authStore";
 import useNotificationStore from "@/stores/notificationStore";
+import { SESSION_INVALID_CODE } from "@/lib/session";
 
 const API_BASE = `${import.meta.env.VITE_API_URL || ""}/api`;
 const RECONNECT_DELAYS = [
@@ -109,7 +110,16 @@ const useNotificationStream = () => {
                 );
 
                 if (response.status === 401) {
-                    useAuthStore.getState().logout();
+                    const body = await response
+                        .json()
+                        .catch(() => null);
+
+                    if (body?.code === SESSION_INVALID_CODE) {
+                        useAuthStore.getState().logout();
+                    } else {
+                        scheduleRetry();
+                    }
+
                     return;
                 }
 

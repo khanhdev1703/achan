@@ -170,7 +170,7 @@ const learningController = {
       const studentId = req.user.id;
       const { seconds } = req.body;
 
-      const progress =
+      const activity =
         await learningService.addLessonTime({
           lessonId,
           studentId,
@@ -181,8 +181,7 @@ const learningController = {
         success: true,
         message: "Đã cập nhật thời gian học.",
         data: {
-          timeSpentSeconds:
-            progress?.timeSpentSeconds ?? 0,
+          studySeconds: activity?.studySeconds ?? 0,
         },
       });
     } catch (error) {

@@ -207,6 +207,9 @@ model StudyActivity {
   studentId String @db.ObjectId
   student   User   @relation(fields: [studentId], references: [id])
   dateKey   String
+  studySeconds     Int @default(0)
+  completedLessons Int @default(0)
+  quizSubmissions  Int @default(0)
   createdAt DateTime @default(now())
 
   @@unique([studentId, dateKey])
@@ -233,10 +236,6 @@ model LessonProgress {
   // và cho học sinh xem tiếp trên thiết bị khác.
   videoPositionSeconds Int @default(0)
   videoDurationSeconds Int @default(0)
-
-  // Tổng thời gian thực tế học sinh ở trong bài (giây),
-  // gồm xem video, đọc bài và làm quiz.
-  timeSpentSeconds Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

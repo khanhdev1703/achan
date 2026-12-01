@@ -7,6 +7,10 @@ import { isMediaToken } from "../utils/mediaToken.js";
 
 const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/i;
 
+// Chỉ lỗi mang mã này mới là lệnh đăng xuất mà client phải tuân theo;
+// các lỗi mạng / lỗi máy chủ không được xoá phiên đăng nhập.
+export const SESSION_INVALID_CODE = "AUTH_SESSION_INVALID";
+
 const auth = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
@@ -15,7 +19,8 @@ const auth = async (req, res, next) => {
         if (!authHeader) {
             throw new AppError(
                 "Vui lòng đăng nhập để tiếp tục.",
-                401
+                401,
+                SESSION_INVALID_CODE
             );
         }
 
@@ -25,7 +30,8 @@ const auth = async (req, res, next) => {
         if (type !== "Bearer" || !token) {
             throw new AppError(
                 "Authorization token không hợp lệ.",
-                401
+                401,
+                SESSION_INVALID_CODE
             );
         }
 
@@ -40,7 +46,8 @@ const auth = async (req, res, next) => {
         if (isMediaToken(decoded)) {
             throw new AppError(
                 "Token không hợp lệ hoặc đã hết hạn.",
-                401
+                401,
+                SESSION_INVALID_CODE
             );
         }
 
@@ -58,7 +65,8 @@ const auth = async (req, res, next) => {
             if (!user || user.isDelete) {
                 throw new AppError(
                     "Tài khoản không còn khả dụng.",
-                    401
+                    401,
+                    SESSION_INVALID_CODE
                 );
             }
 
@@ -79,7 +87,8 @@ const auth = async (req, res, next) => {
         return next(
             new AppError(
                 "Token không hợp lệ hoặc đã hết hạn.",
-                401
+                401,
+                SESSION_INVALID_CODE
             )
         );
     }

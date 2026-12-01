@@ -106,14 +106,15 @@ const StudentCoursesPage = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--surface-3)]">
+    <div className="flex h-full min-h-0 flex-col bg-[var(--surface-3)]">
       {/* =====================================================
                 PAGE HEADER
             ====================================================== */}
       <StudentCoursesHeader />
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8 lg:pb-8 lg:pt-1">
-        <StudentWelcomeBanner onStartLearning={handleStartLearning} />
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-7xl px-4 pb-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8 lg:pb-8 lg:pt-1">
+          <StudentWelcomeBanner onStartLearning={handleStartLearning} />
 
         {/* =====================================================
                     ERROR STATE
@@ -229,6 +230,7 @@ const StudentCoursesPage = () => {
             )}
           </section>
         )}
+        </div>
       </div>
     </div>
   );
@@ -240,11 +242,12 @@ const StudentCoursesPage = () => {
 
 const LoadingState = () => {
   return (
-    <div className="min-h-dvh bg-[var(--surface-3)]">
+    <div className="flex h-full min-h-0 flex-col bg-[var(--surface-3)]">
       <StudentCoursesHeader />
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8 lg:pb-8 lg:pt-1">
-        <StudentWelcomeBanner loading />
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-7xl px-4 pb-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8 lg:pb-8 lg:pt-1">
+          <StudentWelcomeBanner loading />
 
         {/* Progress skeleton */}
         <div className="mb-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-card-padding">
@@ -278,6 +281,7 @@ const LoadingState = () => {
               </div>
             </div>
           ))}
+        </div>
         </div>
       </div>
     </div>

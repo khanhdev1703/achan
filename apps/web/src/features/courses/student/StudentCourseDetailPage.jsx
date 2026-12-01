@@ -66,7 +66,10 @@ const StudentCourseDetailPage = () => {
   const [quizOpen, setQuizOpen] = useState(false);
   const closeLessonDrawer = useCallback(() => setDrawerOpen(false), []);
 
-  useLessonStudyTimer(selectedLesson?.id ?? null);
+  useLessonStudyTimer(
+    selectedLesson?.id ?? null,
+    contentRef
+  );
 
   // ==========================================
   // Get course for learning

@@ -27,7 +27,7 @@ const StudentLayout = () => {
                     "h-dvh",
                     "overflow-y-auto",
                     "app-canvas",
-                    "pb-[calc(4rem_+_env(safe-area-inset-bottom))]",
+                    "pb-[calc(3.5rem_+_env(safe-area-inset-bottom))]",
                     "lg:ml-64",
                     "lg:pb-0",
                 ].join(" ")}

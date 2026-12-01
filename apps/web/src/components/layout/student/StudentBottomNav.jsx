@@ -13,7 +13,7 @@ const StudentBottomNav = () => {
             aria-label="Điều hướng chính"
             className={[
                 "fixed inset-x-0 bottom-0 z-50 lg:hidden",
-                "flex h-[calc(4rem_+_env(safe-area-inset-bottom))]",
+                "flex h-[calc(3.5rem_+_env(safe-area-inset-bottom))]",
                 "border-t border-[var(--line)]",
                 "bg-[var(--surface)]",
                 "pb-[env(safe-area-inset-bottom)]",
@@ -29,8 +29,8 @@ const StudentBottomNav = () => {
                         end={item.end}
                         className={({ isActive }) =>
                             [
-                                "relative flex flex-1 flex-col items-center justify-center gap-1",
-                                "text-[12px] leading-none",
+                                "relative flex flex-1 flex-col items-center justify-center gap-0.5",
+                                "bottom-nav-label",
                                 "transition-colors duration-200",
                                 isActive
                                     ? "font-semibold text-[var(--brand-text)]"
@@ -43,7 +43,7 @@ const StudentBottomNav = () => {
                                 <span
                                     aria-hidden="true"
                                     className={[
-                                        "absolute left-1/2 top-0 h-[3px] w-10 -translate-x-1/2",
+                                        "absolute left-1/2 top-0 h-[3px] w-8 -translate-x-1/2",
                                         "rounded-b-full",
                                         isActive
                                             ? "bg-[var(--brand-solid)]"
@@ -53,7 +53,7 @@ const StudentBottomNav = () => {
 
                                 <span className="relative">
                                     <Icon
-                                        size={20}
+                                        size={18}
                                         strokeWidth={
                                             isActive
                                                 ? 2.2
@@ -63,7 +63,7 @@ const StudentBottomNav = () => {
 
                                     {item.showBadge &&
                                         unreadCount > 0 && (
-                                            <span className="absolute -right-2.5 -top-1.5 min-w-5 rounded-full bg-[var(--danger-solid)] px-1 text-center text-[12px] font-semibold leading-5 text-[var(--on-danger)]">
+                                            <span className="absolute -right-2 -top-1 min-w-4 rounded-full bg-[var(--danger-solid)] px-1 text-center text-[10px] font-semibold leading-4 text-[var(--on-danger)]">
                                                 {unreadCount >
                                                 99
                                                     ? "99+"

@@ -5,10 +5,10 @@ import {
     buildCertificateCode,
     getCourseCompletionDate,
     getCurrentStudyStreak,
-    getLessonStudySeconds,
     getStudyDateKey,
     getWeekDateKeys,
     getWeekStartKey,
+    qualifiesStudyDay,
     shiftDateKey,
     sortByRecentStudy,
 } from "../src/modules/learning/learning.helpers.js";
@@ -233,42 +233,11 @@ test("chuỗi ngày học dùng ngày địa phương Việt Nam đã chuẩn h�
     );
 });
 
-test("thời gian học ưu tiên số đo thực tế, chưa có thì lấy mốc video", () => {
-    const base = {
-        completedAt: new Date("2026-11-24T00:00:00.000Z"),
-        timeSpentSeconds: 0,
-        videoDurationSeconds: 240,
-        videoPositionSeconds: 220,
-    };
-
-    assert.equal(getLessonStudySeconds(base), 240);
-
-    assert.equal(
-        getLessonStudySeconds({
-            ...base,
-            completedAt: null,
-            videoPositionSeconds: 120,
-        }),
-        120
-    );
-
-    assert.equal(
-        getLessonStudySeconds({
-            ...base,
-            timeSpentSeconds: 300,
-        }),
-        300
-    );
-
-    assert.equal(getLessonStudySeconds(null), 0);
-
-    assert.equal(
-        getLessonStudySeconds({
-            completedAt: null,
-            timeSpentSeconds: 0,
-            videoDurationSeconds: 0,
-            videoPositionSeconds: 0,
-        }),
-        0
-    );
+test("ngày học chỉ đủ tiêu chuẩn khi có bằng chứng học thật", () => {
+    assert.equal(qualifiesStudyDay({ studySeconds: 59 }), false);
+    assert.equal(qualifiesStudyDay({ studySeconds: 60 }), true);
+    assert.equal(qualifiesStudyDay({ completedLessons: 1 }), true);
+    assert.equal(qualifiesStudyDay({ quizSubmissions: 1 }), true);
+    assert.equal(qualifiesStudyDay({}), false);
+    assert.equal(qualifiesStudyDay(null), false);
 });

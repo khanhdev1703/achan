@@ -25,13 +25,21 @@ const errorMiddleware = (err, req, res, next) => {
         console.error(err);
     }
 
-    res.status(statusCode).json({
+    const body = {
         success: false,
         message:
             statusCode >= 500
                 ? "Đã xảy ra lỗi máy chủ"
                 : err.message,
-    });
+    };
+
+    // Mã lỗi do nghiệp vụ đặt (vd. phiên đăng nhập hết hiệu lực) để
+    // client phân biệt được với lỗi mạng hay lỗi máy chủ.
+    if (err.isOperational && err.code) {
+        body.code = err.code;
+    }
+
+    res.status(statusCode).json(body);
 };
 
 export default errorMiddleware;

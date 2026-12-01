@@ -6,9 +6,9 @@ import {
   buildCertificateCode,
   getCourseCompletionDate,
   getCurrentStudyStreak,
-  getLessonStudySeconds,
   getStudyDateKey,
   getWeekDateKeys,
+  qualifiesStudyDay,
   sortByRecentStudy,
 } from "./learning.helpers.js";
 
@@ -192,14 +192,20 @@ const evaluateLessonCompletion = async ({
         : hasReadLesson(current);
 
     if (canComplete) {
+      const completedAt = new Date();
+
       current =
         await learningRepository.updateLessonProgress({
           studentId,
           lessonId: lesson.id,
-          data: {
-            completedAt: new Date(),
-          },
+          data: { completedAt },
         });
+
+      await learningService.recordStudyActivity({
+        studentId,
+        now: completedAt,
+        completedLessons: 1,
+      });
     }
   }
 
@@ -359,57 +365,36 @@ const learningService = {
   // ==========================================
 
   async getMyProgress({ studentId }) {
-    const now = new Date();
-    const todayKey = getStudyDateKey(now);
+    const todayKey = getStudyDateKey(new Date());
     const weekKeys = getWeekDateKeys(todayKey);
 
-    const [progressRows, attemptRows, activityRows] = await Promise.all([
+    const [progressRows, activityRows] = await Promise.all([
       learningRepository.findProgressForStats(studentId),
-      learningRepository.findQuizAttemptsForStats(studentId),
-      learningRepository.findStudyDatesForStats(studentId),
+      learningRepository.findStudyActivitiesForStats(studentId),
     ]);
 
-    const recordedDates = new Set(
-      activityRows.map((activity) => activity.dateKey).filter((date) => date <= todayKey)
+    // Chỉ đọc: ngày học do các sự kiện học thật ghi vào StudyActivity.
+    const activityKeys = new Set(
+      activityRows
+        .filter(
+          (activity) =>
+            activity.dateKey <= todayKey &&
+            qualifiesStudyDay(activity)
+        )
+        .map((activity) => activity.dateKey)
     );
-    const activityKeys = new Set(recordedDates);
 
-    const addActivity = (value) => {
-      const key = getStudyDateKey(value);
+    const studySeconds = activityRows
+      .filter((activity) => activity.dateKey <= todayKey)
+      .reduce(
+        (total, activity) =>
+          total + (Number(activity.studySeconds) || 0),
+        0
+      );
 
-      if (key && key <= todayKey) {
-        activityKeys.add(key);
-      }
-
-      return key;
-    };
-
-    let studySeconds = 0;
-    let completedLessons = 0;
-
-    progressRows.forEach((progress) => {
-      addActivity(progress.createdAt);
-      addActivity(progress.lastAccessedAt);
-      addActivity(progress.completedAt);
-
-      if (progress.completedAt) {
-        completedLessons += 1;
-      }
-
-      studySeconds += getLessonStudySeconds(progress);
-    });
-
-    attemptRows.forEach((attempt) => {
-      addActivity(attempt.startedAt);
-      addActivity(attempt.submittedAt);
-    });
-
-    // Preserve only dates the old records can prove. Earlier visits that were
-    // already overwritten cannot be reconstructed and must not be invented.
-    const missingDates = [...activityKeys].filter((date) => !recordedDates.has(date));
-    if (missingDates.length > 0) {
-      await learningRepository.recordStudyDates({ studentId, dates: missingDates });
-    }
+    const completedLessons = progressRows.filter(
+      (progress) => progress.completedAt
+    ).length;
 
     return {
       studySeconds,
@@ -423,17 +408,44 @@ const learningService = {
     };
   },
 
-  async recordStudyActivity({ studentId, progress, previousDates = [], now = new Date() }) {
-    const todayKey = getStudyDateKey(now);
-    const dates = [
-      now,
-      progress?.createdAt,
-      progress?.lastAccessedAt,
-      progress?.completedAt,
-      ...previousDates,
-    ].map(getStudyDateKey).filter((date) => date && date <= todayKey);
+  async recordStudyActivity({
+    studentId,
+    now = new Date(),
+    seconds = 0,
+    completedLessons = 0,
+    quizSubmissions = 0,
+  }) {
+    const dateKey = getStudyDateKey(now);
+    const todayKey = getStudyDateKey(new Date());
+    const safeSeconds = Math.min(
+      120,
+      Math.max(0, Math.floor(Number(seconds) || 0))
+    );
+    const safeCompleted = Math.max(
+      0,
+      Math.floor(Number(completedLessons) || 0)
+    );
+    const safeQuiz = Math.max(
+      0,
+      Math.floor(Number(quizSubmissions) || 0)
+    );
 
-    await learningRepository.recordStudyDates({ studentId, dates });
+    if (
+      !dateKey ||
+      !todayKey ||
+      dateKey > todayKey ||
+      (safeSeconds === 0 && safeCompleted === 0 && safeQuiz === 0)
+    ) {
+      return null;
+    }
+
+    return learningRepository.recordStudyActivity({
+      studentId,
+      dateKey,
+      studySeconds: safeSeconds,
+      completedLessons: safeCompleted,
+      quizSubmissions: safeQuiz,
+    });
   },
 
   // ==========================================
@@ -831,31 +843,9 @@ const learningService = {
       studentId,
     });
 
-    const progress =
-      await learningRepository.findLessonProgress({
-        studentId,
-        lessonId,
-      });
-
-    const nextSeconds =
-      getLessonStudySeconds(progress) + cappedSeconds;
-
-    await learningService.recordStudyActivity({ studentId, progress });
-
-    if (progress) {
-      return learningRepository.updateLessonProgress({
-        studentId,
-        lessonId,
-        data: {
-          timeSpentSeconds: nextSeconds,
-        },
-      });
-    }
-
-    return learningRepository.createLessonProgress({
+    return learningService.recordStudyActivity({
       studentId,
-      lessonId,
-      timeSpentSeconds: cappedSeconds,
+      seconds: cappedSeconds,
     });
   },
 
@@ -879,12 +869,6 @@ const learningService = {
         studentId,
         lessonId,
       });
-
-    // ------------------------------------------
-    // 6. Progress already exists
-    // ------------------------------------------
-
-    await learningService.recordStudyActivity({ studentId, progress: existingProgress, now });
 
     if (existingProgress) {
       return learningRepository.updateLessonProgress({
@@ -963,8 +947,6 @@ const learningService = {
         ? Math.min(rawPosition, effectiveDuration)
         : rawPosition;
 
-    await learningService.recordStudyActivity({ studentId, progress: existingProgress });
-
     let progress;
 
     if (!existingProgress) {
@@ -1027,8 +1009,6 @@ const learningService = {
         quizPassed: false,
       });
     }
-
-    await learningService.recordStudyActivity({ studentId, progress });
 
     const { completion } =
       await evaluateLessonCompletion({

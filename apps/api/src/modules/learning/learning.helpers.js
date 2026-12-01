@@ -102,6 +102,26 @@ export const getWeekDateKeys = (key) => {
   );
 };
 
+export const STREAK_MIN_STUDY_SECONDS = 60;
+
+// Một ngày chỉ được tính khi có bằng chứng học thật: hoàn thành bài,
+// nộp quiz, hoặc tích luỹ đủ số giây học tối thiểu.
+export const qualifiesStudyDay = (activity) => {
+  if (!activity) return false;
+
+  const {
+    studySeconds = 0,
+    completedLessons = 0,
+    quizSubmissions = 0,
+  } = activity;
+
+  return (
+    studySeconds >= STREAK_MIN_STUDY_SECONDS ||
+    completedLessons > 0 ||
+    quizSubmissions > 0
+  );
+};
+
 export const getCurrentStudyStreak = (activityKeys = [], todayKey) => {
   if (!todayKey) return 0;
 
@@ -118,19 +138,4 @@ export const getCurrentStudyStreak = (activityKeys = [], todayKey) => {
   }
 
   return streak;
-};
-
-export const getLessonStudySeconds = (progress) => {
-  if (!progress) return 0;
-
-  const tracked = Number(progress.timeSpentSeconds) || 0;
-
-  if (tracked > 0) return tracked;
-
-  const duration = Number(progress.videoDurationSeconds) || 0;
-  const position = Number(progress.videoPositionSeconds) || 0;
-
-  return progress.completedAt
-    ? duration || position
-    : position;
 };

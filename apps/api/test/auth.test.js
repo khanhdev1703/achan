@@ -20,6 +20,7 @@ test("auth: thiếu Authorization header thì trả 401", async () => {
     const error = await run(auth, { headers: {} });
 
     assert.equal(error?.statusCode, 401);
+    assert.equal(error?.code, "AUTH_SESSION_INVALID");
 });
 
 test("auth: sai định dạng Bearer thì trả 401", async () => {
@@ -28,6 +29,7 @@ test("auth: sai định dạng Bearer thì trả 401", async () => {
     });
 
     assert.equal(error?.statusCode, 401);
+    assert.equal(error?.code, "AUTH_SESSION_INVALID");
 });
 
 test("auth: token hợp lệ thì gắn req.user và đi tiếp", async () => {
@@ -48,6 +50,7 @@ test("auth: token hết hạn thì trả 401", async () => {
     });
 
     assert.equal(error?.statusCode, 401);
+    assert.equal(error?.code, "AUTH_SESSION_INVALID");
 });
 
 test("mediaAuth: nhận token qua cookie phiên media", async () => {
@@ -116,4 +119,5 @@ test("auth: token phiên media không dùng được cho API", async () => {
     });
 
     assert.equal(error?.statusCode, 401);
+    assert.equal(error?.code, "AUTH_SESSION_INVALID");
 });
