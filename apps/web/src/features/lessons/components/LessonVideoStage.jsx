@@ -10,9 +10,7 @@ import {
 import appToast from "@/lib/toast.js";
 import getUrl from "@/lib/getUrl.js";
 import lessonApi from "@/features/lessons/api.js";
-import { getVideoUploadErrorMessage } from "../lib/videoUpload.js";
-
-const MAX_VIDEO_SIZE = 500 * 1024 * 1024;
+import { getVideoUploadErrorMessage, MAX_VIDEO_SIZE } from "../lib/videoUpload.js";
 
 const ALLOWED_VIDEO_TYPES = [
     "video/mp4",
@@ -112,7 +110,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
 
         if (file.size > MAX_VIDEO_SIZE) {
             appToast.error(
-                "Video không được vượt quá 500MB."
+                "Video không được vượt quá 1GB."
             );
 
             return;
@@ -185,7 +183,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
                 </span>
 
                 <span className="mt-1 text-[12px] text-[var(--faint)]">
-                    MP4, WebM, MOV · tối đa 500MB
+                    MP4, WebM, MOV · tối đa 1GB
                 </span>
 
                 <input
@@ -217,7 +215,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
                 )}
 
                 {videoFile && !saving && (
-                    <label className="absolute right-2 top-2 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-black/60 px-3 text-[12px] font-medium text-white backdrop-blur transition-colors hover:bg-black/80">
+                    <label className="absolute right-2 top-2 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-black/60 px-3 text-[12px] font-medium text-white backdrop-blur transition-colors hover:bg-black/80">
                         <Upload size={13} />
                         Thay video
 
@@ -271,7 +269,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
                             type="button"
                             onClick={clearNewVideo}
                             disabled={saving}
-                            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--faint)] transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--faint)] transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label="Bỏ video vừa chọn"
                         >
                             <Trash2 size={15} />
@@ -281,7 +279,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
                             type="button"
                             onClick={handleSaveVideo}
                             disabled={saving}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--solid)] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--solid-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[var(--solid)] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--solid-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {saving
                                 ? "Đang lưu..."
@@ -291,7 +289,7 @@ const LessonVideoStage = ({ lesson, onLessonUpdated }) => {
                 </div>
             ) : (
                 <div className="flex items-center justify-end">
-                    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--ink)]">
+                    <label className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--ink)]">
                         <Upload size={13} />
                         Thay video
 

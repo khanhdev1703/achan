@@ -323,7 +323,7 @@ const LessonDetailPage = () => {
 
                                         <p className="text-[12px] text-[var(--faint)]">
                                             MP4, WebM, MOV · tối đa
-                                            500MB
+                                            1GB
                                         </p>
                                     </div>
 

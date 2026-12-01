@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import AppError from "./appError.js";
 
 export const VIDEO_CHUNK_SIZE = 8 * 1024 * 1024;
-export const MAX_VIDEO_SIZE = 500 * 1024 * 1024;
+export const MAX_VIDEO_SIZE = 1024 * 1024 * 1024;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const EXTENSIONS = { "video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".mov" };
@@ -68,7 +68,7 @@ export const createVideoUploadStore = ({ dir = path.resolve("tmp/uploads") } = {
                 throw new AppError("Chỉ hỗ trợ video MP4, WebM hoặc MOV.", 400);
             }
             if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_VIDEO_SIZE) {
-                throw new AppError("Video phải có dung lượng lớn hơn 0 và không vượt quá 500MB.", 400);
+                throw new AppError("Video phải có dung lượng lớn hơn 0 và không vượt quá 1GB.", 400);
             }
             const id = randomUUID();
             const session = {
@@ -91,11 +91,20 @@ export const createVideoUploadStore = ({ dir = path.resolve("tmp/uploads") } = {
                 if (!Buffer.isBuffer(buffer) || buffer.length !== expectedSize) {
                     throw new AppError("Phần video có dung lượng không hợp lệ. Vui lòng thử tải lại.", 400);
                 }
+                const chunkPath = filename(id, `${index}.video-chunk`);
+                try {
+                    const existing = await fs.readFile(chunkPath);
+                    if (!existing.equals(buffer)) throw new AppError("Phần video đã tải có nội dung khác. Vui lòng tải lại video.", 400);
+                    return { index };
+                } catch (error) {
+                    if (error.code !== "ENOENT") throw error;
+                }
                 const partial = filename(id, `${index}.${randomUUID()}.part`);
                 try {
                     await fs.writeFile(partial, buffer, { flag: "wx" });
-                    // Replacing the same numbered chunk makes network retries idempotent.
-                    await fs.rename(partial, filename(id, `${index}.video-chunk`));
+                    // Existing chunks are immutable; retries above acknowledge the same
+                    // bytes without replacing a file that Windows may still have open.
+                    await fs.rename(partial, chunkPath);
                 } finally {
                     await fs.rm(partial, { force: true });
                 }

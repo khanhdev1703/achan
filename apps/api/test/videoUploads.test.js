@@ -16,10 +16,11 @@ const setup = async (t) => {
     return { store: createVideoUploadStore({ dir }), dir };
 };
 
-test("335 MiB video is reassembled byte-for-byte (SHA-256), including a retried chunk", async (t) => {
+test("1 GiB video is reassembled byte-for-byte (SHA-256), including a retried chunk", async (t) => {
     const { store, dir } = await setup(t);
-    const size = 335 * 1024 * 1024;
+    const size = 1024 * 1024 * 1024;
     const session = await store.create({ ...input, size });
+    assert.equal(session.totalChunks, 128);
     const originalHash = createHash("sha256");
     for (let index = 0; index < session.totalChunks; index++) {
         const buffer = Buffer.alloc(Math.min(VIDEO_CHUNK_SIZE, size - index * VIDEO_CHUNK_SIZE), index + 1);
@@ -53,6 +54,7 @@ test("validates size, type, chunk boundaries, destination, ownership and safe up
     await assert.rejects(store.putChunk({ ...chunk, buffer: Buffer.alloc(9) }), { statusCode: 400 });
     await assert.rejects(store.putChunk({ ...chunk, id: "../outside" }), { statusCode: 400 });
     await store.putChunk(chunk);
+    await assert.rejects(store.putChunk({ ...chunk, buffer: Buffer.alloc(10, 1) }), { statusCode: 400 });
     await assert.rejects(store.consume({ id: session.id, teacherId, target: { type: "course", id: target.id } }), { statusCode: 403 });
     await assert.rejects(store.consume({ id: session.id, teacherId, target: { ...target, id: "other" } }), { statusCode: 403 });
     await assert.rejects(store.cancel({ id: session.id, teacherId: "other" }), { statusCode: 403 });

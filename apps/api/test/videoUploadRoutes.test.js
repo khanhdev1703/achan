@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import express from "express";
 import jwt from "jsonwebtoken";
 import lessonRoutes from "../src/modules/lessons/lesson.routes.js";
+import lessonVideoUploadRoutes from "../src/modules/lessons/lessonVideoUpload.js";
 import lessonService from "../src/modules/lessons/lesson.service.js";
 import lessonRepository from "../src/modules/lessons/lesson.repository.js";
 import courseRepository from "../src/modules/courses/course.repository.js";
@@ -36,6 +37,7 @@ test("HTTP upload protocol: auth, ownership, chunk limits, create/update and unc
     t.mock.method(lessonService, "updateLesson", saveLesson);
     const app = express();
     app.use(express.json());
+    app.use("/api/lessons/video-uploads", lessonVideoUploadRoutes);
     app.use("/api/lessons", lessonRoutes);
     app.use(errorMiddleware);
     const server = app.listen(0, "127.0.0.1");

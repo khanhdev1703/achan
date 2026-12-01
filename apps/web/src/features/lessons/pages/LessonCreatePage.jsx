@@ -16,7 +16,7 @@ import {
 
 import appToast from "@/lib/toast.js";
 import lessonApi from "@/features/lessons/api.js";
-import { getVideoUploadErrorMessage } from "../lib/videoUpload.js";
+import { getVideoUploadErrorMessage, MAX_VIDEO_SIZE } from "../lib/videoUpload.js";
 
 const LessonCreatePage = () => {
     const { courseId } = useParams();
@@ -99,11 +99,9 @@ const LessonCreatePage = () => {
         // Validate size
         // ======================================
 
-        const maxSize = 500 * 1024 * 1024;
-
-        if (file.size > maxSize) {
+        if (file.size > MAX_VIDEO_SIZE) {
             appToast.error(
-                "Video không được vượt quá 500MB."
+                "Video không được vượt quá 1GB."
             );
 
             event.target.value = "";
@@ -595,7 +593,7 @@ const LessonCreatePage = () => {
                         </h2>
 
                         <p className="mt-1 text-xs text-[var(--faint)]">
-                            MP4, WebM hoặc MOV. Tối đa 500MB.
+                            MP4, WebM hoặc MOV. Tối đa 1GB.
                         </p>
 
                         <p className="mt-1 text-xs text-[var(--faint)]">
@@ -655,7 +653,7 @@ const LessonCreatePage = () => {
                                     text-[var(--faint)]
                                 "
                             >
-                                MP4, WebM, MOV · tối đa 500MB
+                                MP4, WebM, MOV · tối đa 1GB
                             </span>
 
                             <input

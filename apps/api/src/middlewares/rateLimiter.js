@@ -38,8 +38,33 @@ const passwordLimiter = rateLimit({
     message: { success: false, message: "Quá nhiều lần thử mật khẩu. Vui lòng thử lại sau 15 phút." },
 });
 
+// Upload routes run before the global IP limiter. Count authenticated teachers
+// by account so large files and shared school networks do not exhaust it.
+const videoUploadLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 600,
+    keyGenerator: (req) => req.user.id,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Đang tải nhiều phần video. Hệ thống sẽ chờ rồi tiếp tục.", code: "VIDEO_UPLOAD_RATE_LIMIT" },
+});
+
+// Only failed authentication/role checks count here; valid uploads do not use
+// an IP quota. Keep unauthenticated callers protected before reading chunks.
+const videoUploadAuthLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (req) => req.user?.role === "TEACHER",
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Quá nhiều yêu cầu upload không hợp lệ. Vui lòng thử lại sau." },
+});
+
 export {
     globalLimiter,
     authLimiter,
     passwordLimiter,
+    videoUploadLimiter,
+    videoUploadAuthLimiter,
 };

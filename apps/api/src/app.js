@@ -11,6 +11,7 @@ import notFound from './middlewares/notFound.js';
 import { globalLimiter } from './middlewares/rateLimiter.js';
 import errorMiddleware from './middlewares/errorMiddleware.js';
 import mediaAuth from './middlewares/mediaAuth.js';
+import lessonVideoUploadRoutes from './modules/lessons/lessonVideoUpload.js';
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use(
         },
 
         credentials: true,
+        exposedHeaders: ["Retry-After"],
     })
 );
 
@@ -111,6 +113,7 @@ app.use(
 // Rate limit
 // ==========================================
 
+app.use('/api/lessons/video-uploads', lessonVideoUploadRoutes);
 app.use(globalLimiter);
 
 // ==========================================

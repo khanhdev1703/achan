@@ -1,7 +1,7 @@
 // src/modules/lesson/lesson.controller.js
 
 import lessonService from "./lesson.service.js";
-import { resolveLessonVideo, cleanupLessonVideo } from "./lessonVideoUpload.js";
+import { resolveLessonVideo, cleanupLessonVideo } from "./lessonVideoFiles.js";
 
 const lessonController = {
     async updateVocabulary(req, res, next) {

@@ -1,6 +1,7 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import { MAX_VIDEO_SIZE } from "../utils/videoUploads.js";
 
 // ==========================================
 // Upload directories
@@ -93,7 +94,7 @@ const videoUpload = multer({
     storage: videoStorage,
 
     limits: {
-        fileSize: 500 * 1024 * 1024,
+        fileSize: MAX_VIDEO_SIZE,
     },
 
     fileFilter: (req, file, cb) => {

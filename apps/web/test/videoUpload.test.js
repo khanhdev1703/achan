@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { saveLessonWithVideo, getVideoUploadErrorMessage, MAX_VIDEO_CHUNK_SIZE } from "../src/features/lessons/lib/videoUpload.js";
+import { saveLessonWithVideo, getVideoUploadErrorMessage, getVideoUploadRetryDelay, MAX_VIDEO_CHUNK_SIZE, MAX_VIDEO_SIZE } from "../src/features/lessons/lib/videoUpload.js";
 
 const setup = (method = "put") => {
     const data = new FormData();
@@ -11,13 +11,23 @@ const setup = (method = "put") => {
 };
 
 for (const method of ["post", "put"]) {
-    test(`${method}: slices original bytes, retries only failed chunk, sends upload ID with lesson fields`, async () => {
+    test(`${method}: slices original bytes, retries only failed chunk, completes through upload endpoint`, async () => {
         const chunks = [];
         const progress = [];
         let retried = false;
         let saved = 0;
         const client = {
-            post: async (url, body) => {
+            post: async (url, body, config) => {
+                if (url.endsWith("/complete")) {
+                    saved++;
+                    assert.equal(url, "/lessons/video-uploads/session/complete");
+                    assert.equal(body.title, "Bài học");
+                    assert.equal(body.isFree, "true");
+                    assert.deepEqual(body.target, setup(method).target);
+                    assert.equal(body.video, undefined);
+                    assert.ok(config.timeout > 0);
+                    return { data: { success: true } };
+                }
                 assert.equal(url, "/lessons/video-uploads");
                 assert.equal(body.size, 10);
                 assert.equal(body.type, "video/mp4");
@@ -34,19 +44,6 @@ for (const method of ["post", "put"]) {
                 chunks.push(await chunk.text());
             },
             delete: async () => assert.fail("successful upload should not be canceled"),
-        };
-        const send = client[method];
-        client[method] = async (url, payload, config) => {
-            if (url === setup(method).url) {
-                saved++;
-                assert.equal(payload.get("title"), "Bài học");
-                assert.equal(payload.get("isFree"), "true");
-                assert.equal(payload.get("video"), null);
-                assert.equal(payload.get("videoUploadId"), "session");
-                assert.ok(config.timeout > 0);
-                return { data: { success: true } };
-            }
-            return send(url, payload, config);
         };
         const result = await saveLessonWithVideo({ ...setup(method), client, onProgress: (value) => progress.push(value) });
         assert.deepEqual(result, { success: true });
@@ -117,4 +114,40 @@ test("upload errors distinguish disconnection, uncertain save and server message
     assert.match(getVideoUploadErrorMessage({ response: { status: 413 } }), /dung lượng/);
     assert.equal(getVideoUploadErrorMessage({ response: { data: { message: "Không có quyền" } } }), "Không có quyền");
     assert.equal(getVideoUploadErrorMessage({}, "fallback"), "fallback");
+});
+
+test("429 honours Retry-After on init, chunk and completion without restarting uploaded chunks", async () => {
+    const waits = [];
+    const attempts = { init: 0, chunk: 0, complete: 0 };
+    const limited = (seconds) => Object.assign(new Error("rate limited"), {
+        response: { status: 429, headers: { "retry-after": String(seconds) } },
+    });
+    const client = {
+        post: async (url) => {
+            if (url.endsWith("video-uploads")) {
+                if (++attempts.init === 1) throw limited(3);
+                return { data: { data: { id: "session", chunkSize: 10, totalChunks: 1 } } };
+            }
+            if (++attempts.complete === 1) throw limited(7);
+            return { data: { success: true } };
+        },
+        put: async () => { if (++attempts.chunk === 1) throw limited(5); },
+        delete: async () => assert.fail("do not cancel an upload while waiting for rate limit reset"),
+    };
+    assert.deepEqual(await saveLessonWithVideo({ ...setup(), client, wait: async (ms) => { waits.push(ms); } }), { success: true });
+    assert.deepEqual(waits, [3000, 5000, 7000]);
+    assert.deepEqual(attempts, { init: 2, chunk: 2, complete: 2 });
+});
+
+test("Retry-After accepts seconds, HTTP dates and Headers objects, with safe fallback", () => {
+    const now = Date.UTC(2026, 11, 1, 12, 0, 0);
+    const response = (headers) => ({ response: { status: 429, headers } });
+    assert.equal(getVideoUploadRetryDelay(response({ "retry-after": "10" }), 0, now), 10_000);
+    assert.equal(getVideoUploadRetryDelay(response({ "Retry-After": new Date(now + 12_000).toUTCString() }), 0, now), 12_000);
+    assert.equal(getVideoUploadRetryDelay(response(new Headers({ "Retry-After": "4" })), 0, now), 4000);
+    for (const value of [undefined, "", "invalid", "-5"]) {
+        assert.equal(getVideoUploadRetryDelay(response({ "retry-after": value }), 0, now), 60_000);
+    }
+    assert.equal(getVideoUploadRetryDelay(new Error("offline"), 1, now), 1200);
+    assert.equal(MAX_VIDEO_SIZE, 1024 ** 3);
 });
