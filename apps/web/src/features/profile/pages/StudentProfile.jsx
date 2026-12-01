@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import useAuthStore from "@/stores/authStore";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
+import ProfileAppearance from "@/features/profile/components/ProfileAppearance.jsx";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
 const ProfilePage = () => {
     const navigate = useNavigate();
@@ -43,10 +44,6 @@ const ProfilePage = () => {
         },
     ];
 
-    const getInitial = (name) => {
-        return name?.charAt(0)?.toUpperCase() || "U";
-    };
-
     const handleLogout = () => {
         logout();
         navigate("/login", { replace: true });
@@ -54,16 +51,6 @@ const ProfilePage = () => {
 
     return (
         <div className="min-h-full bg-[var(--surface-3)] text-[var(--ink)]">
-            {/* HEADER */}
-            <header className="page-band sticky top-0 z-30 h-14">
-                <div className="mx-auto flex h-full w-full max-w-[720px] items-center justify-between px-4 sm:px-6">
-                    <h1 className="text-[15px] font-semibold text-[var(--ink)]">
-                        Hồ sơ
-                    </h1>
-
-                    <ThemeSwitcher variant="floating" className="lg:hidden" />
-                </div>
-            </header>
 
             <div className="mx-auto w-full max-w-[720px] px-4 pb-10 pt-5 sm:px-6">
                 {/* PROFILE CARD */}
@@ -72,17 +59,7 @@ const ProfilePage = () => {
                         {/* AVATAR */}
                         <div className="relative shrink-0">
                             <div className="flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full bg-[var(--brand-soft)] ring-1 ring-[var(--brand-soft)]">
-                                {user?.avatar ? (
-                                    <img
-                                        src={user.avatar}
-                                        alt={user.name}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <span className="text-2xl font-semibold text-[var(--brand-text)]">
-                                        {getInitial(user?.name)}
-                                    </span>
-                                )}
+                                <UserAvatar user={user} alt={user?.name} className="h-full w-full rounded-full text-2xl" />
                             </div>
 
                             <button
@@ -173,11 +150,15 @@ const ProfilePage = () => {
                     })}
                 </section>
 
+                <div className="mt-4">
+                    <ProfileAppearance />
+                </div>
+
                 {/* LOGOUT */}
                 <button
                     type="button"
                     onClick={handleLogout}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-button border border-[var(--danger-soft)] bg-[var(--surface)] py-3 text-[13px] font-medium text-[var(--danger)] transition hover:bg-[var(--danger-soft)] active:bg-[var(--danger-soft)]"
+                    className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-button border border-[var(--danger-soft)] bg-[var(--surface)] py-3 text-[13px] font-medium text-[var(--danger)] transition hover:bg-[var(--danger-soft)] active:bg-[var(--danger-soft)]"
                 >
                     <LogOut
                         size={16}

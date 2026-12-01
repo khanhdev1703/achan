@@ -4,6 +4,7 @@ import userController from "./user.controller.js";
 
 import auth from "../../middlewares/auth.js";
 import authorize from "../../middlewares/authorize.js";
+import { passwordLimiter } from "../../middlewares/rateLimiter.js";
 
 const router = Router();
 
@@ -29,6 +30,7 @@ router.put(
 router.put(
     "/me/password",
     auth,
+    passwordLimiter,
     userController.changePassword
 );
 

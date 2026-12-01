@@ -1,6 +1,7 @@
-// constants/animalAvatars.js
+// Keep source URLs for provenance and compatibility with previously saved profiles.
+// Unsplash+ sources use https://unsplash.com/plus/license.
 
-export const ANIMAL_AVATARS = [
+const AVATAR_SOURCES = [
     { id: 'elephant', url: 'https://plus.unsplash.com/premium_vector-1731055890313-d11fc2c285a7?w=400&h=400&fit=crop', name: 'Voi con' },
     { id: 'fox', url: 'https://plus.unsplash.com/premium_vector-1724454165515-3ada55ad86d3?w=400&h=400&fit=crop', name: 'Cáo nhỏ' },
     { id: 'panda', url: 'https://images.unsplash.com/vector-1757199990469-b6e3c43099e7?w=400&h=400&fit=crop', name: 'Gấu Trúc' },
@@ -19,6 +20,33 @@ export const ANIMAL_AVATARS = [
     { id: 'squirrel', url: 'https://images.unsplash.com/vector-1756774242551-af5634a561ad?w=400&h=400&fit=crop', name: 'Sóc nhỏ' },
     { id: 'jellyfish', url: 'https://plus.unsplash.com/premium_vector-1724834248296-1e2eedfcfa86?w=400&h=400&fit=crop', name: 'Sứa biển' },
     { id: 'giraffe', url: 'https://images.unsplash.com/vector-1740286698448-13e9b06e53d8?w=400&h=400&fit=crop', name: 'Hươu cao cổ' },
-    { id: 'whale', url: 'https://images.unsplash.com/vector-1740629145770-fdbf92aaed9a?w=400&h=400&fit=crop', name: ' Cá voi' },
+    { id: 'whale', url: 'https://images.unsplash.com/vector-1740629145770-fdbf92aaed9a?w=400&h=400&fit=crop', name: 'Cá voi' },
     { id: 'horse', url: 'https://plus.unsplash.com/premium_vector-1721839366958-c083c6d217db?w=400&h=400&fit=crop', name: 'Ngựa' },
 ];
+
+export const ANIMAL_AVATARS = AVATAR_SOURCES.map(({ id, name }) => ({
+    id,
+    name,
+    url: `/images/avatars/${id}.webp`,
+}));
+
+export const DEFAULT_AVATAR_URL = ANIMAL_AVATARS[0].url;
+
+const localAvatarBySource = new Map(
+    AVATAR_SOURCES.map((avatar, index) => {
+        const source = new URL(avatar.url);
+        return [source.origin + source.pathname, ANIMAL_AVATARS[index].url];
+    })
+);
+
+// Resolve old Unsplash selections locally without changing custom/uploaded avatars.
+export const resolveAvatarUrl = (value) => {
+    if (!value) return value;
+
+    try {
+        const source = new URL(value);
+        return localAvatarBySource.get(source.origin + source.pathname) || value;
+    } catch {
+        return value;
+    }
+};

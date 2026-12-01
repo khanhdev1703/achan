@@ -29,6 +29,8 @@ model User {
   name     String
   email    String @unique
   password String
+  // Rotated on password change/reset; legacy accounts and tokens start at null.
+  credentialVersion String?
   avatar    String?
 
   role Role @default(STUDENT)
@@ -429,4 +431,23 @@ model Notification {
   @@unique([recipientId, dedupeKey])
   @@index([recipientId, isRead, createdAt])
   @@index([recipientId, createdAt])
+}
+
+// Snapshots keep the history readable after a user or course is renamed.
+// No password, token or learning answer is stored here.
+model AdminAuditLog {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  actorId String @db.ObjectId
+  actorName String
+  entity String
+  entityId String @db.ObjectId
+  entityName String
+  action String
+  reason String
+  before Json?
+  after Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId, createdAt])
 }

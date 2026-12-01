@@ -1,4 +1,6 @@
 import userService from "./user.service.js";
+import { prisma } from "../../config/database.js";
+import { createAdminWorkspace } from "../admin/admin.workspace.js";
 import AppError from "../../utils/appError.js";
 
 const userController = {
@@ -73,7 +75,8 @@ const userController = {
             const {
                 currentPassword,
                 newPassword,
-            } = req.body;
+                confirmPassword,
+            } = req.body || {};
 
             if (!currentPassword || !newPassword) {
                 throw new AppError(
@@ -87,12 +90,13 @@ const userController = {
                 {
                     currentPassword,
                     newPassword,
+                    confirmPassword,
                 }
             );
 
             res.status(200).json({
                 success: true,
-                message: "Đổi mật khẩu thành công.",
+                message: "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
             });
         } catch (error) {
             next(error);
@@ -120,7 +124,10 @@ const userController = {
         try {
             const { id } = req.params;
 
-            await userService.restore(id);
+            await createAdminWorkspace(prisma).saveUser(id, {
+                isDelete: false,
+                reason: req.body?.reason || "Khôi phục tài khoản qua API quản trị",
+            }, req.user.id);
 
             res.status(200).json({
                 success: true,

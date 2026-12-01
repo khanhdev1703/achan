@@ -28,7 +28,18 @@ const authLimiter = rateLimit({
     },
 });
 
+// Password verification endpoints are keyed by authenticated account.
+const passwordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    keyGenerator: (req) => req.user.id,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Quá nhiều lần thử mật khẩu. Vui lòng thử lại sau 15 phút." },
+});
+
 export {
     globalLimiter,
     authLimiter,
+    passwordLimiter,
 };

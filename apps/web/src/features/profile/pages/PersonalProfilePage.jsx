@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Check, ChevronLeft, X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Camera, Check, X } from "lucide-react";
 import useAuthStore from "@/stores/authStore";
 import appToast from "@/lib/toast.js";
 import profileApi from "@/features/profile/api.js";
-import { ANIMAL_AVATARS } from "@/features/profile/avatars.js";
-
-const DEFAULT_AVATAR = ANIMAL_AVATARS[0]?.url || "";
+import { ANIMAL_AVATARS, DEFAULT_AVATAR_URL as DEFAULT_AVATAR } from "@/features/profile/avatars.js";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
 const getRoleLabel = (role) => {
     switch (role) {
@@ -22,8 +20,6 @@ const getRoleLabel = (role) => {
 };
 
 const PersonalProfilePage = () => {
-    const navigate = useNavigate();
-
     const { user, setUser } = useAuthStore();
 
     const [name, setName] = useState(
@@ -61,7 +57,7 @@ const PersonalProfilePage = () => {
      */
     const hasChanges =
         name.trim() !== (user?.name || "") ||
-        selectedAvatar !== (user?.avatar || DEFAULT_AVATAR);
+        selectedAvatar !== (user?.avatar || "");
 
     /**
      * Lưu thông tin
@@ -117,40 +113,11 @@ const PersonalProfilePage = () => {
         }
     };
 
-    /**
-     * Quay lại
-     */
-    const handleBack = () => {
-        navigate(-1);
-    };
-
     return (
         <div className="min-h-full bg-[var(--surface-3)] text-[var(--ink)]">
-            {/* ==================== HEADER ==================== */}
-            <header className="page-band sticky top-0 z-30 h-14">
-                <div className="mx-auto flex h-full max-w-[720px] items-center px-4 sm:px-6">
-                    {/* Back */}
-                    <button
-                        type="button"
-                        onClick={handleBack}
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
-                        aria-label="Quay lại"
-                    >
-                        <ChevronLeft size={17} />
-                    </button>
-
-                    {/* Title */}
-                    <h1 className="flex-1 text-center text-[14px] font-semibold text-[var(--ink)]">
-                        Hồ sơ
-                    </h1>
-
-                    {/* Spacer để title nằm chính giữa */}
-                    <div className="h-11 w-11" />
-                </div>
-            </header>
 
             {/* ==================== CONTENT ==================== */}
-            <div className="mx-auto max-w-[720px] p-3 sm:px-6">
+            <div className="mx-auto max-w-[720px] px-4 py-4 sm:px-6">
                 <div className="space-y-4">
                     {/* ==================== AVATAR ==================== */}
                     <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
@@ -165,10 +132,11 @@ const PersonalProfilePage = () => {
                                     className="group relative h-24 w-24 overflow-hidden rounded-full bg-[var(--brand-soft)] ring-4 ring-white shadow-sm"
                                     aria-label="Thay đổi avatar"
                                 >
-                                    <img
+                                    <UserAvatar
                                         src={currentAvatar}
+                                        user={user}
                                         alt="Avatar"
-                                        className="h-full w-full object-cover"
+                                        className="h-full w-full rounded-full text-3xl"
                                     />
 
                                     {/* Overlay */}
@@ -411,7 +379,7 @@ const PersonalProfilePage = () => {
                         <button
                             type="button"
                             onClick={() => setIsAvatarModalOpen(false)}
-                            className="h-9 rounded-full bg-[var(--solid)] px-4 text-[12px] font-medium text-white transition hover:bg-[var(--solid-hover)]"
+                            className="h-11 rounded-full bg-[var(--solid)] px-4 text-[12px] font-medium text-white transition hover:bg-[var(--solid-hover)]"
                         >
                             Chọn avatar
                         </button>

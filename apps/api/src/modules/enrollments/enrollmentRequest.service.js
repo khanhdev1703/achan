@@ -22,7 +22,7 @@ export const addEnrollmentMonths = (date, months) => {
 
 const include = {
     course: { select: { id: true, title: true, durationMonths: true, isDelete: true } },
-    student: { select: { id: true, name: true, studentCode: true } },
+    student: { select: { id: true, name: true, studentCode: true, avatar: true } },
 };
 
 // Database injection keeps the transactional workflow testable without a live DB.

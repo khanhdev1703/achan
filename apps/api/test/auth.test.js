@@ -7,6 +7,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || "test-secret";
 const { default: auth } = await import("../src/middlewares/auth.js");
 const { default: mediaAuth } = await import("../src/middlewares/mediaAuth.js");
 const { default: env } = await import("../src/config/env.js");
+const { prisma } = await import("../src/config/database.js");
 
 const run = (middleware, req) =>
     new Promise((resolve) => {
@@ -120,4 +121,18 @@ test("auth: token phiên media không dùng được cho API", async () => {
 
     assert.equal(error?.statusCode, 401);
     assert.equal(error?.code, "AUTH_SESSION_INVALID");
+});
+
+test("auth + mediaAuth revoke old tokens after password reset and accept matching credential version", async (t) => {
+    const original = prisma.user.findUnique;
+    t.after(() => { prisma.user.findUnique = original; });
+    const id = "a".repeat(24);
+    prisma.user.findUnique = async () => ({ id, role: "TEACHER", isDelete: false, credentialVersion: "rotated" });
+    for (const version of [undefined, "old", "rotated"]) {
+        const token = sign({ id, role: "TEACHER", ...(version ? { credentialVersion: version } : {}) });
+        const apiError = await run(auth, { headers: { authorization: `Bearer ${token}` } });
+        const mediaError = await run(mediaAuth, { headers: { cookie: `media_session=${token}` }, query: {} });
+        if (version === "rotated") { assert.equal(apiError, undefined); assert.equal(mediaError, undefined); }
+        else { assert.equal(apiError.statusCode, 401); assert.equal(apiError.code, "AUTH_SESSION_INVALID"); assert.equal(mediaError.statusCode, 401); }
+    }
 });

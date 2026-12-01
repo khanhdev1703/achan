@@ -1,340 +1,125 @@
-import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import {
-    LogOut,
-    Menu,
-    ShieldCheck,
-    User,
-    X,
-} from "lucide-react";
-
+import { useEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { Menu, ShieldCheck, X } from "lucide-react";
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
-import useAuthStore from "@/stores/authStore";
-import adminCollectionItems, {
-    adminDashboardItem,
-} from "@/features/admin/adminMenuItems.js";
+import ProfileHeader from "@/features/profile/components/ProfileHeader.jsx";
+import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
+import { adminWorkspaceItems } from "@/features/admin/adminMenuItems.js";
 
-const linkClass = ({ isActive }) => {
-    return [
-        "group relative flex min-h-11 items-center gap-3",
-        "rounded-lg px-3 py-2.5 pl-4",
-        "text-[14px]",
-        "transition-all duration-150",
-
-        isActive
-            ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand-text)]"
-            : "font-medium text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--brand-text)]",
-    ].join(" ");
-};
-
-const AdminSidebar = () => {
-    const navigate = useNavigate();
-    const [mobileOpen, setMobileOpen] = useState(false);
-
-    const user = useAuthStore((state) => state.user);
-    const logout = useAuthStore((state) => state.logout);
-
-    const handleLogout = () => {
-        logout();
-        navigate("/login", { replace: true });
+export default function AdminSidebar() {
+    const location = useLocation();
+    const isProfile = location.pathname === "/admin/profile" || location.pathname.startsWith("/admin/profile/");
+    const drawer = useRef(null);
+    const menuButton = useRef(null);
+    const previousOverflow = useRef("");
+    const close = () => {
+        if (!drawer.current?.open) return;
+        document.body.style.overflow = previousOverflow.current;
+        drawer.current.close();
     };
-
-    const closeMobileMenu = () => {
-        setMobileOpen(false);
+    useEffect(() => {
+        const dialog = drawer.current;
+        return () => {
+            if (dialog.open) document.body.style.overflow = previousOverflow.current;
+        };
+    }, []);
+    const open = () => {
+        previousOverflow.current = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        drawer.current.showModal();
     };
-
-    const renderNavigation = (isMobile = false) => {
-        const DashboardIcon = adminDashboardItem.icon;
-
-        return (
-            <nav className="flex-1 overflow-y-auto px-2 py-4">
+    const navigation = (
+        <nav
+            aria-label="Quản trị"
+            className="flex-1 space-y-1 overflow-y-auto px-3 py-6"
+        >
+            <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.15em] text-[var(--faint)]">
+                KHÔNG GIAN ĐIỀU HÀNH
+            </p>
+            {adminWorkspaceItems.map(({ icon: Icon, ...item }) => (
                 <NavLink
-                    to={adminDashboardItem.path}
-                    end={adminDashboardItem.end}
-                    onClick={isMobile ? closeMobileMenu : undefined}
-                    className={linkClass}
+                    key={item.path}
+                    to={item.path}
+                    end={item.end}
+                    onClick={close}
+                    className={({ isActive }) =>
+                        `flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-[14px] ${isActive || (item.path.endsWith("advanced") && location.pathname.includes("/admin/data/")) ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand-text)]" : "text-[var(--muted)] hover:bg-[var(--surface-2)]"}`
+                    }
                 >
-                    {({ isActive }) => (
-                        <>
-                            <span
-                                className={[
-                                    "absolute left-0 top-1/2",
-                                    "-translate-y-1/2",
-                                    "h-6 w-[4px]",
-                                    "rounded-r-full",
-                                    "transition-opacity duration-150",
-                                    isActive
-                                        ? "bg-[var(--brand-solid)] opacity-100"
-                                        : "opacity-0",
-                                ].join(" ")}
-                            />
-
-                            <span
-                                className={[
-                                    "flex items-center gap-3",
-                                    isActive
-                                        ? "text-[var(--brand-text)]"
-                                        : "text-[var(--muted)] group-hover:text-[var(--brand-text)]",
-                                ].join(" ")}
-                            >
-                                <span
-                                    className={[
-                                        "shrink-0",
-                                        isActive
-                                            ? "text-[var(--brand-text)]"
-                                            : "text-[var(--muted)]",
-                                    ].join(" ")}
-                                >
-                                    <DashboardIcon
-                                        size={19}
-                                        strokeWidth={
-                                            isActive ? 2.1 : 1.8
-                                        }
-                                    />
-                                </span>
-
-                                <span>
-                                    {adminDashboardItem.label}
-                                </span>
-                            </span>
-                        </>
-                    )}
+                    <Icon size={19} />
+                    {item.label}
                 </NavLink>
-
-                <div className="mt-5">
-                    <div className="mb-1.5 flex items-center justify-between px-3">
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                            Collections
-                        </p>
-
-                        <span className="text-[12px] text-[var(--muted)]">
-                            {adminCollectionItems.length}
-                        </span>
-                    </div>
-
-                    <div className="space-y-0.5">
-                        {adminCollectionItems.map((item) => {
-                            const Icon = item.icon;
-
-                            return (
-                                <NavLink
-                                    key={item.path}
-                                    to={item.path}
-                                    title={`${item.label} — ${item.hint}`}
-                                    onClick={
-                                        isMobile
-                                            ? closeMobileMenu
-                                            : undefined
-                                    }
-                                    className={linkClass}
-                                >
-                                    {({ isActive }) => (
-                                        <>
-                                            <span
-                                                className={[
-                                                    "absolute left-0 top-1/2",
-                                                    "-translate-y-1/2",
-                                                    "h-6 w-[4px]",
-                                                    "rounded-r-full",
-                                                    "transition-opacity duration-150",
-                                                    isActive
-                                                        ? "bg-[var(--brand-solid)] opacity-100"
-                                                        : "opacity-0",
-                                                ].join(" ")}
-                                            />
-
-                                            <Icon
-                                                size={18}
-                                                strokeWidth={
-                                                    isActive
-                                                        ? 2.1
-                                                        : 1.8
-                                                }
-                                                className={[
-                                                    "shrink-0 transition-colors duration-150",
-                                                    isActive
-                                                        ? "text-[var(--brand-text)]"
-                                                        : "text-[var(--muted)] group-hover:text-[var(--brand-text)]",
-                                                ].join(" ")}
-                                            />
-
-                                            <span className="truncate">
-                                                {item.label}
-                                            </span>
-                                        </>
-                                    )}
-                                </NavLink>
-                            );
-                        })}
-                    </div>
-                </div>
-            </nav>
-        );
-    };
-
-    const renderProfile = () => {
-        const displayName = user?.name || "Quản trị viên";
-        const email = user?.email || "Tài khoản quản trị";
-
-        return (
-            <div className="border-t border-[var(--line)] p-3">
-                <div className="flex items-center gap-3 px-2 py-2">
-                    <div
-                        className={[
-                            "flex h-9 w-9 shrink-0",
-                            "items-center justify-center",
-                            "rounded-full",
-                            "bg-[var(--brand-soft)]",
-                            "text-[var(--brand-text)]",
-                        ].join(" ")}
-                    >
-                        <User size={17} strokeWidth={1.9} />
-                    </div>
-
-                    <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-[var(--ink)]">
-                            {displayName}
-                        </p>
-
-                        <p className="truncate text-[12px] text-[var(--muted)]">
-                            {email}
-                        </p>
-                    </div>
-                </div>
-
-                <ThemeSwitcher className="mt-2" />
-
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={[
-                        "mt-2 flex min-h-11 w-full items-center gap-3",
-                        "rounded-button px-3 py-2.5",
-                        "text-[14px] font-medium",
-                        "text-[var(--muted)]",
-                        "transition-colors duration-150",
-                        "hover:bg-[var(--danger-soft)]",
-                        "hover:text-[var(--danger)]",
-                    ].join(" ")}
-                >
-                    <LogOut size={18} strokeWidth={1.9} />
-
-                    <span>Đăng xuất</span>
-                </button>
-            </div>
-        );
-    };
-
+            ))}
+        </nav>
+    );
+    const profile = (
+        <div className="shrink-0 border-t border-[var(--line)] p-3">
+            <SidebarAccountLink onClick={close} />
+        </div>
+    );
+    const menuTrigger = (
+        <button
+            ref={menuButton}
+            type="button"
+            aria-label="Mở menu quản trị"
+            aria-haspopup="dialog"
+            className="aw-button"
+            onClick={open}
+        >
+            <Menu size={21} />
+        </button>
+    );
     return (
         <>
-            {/* DESKTOP SIDEBAR */}
-            <aside
-                className={[
-                    "fixed inset-y-0 left-0 z-40",
-                    "hidden lg:flex",
-                    "w-64",
-                    "flex-col",
-                    "border-r border-[var(--line)]",
-                    "bg-[var(--surface)]",
-                ].join(" ")}
-            >
-                <div className="page-band flex h-16 shrink-0 items-center gap-2 px-4">
+            <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[var(--line)] bg-[var(--surface)] lg:flex">
+                <div className="flex h-20 shrink-0 items-center border-b border-[var(--line)] px-6">
                     <SidebarBrand />
                 </div>
-
-                {renderNavigation()}
-
-                {renderProfile()}
+                {navigation}
+                {profile}
             </aside>
-
-            {/* MOBILE HEADER */}
-            <header
-                className={[
-                    "page-band sticky top-0 z-40 flex h-16 shrink-0 lg:hidden",
-                    "items-center justify-between",
-                    "px-4",
-                ].join(" ")}
-            >
-                <div className="flex min-w-0 items-center gap-2">
-                    <SidebarBrand />
-
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-soft)] px-2 py-1 text-[12px] font-semibold text-[var(--brand-text)]">
-                        <ShieldCheck size={13} />
+            {isProfile ? (
+                <ProfileHeader className="lg:hidden" actions={menuTrigger} />
+            ) : (
+                <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)] px-4 lg:hidden">
+                <div className="flex min-w-0 items-center gap-3">
+                    <SidebarBrand withTagline={false} />
+                    <span className="flex items-center gap-1 text-xs font-semibold text-[var(--brand-text)]">
+                        <ShieldCheck size={14} />
                         Quản trị
                     </span>
                 </div>
-
-                <button
-                    type="button"
-                    onClick={() => setMobileOpen(true)}
-                    aria-label="Mở menu"
-                    disabled={mobileOpen}
-                    className={`flex h-11 w-11 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] ${mobileOpen ? "invisible" : ""}`}
-                >
-                    <Menu size={22} strokeWidth={2} />
-                </button>
-            </header>
-
-            {/* MOBILE OVERLAY */}
-            {mobileOpen && (
-                <button
-                    type="button"
-                    aria-label="Đóng menu"
-                    onClick={closeMobileMenu}
-                    className={[
-                        "fixed inset-0 z-[60]",
-                        "bg-[var(--solid)]/30",
-                        "lg:hidden",
-                    ].join(" ")}
-                />
+                {menuTrigger}
+                </header>
             )}
-
-            {/* MOBILE DRAWER */}
-            <aside
-                aria-hidden={!mobileOpen}
-                inert={!mobileOpen}
-                className={[
-                    "fixed inset-y-0 left-0 z-[70]",
-                    "flex lg:hidden",
-                    "w-[280px] max-w-[85vw]",
-                    "flex-col",
-                    "bg-[var(--surface)]",
-                    "shadow-xl",
-                    "transition-transform duration-300 ease-out",
-                    mobileOpen
-                        ? "translate-x-0"
-                        : "-translate-x-full",
-                ].join(" ")}
+            <dialog
+                ref={drawer}
+                aria-label="Menu quản trị"
+                className="aw-nav-dialog"
+                onClose={() => {
+                    document.body.style.overflow = previousOverflow.current;
+                    menuButton.current?.focus();
+                }}
+                onClick={(event) => {
+                    if (event.target === drawer.current) close();
+                }}
             >
-                <div className="page-band flex h-16 shrink-0 items-center justify-between px-4">
-                    <SidebarBrand />
-
-                    <button
-                        type="button"
-                        onClick={closeMobileMenu}
-                        aria-label="Đóng menu"
-                        className={[
-                            "flex h-11 w-11 items-center justify-center",
-                            "rounded-full",
-                            "text-[var(--muted)]",
-                            "transition-colors duration-150",
-                            "hover:bg-[var(--surface-2)]",
-                            "hover:text-[var(--ink)]",
-                        ].join(" ")}
-                    >
-                        <X size={22} strokeWidth={2} />
-                    </button>
+                <div className="flex h-full flex-col bg-[var(--surface)]">
+                    <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--line)] px-4">
+                        <SidebarBrand />
+                        <button
+                            type="button"
+                            className="aw-button"
+                            aria-label="Đóng menu"
+                            onClick={close}
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
+                    {navigation}
+                    {profile}
                 </div>
-
-                <div className="mx-4 h-px bg-[var(--line)]" />
-
-                {renderNavigation(true)}
-
-                {renderProfile()}
-            </aside>
+            </dialog>
         </>
     );
-};
-
-export default AdminSidebar;
+}

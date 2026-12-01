@@ -2,8 +2,11 @@ import { NavLink } from "react-router-dom";
 
 import studentMenuItems from "@/components/layout/student/studentMenuItems.js";
 import useNotificationStore from "@/stores/notificationStore";
+import useAuthStore from "@/stores/authStore";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
 const StudentBottomNav = () => {
+    const user = useAuthStore((state) => state.user);
     const unreadCount = useNotificationStore(
         (state) => state.unreadCount
     );
@@ -52,14 +55,11 @@ const StudentBottomNav = () => {
                                 />
 
                                 <span className="relative">
-                                    <Icon
-                                        size={18}
-                                        strokeWidth={
-                                            isActive
-                                                ? 2.2
-                                                : 1.8
-                                        }
-                                    />
+                                    {item.path === "/student/profile" && user?.avatar ? (
+                                        <UserAvatar user={user} className={`h-5 w-5 rounded-full text-[10px] ${isActive ? "ring-1 ring-[var(--brand-solid)] ring-offset-1" : ""}`} />
+                                    ) : (
+                                        <Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                                    )}
 
                                     {item.showBadge &&
                                         unreadCount > 0 && (

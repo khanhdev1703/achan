@@ -120,7 +120,7 @@ export const faqGroups = [
             {
                 id: "change-password",
                 question: "Tôi muốn đổi mật khẩu thì làm thế nào?",
-                answer: "Vào Hồ sơ → Đổi mật khẩu, nhập mật khẩu hiện tại và mật khẩu mới. Mật khẩu mới cần có ít nhất 8 ký tự và khác mật khẩu hiện tại.",
+                answer: "Vào Hồ sơ → Đổi mật khẩu, nhập mật khẩu hiện tại, mật khẩu mới và xác nhận. Mật khẩu mới không được rỗng hoặc chứa dấu cách, và phải khác mật khẩu hiện tại.",
             },
             {
                 id: "edit-profile",

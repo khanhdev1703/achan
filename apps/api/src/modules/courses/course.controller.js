@@ -1,4 +1,6 @@
 import courseService from "./course.service.js";
+import { prisma } from "../../config/database.js";
+import { createAdminWorkspace } from "../admin/admin.workspace.js";
 
 import AppError from "../../utils/appError.js";
 
@@ -278,7 +280,10 @@ const courseController = {
         try {
             const { id } = req.params;
 
-            await courseService.restoreCourse(id);
+            await createAdminWorkspace(prisma).saveCourse(id, {
+                isDelete: false,
+                reason: req.body?.reason || "Khôi phục khóa học qua API quản trị",
+            }, req.user.id);
 
             res.status(200).json({
                 success: true,

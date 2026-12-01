@@ -180,6 +180,7 @@ const courseService = {
                     ? {
                         id: course.teacher.id,
                         name: course.teacher.name,
+                        avatar: course.teacher.avatar,
                     }
                     : null,
 
@@ -224,6 +225,7 @@ const courseService = {
                 ? {
                     id: course.teacher.id,
                     name: course.teacher.name,
+                    avatar: course.teacher.avatar,
                 }
                 : null,
         };

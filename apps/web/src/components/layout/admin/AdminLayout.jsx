@@ -1,14 +1,16 @@
 import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatch } from "react-router-dom";
 
 import AdminSidebar from "@/components/layout/admin/AdminSidebar.jsx";
+import "@/features/admin/admin.css";
 
 const AdminLayout = () => {
+    const isProfile = useMatch("/admin/profile/*");
     return (
-        <div className="app-canvas flex min-h-dvh flex-col">
+        <div className={`app-canvas flex flex-col ${isProfile ? "h-dvh min-h-0 overflow-hidden" : "min-h-dvh"}`}>
             <AdminSidebar />
 
-            <main className="flex-1 lg:ml-64">
+            <main className={`min-w-0 flex-1 lg:ml-64 ${isProfile ? "min-h-0 overflow-hidden" : ""}`}>
                 <Suspense
                     fallback={
                         <div

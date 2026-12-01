@@ -1,4 +1,10 @@
-import { Folder, LayoutDashboard } from "lucide-react";
+import {
+    BookOpen,
+    Database,
+    History,
+    LayoutDashboard,
+    Users,
+} from "lucide-react";
 
 export const adminDashboardItem = {
     label: "Tổng quan",
@@ -6,51 +12,33 @@ export const adminDashboardItem = {
     icon: LayoutDashboard,
     end: true,
 };
-
-const collections = [
-    { key: "certificate", label: "Certificate", hint: "Chứng nhận" },
-    { key: "course", label: "Course", hint: "Khóa học" },
-    { key: "enrollment", label: "Enrollment", hint: "Ghi danh" },
-    {
-        key: "enrollmentRequest",
-        label: "EnrollmentRequest",
-        hint: "Yêu cầu học",
-    },
-    { key: "lesson", label: "Lesson", hint: "Bài học" },
-    {
-        key: "lessonDocument",
-        label: "LessonDocument",
-        hint: "Tài liệu bài học",
-    },
-    {
-        key: "lessonProgress",
-        label: "LessonProgress",
-        hint: "Tiến độ bài học",
-    },
-    { key: "notification", label: "Notification", hint: "Thông báo" },
-    { key: "question", label: "Question", hint: "Câu hỏi" },
-    {
-        key: "questionOption",
-        label: "QuestionOption",
-        hint: "Lựa chọn đáp án",
-    },
-    { key: "quiz", label: "Quiz", hint: "Đề trắc nghiệm" },
-    { key: "quizAnswer", label: "QuizAnswer", hint: "Đáp án đã nộp" },
-    { key: "quizAttempt", label: "QuizAttempt", hint: "Lượt làm bài" },
-    {
-        key: "studyActivity",
-        label: "StudyActivity",
-        hint: "Hoạt động học tập",
-    },
-    { key: "user", label: "User", hint: "Người dùng" },
+export const adminWorkspaceItems = [
+    adminDashboardItem,
+    { label: "Người dùng", path: "/admin/users", icon: Users },
+    { label: "Khóa học", path: "/admin/courses", icon: BookOpen },
+    { label: "Nhật ký quản trị", path: "/admin/logs", icon: History },
+    { label: "Dữ liệu nâng cao", path: "/admin/advanced", icon: Database },
 ];
-
-const adminCollectionItems = collections.map((item) => ({
-    key: item.key,
-    label: item.label,
-    hint: item.hint,
-    path: `/admin/data/${item.key}`,
-    icon: Folder,
+const collections = [
+    ["user", "Người dùng"],
+    ["course", "Khóa học"],
+    ["lesson", "Bài học"],
+    ["lessonDocument", "Tài liệu bài học"],
+    ["enrollment", "Ghi danh"],
+    ["enrollmentRequest", "Yêu cầu học"],
+    ["lessonProgress", "Tiến độ bài học"],
+    ["studyActivity", "Hoạt động học tập"],
+    ["quiz", "Đề trắc nghiệm"],
+    ["question", "Câu hỏi"],
+    ["questionOption", "Lựa chọn đáp án"],
+    ["quizAttempt", "Lượt làm bài"],
+    ["quizAnswer", "Đáp án đã nộp"],
+    ["certificate", "Chứng nhận"],
+    ["notification", "Thông báo"],
+];
+export default collections.map(([key, label]) => ({
+    key,
+    label,
+    path: `/admin/data/${key}`,
+    icon: Database,
 }));
-
-export default adminCollectionItems;

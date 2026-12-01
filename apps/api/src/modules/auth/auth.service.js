@@ -38,7 +38,7 @@ const authService = {
         });
 
         // Không trả password về client
-        const { password: _, ...safeUser } = user;
+        const { password: _, credentialVersion: _version, ...safeUser } = user;
 
         return safeUser;
     },
@@ -69,6 +69,7 @@ const authService = {
             {
                 id: user.id,
                 role: user.role,
+                credentialVersion: user.credentialVersion ?? null,
             },
             env.JWT_SECRET,
             {
@@ -77,7 +78,7 @@ const authService = {
         );
 
         // Không trả password về client
-        const { password: _, ...safeUser } = user;
+        const { password: _, credentialVersion: _version, ...safeUser } = user;
 
         return {
             user: safeUser,
@@ -92,6 +93,7 @@ const authService = {
             token: signMediaToken({
                 id: user.id,
                 role: user.role,
+                credentialVersion: user.credentialVersion ?? null,
             }),
             expiresIn: MEDIA_TOKEN_TTL_SECONDS,
         };

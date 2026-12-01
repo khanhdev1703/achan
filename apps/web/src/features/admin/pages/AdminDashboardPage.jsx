@@ -1,272 +1,243 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 import {
+    ArrowUpRight,
     BookOpen,
-    Database,
-    ShieldCheck,
+    GraduationCap,
     Users,
+    UserRoundCheck,
 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Badge, DataState, Metric, Page } from "../components/WorkspaceUI.jsx";
+import { date, roles, useAdminData } from "../workspace.js";
 
-import adminApi from "@/features/admin/api.js";
-
-const StatTile = ({ icon: Icon, label, value }) => {
+export default function AdminDashboardPage() {
+    const state = useAdminData("summary");
+    const data = state.data;
+    const peak = Math.max(1, ...(data?.daily.map((day) => day.students) || []));
     return (
-        <div className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-xs">
-            <span className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                <Icon size={18} strokeWidth={1.9} />
-            </span>
-
-            <div className="min-w-0">
-                <p className="truncate text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                    {label}
-                </p>
-
-                <p className="text-lg font-bold leading-6 text-[var(--ink)]">
-                    {value}
-                </p>
-            </div>
-        </div>
-    );
-};
-
-const AdminDashboardPage = () => {
-    const [overview, setOverview] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [reloadKey, setReloadKey] = useState(0);
-
-    useEffect(() => {
-        let active = true;
-
-        const loadOverview = async () => {
-            try {
-                const data = await adminApi.getOverview();
-
-                if (active) {
-                    setOverview(data);
-                }
-            } catch (requestError) {
-                if (active) {
-                    setError(
-                        requestError?.response?.data?.message ||
-                            "Không thể tải tổng quan dữ liệu."
-                    );
-                }
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        loadOverview();
-
-        return () => {
-            active = false;
-        };
-    }, [reloadKey]);
-
-    const groups = useMemo(() => {
-        if (!overview) {
-            return [];
-        }
-
-        const map = new Map();
-
-        overview.tables.forEach((table) => {
-            if (!map.has(table.group)) {
-                map.set(table.group, []);
-            }
-
-            map.get(table.group).push(table);
-        });
-
-        return [...map.entries()].map(([group, tables]) => ({
-            group,
-            tables,
-        }));
-    }, [overview]);
-
-    const countOf = (key) => {
-        return (
-            overview?.tables.find((table) => table.key === key)
-                ?.count ?? 0
-        );
-    };
-
-    const handleRetry = () => {
-        setLoading(true);
-        setError("");
-        setReloadKey((value) => value + 1);
-    };
-
-    const summary = loading
-        ? "Đang tải…"
-        : error
-          ? "Không tải được dữ liệu"
-          : `${overview?.total ?? 0} document trong ${overview?.tables.length ?? 0} collection`;
-
-    return (
-        <div className="min-h-dvh bg-[var(--surface-3)]">
-            <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-                <div className="page-band mb-4 flex items-center gap-3 rounded-xl border border-[var(--line)] p-3 sm:mb-5 sm:rounded-2xl sm:p-4">
-                    <span className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                        <ShieldCheck size={19} strokeWidth={2} />
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                        <h1 className="text-lg font-semibold tracking-tight text-[var(--ink)] sm:text-2xl">
-                            Quản trị dữ liệu
-                        </h1>
-
-                        <p className="mt-0.5 truncate text-[13px] text-[var(--muted)] sm:text-sm">
-                            {summary}
-                        </p>
-                    </div>
-                </div>
-
-                {loading && (
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                            {Array.from({ length: 4 }).map(
-                                (_, index) => (
-                                    <div
-                                        key={index}
-                                        className="h-[66px] rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
-                                    />
-                                )
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                            {Array.from({ length: 6 }).map(
-                                (_, index) => (
-                                    <div
-                                        key={index}
-                                        className="h-[72px] rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
-                                    />
-                                )
-                            )}
-                        </div>
-                    </div>
-                )}
-
-                {!loading && error && (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-16 text-center">
-                        <p className="text-sm font-medium text-[var(--muted)]">
-                            {error}
-                        </p>
-
-                        <button
-                            type="button"
-                            onClick={handleRetry}
-                            className={[
-                                "mt-4 rounded-button",
-                                "border border-[var(--line)]",
-                                "bg-[var(--surface)] px-4 py-2.5",
-                                "text-sm font-medium text-[var(--ink)]",
-                                "transition-colors hover:bg-[var(--surface-3)]",
-                            ].join(" ")}
-                        >
-                            Thử lại
-                        </button>
-                    </div>
-                )}
-
-                {!loading && !error && overview && (
+        <Page
+            title="Tổng quan hệ thống"
+            description="Theo dõi việc học, quản lý khóa học và nắm bắt những việc cần xử lý."
+        >
+            <DataState {...state}>
+                {data && (
                     <>
-                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                            <StatTile
-                                icon={Database}
-                                label="Tổng document"
-                                value={overview.total}
-                            />
-                            <StatTile
+                        <div className="aw-metrics">
+                            <Metric
                                 icon={Users}
-                                label="Người dùng"
-                                value={countOf("user")}
+                                label="Học sinh"
+                                value={data.students}
+                                hint="Tài khoản đang hoạt động"
+                                href="/admin/users?role=STUDENT"
                             />
-                            <StatTile
+                            <Metric
+                                icon={GraduationCap}
+                                label="Giáo viên"
+                                value={data.teachers}
+                                hint="Tài khoản đang hoạt động"
+                                href="/admin/users?role=TEACHER"
+                            />
+                            <Metric
                                 icon={BookOpen}
-                                label="Khóa học"
-                                value={countOf("course")}
+                                label="Khóa đang mở"
+                                value={data.courses}
+                                hint="Đang tiếp nhận học sinh"
+                                href="/admin/courses?status=open"
                             />
-                            <StatTile
-                                icon={ShieldCheck}
-                                label="Collection"
-                                value={overview.tables.length}
+                            <Metric
+                                icon={UserRoundCheck}
+                                label="Lượt ghi danh còn hạn"
+                                value={data.enrollments}
+                                hint={`${data.certificates} chứng nhận đã cấp`}
                             />
                         </div>
-
-                        {groups.map(({ group, tables }) => (
-                            <section
-                                key={group}
-                                className="mt-5 first:mt-4"
-                            >
-                                <div className="mb-2 flex items-center justify-between gap-2 px-1">
-                                    <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                                        {group}
-                                    </h2>
-
-                                    <span className="text-[12px] text-[var(--muted)]">
-                                        {tables.length} collection
-                                    </span>
-                                </div>
-
-                                <div
-                                    className={[
-                                        "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-                                        tables.length === 4
-                                            ? "xl:grid-cols-4"
-                                            : "xl:grid-cols-3",
-                                    ].join(" ")}
-                                >
-                                    {tables.map((table) => (
-                                        <Link
-                                            key={table.key}
-                                            to={`/admin/data/${table.key}`}
-                                            className={[
-                                                "group flex min-h-[72px] items-start gap-3",
-                                                "rounded-2xl border border-[var(--line)]",
-                                                "bg-[var(--surface)] p-3",
-                                                "shadow-xs",
-                                                "transition-colors",
-                                                "hover:border-[var(--brand)]/40",
-                                                "hover:bg-[var(--brand-tint)]",
-                                            ].join(" ")}
-                                        >
-                                            <span className="brand-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
-                                                <Database
-                                                    size={16}
-                                                    strokeWidth={1.9}
+                        <div className="aw-grid">
+                            <div className="aw-stack">
+                                <section className="aw-panel">
+                                    <div className="aw-section-title">
+                                        <h2>Nhịp học trong 7 ngày</h2>
+                                        <Badge tone="brand">
+                                            Theo giờ Việt Nam
+                                        </Badge>
+                                    </div>
+                                    <p className="aw-muted">
+                                        Số học sinh có hoạt động học mỗi ngày.
+                                    </p>
+                                    <div
+                                        className="aw-chart"
+                                        role="img"
+                                        aria-label={data.daily
+                                            .map(
+                                                (day) =>
+                                                    `${day.date}: ${day.students} học sinh`,
+                                            )
+                                            .join("; ")}
+                                    >
+                                        {data.daily.map((day) => (
+                                            <div
+                                                className="aw-chart-day"
+                                                key={day.date}
+                                            >
+                                                <span>{day.students}</span>
+                                                <div
+                                                    className="aw-chart-bar"
+                                                    style={{
+                                                        height: `${Math.max(2, (day.students / peak) * 100)}px`,
+                                                    }}
                                                 />
-                                            </span>
-
-                                            <span className="min-w-0 flex-1">
-                                                <span className="flex items-center justify-between gap-2">
-                                                    <span className="truncate text-[14px] font-semibold text-[var(--ink)]">
-                                                        {table.label}
-                                                    </span>
-
-                                                    <span className="shrink-0 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[12px] font-semibold text-[var(--muted)] group-hover:bg-[var(--brand-soft)] group-hover:text-[var(--brand-text)]">
-                                                        {table.count}
-                                                    </span>
+                                                <span>
+                                                    {day.date.slice(8)}/
+                                                    {day.date.slice(5, 7)}
                                                 </span>
-
-                                                <span className="mt-0.5 line-clamp-2 block text-[12px] leading-5 text-[var(--muted)]">
-                                                    {table.description}
-                                                </span>
-                                            </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
+                                        <div>
+                                            <strong>
+                                                {Math.round(
+                                                    data.daily.reduce(
+                                                        (sum, day) =>
+                                                            sum +
+                                                            day.studySeconds,
+                                                        0,
+                                                    ) / 60,
+                                                ).toLocaleString("vi-VN")}
+                                            </strong>
+                                            <p className="aw-muted">phút học</p>
+                                        </div>
+                                        <div>
+                                            <strong>
+                                                {data.daily.reduce(
+                                                    (sum, day) =>
+                                                        sum + day.lessons,
+                                                    0,
+                                                )}
+                                            </strong>
+                                            <p className="aw-muted">
+                                                bài hoàn thành
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <strong>
+                                                {data.daily.reduce(
+                                                    (sum, day) =>
+                                                        sum + day.quizzes,
+                                                    0,
+                                                )}
+                                            </strong>
+                                            <p className="aw-muted">
+                                                lượt nộp quiz
+                                            </p>
+                                        </div>
+                                    </div>
+                                </section>
+                                <section className="aw-panel">
+                                    <div className="aw-section-title">
+                                        <h2>Yêu cầu đang chờ</h2>
+                                        <Badge
+                                            tone={
+                                                data.pending
+                                                    ? "brand"
+                                                    : "neutral"
+                                            }
+                                        >
+                                            {data.pending} yêu cầu
+                                        </Badge>
+                                    </div>
+                                    <p className="aw-muted mb-4">
+                                        Giáo viên phụ trách xét duyệt. Mở khóa
+                                        học để tra cứu chi tiết; ưu tiên hiển
+                                        thị yêu cầu chờ lâu nhất.
+                                    </p>
+                                    {!data.requests.length && (
+                                        <p className="aw-muted">
+                                            Hiện không có yêu cầu chờ xử lý.
+                                        </p>
+                                    )}
+                                    {data.requests.map((request) => (
+                                        <Link
+                                            className="aw-row"
+                                            key={request.id}
+                                            to={`/admin/courses/${request.courseId}?tab=requests`}
+                                        >
+                                            <UserAvatar user={request.student} className="aw-avatar" />
+                                            <div className="aw-row-content">
+                                                <h3>{request.student.name}</h3>
+                                                <p>{request.course.title}</p>
+                                                <p>
+                                                    GV:{" "}
+                                                    {
+                                                        request.course.teacher
+                                                            .name
+                                                    }{" "}
+                                                    · {date(request.createdAt)}
+                                                </p>
+                                            </div>
+                                            <ArrowUpRight
+                                                size={17}
+                                                className="shrink-0 text-[var(--muted)]"
+                                            />
                                         </Link>
                                     ))}
-                                </div>
-                            </section>
-                        ))}
+                                </section>
+                            </div>
+                            <div className="aw-stack">
+                                <section className="aw-panel">
+                                    <div className="aw-section-title">
+                                        <h2>Tài khoản mới</h2>
+                                        <Link to="/admin/users">
+                                            Xem tất cả{" "}
+                                            <ArrowUpRight size={15} />
+                                        </Link>
+                                    </div>
+                                    {data.recentUsers.map((user) => (
+                                        <Link
+                                            className="aw-row"
+                                            key={user.id}
+                                            to={`/admin/users/${user.id}`}
+                                        >
+                                            <UserAvatar user={user} className="aw-avatar" />
+                                            <div className="aw-row-content">
+                                                <h3>{user.name}</h3>
+                                                <p>
+                                                    {roles[user.role]} ·{" "}
+                                                    {date(user.createdAt)}
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                    {!data.recentUsers.length && (
+                                        <p className="aw-muted">
+                                            Chưa có tài khoản.
+                                        </p>
+                                    )}
+                                </section>
+                                <section
+                                    className="aw-panel"
+                                    style={{ background: "var(--brand-tint)" }}
+                                >
+                                    <Badge tone="brand">Vận hành Achan</Badge>
+                                    <h2 className="mt-4 text-lg font-bold">
+                                        Mọi thay đổi đều có dấu vết
+                                    </h2>
+                                    <p className="aw-muted mt-2">
+                                        Tra cứu người thực hiện, lý do và nội
+                                        dung thay đổi của tài khoản và khóa học.
+                                    </p>
+                                    <Link
+                                        to="/admin/logs"
+                                        className="aw-text-link mt-3"
+                                    >
+                                        Mở nhật ký quản trị{" "}
+                                        <ArrowUpRight size={16} />
+                                    </Link>
+                                </section>
+                            </div>
+                        </div>
                     </>
                 )}
-            </div>
-        </div>
+            </DataState>
+        </Page>
     );
-};
-
-export default AdminDashboardPage;
+}

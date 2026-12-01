@@ -1,4 +1,4 @@
-import { BookOpen, Inbox, UserRound } from "lucide-react";
+import { BookOpen, Inbox } from "lucide-react";
 
 const teacherMenuItems = [
     {
@@ -21,18 +21,6 @@ const teacherMenuItems = [
         ],
     },
 
-    {
-        section: "Tài khoản",
-        items: [
-            {
-                label: "Hồ sơ",
-                path: "/teacher/profile",
-                icon: UserRound,
-                end: true,
-                isShowMenu: true,
-            },
-        ],
-    },
 ];
 
 export default teacherMenuItems;

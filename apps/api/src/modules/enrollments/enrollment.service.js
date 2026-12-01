@@ -560,6 +560,7 @@ const enrollmentService = {
             studentCode: student.studentCode,
             name: student.name,
             email: student.email,
+            avatar: student.avatar,
         };
 
         // ------------------------------------------

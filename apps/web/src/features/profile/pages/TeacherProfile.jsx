@@ -1,3 +1,5 @@
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
+import ProfileAppearance from "@/features/profile/components/ProfileAppearance.jsx";
 import {
     ChevronRight,
     LockKeyhole,
@@ -7,8 +9,10 @@ import {
 } from "lucide-react";
 
 import useAuthStore from "@/stores/authStore";
+import { useNavigate } from "react-router-dom";
 
 const ProfilePage = () => {
+    const navigate = useNavigate();
     const user = useAuthStore((state) => state.user);
     const logout = useAuthStore((state) => state.logout);
 
@@ -41,12 +45,8 @@ const ProfilePage = () => {
         // },
     ];
 
-    const getInitial = (name) => {
-        return name?.charAt(0)?.toUpperCase() || "U";
-    };
-
     return (
-        <div className="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-[var(--brand-tint)] lg:min-h-dvh">
+        <div className="relative min-h-full overflow-clip bg-[var(--brand-tint)]">
             {/* =========================
                 Decorative background
             ========================== */}
@@ -148,13 +148,6 @@ const ProfilePage = () => {
 
             <div className="relative z-10 mx-auto w-full max-w-[375px] p-4 sm:max-w-[560px] sm:p-6">
 
-                {/* Header */}
-                <header className="mb-5 flex items-center justify-center">
-                    <h1 className="text-[18px] font-semibold text-[var(--ink)]">
-                        Hồ sơ
-                    </h1>
-                </header>
-
                 {/* =========================
                     Profile Hero
                 ========================== */}
@@ -199,23 +192,14 @@ const ProfilePage = () => {
                                 shadow-card
                             "
                         >
-                            {user?.avatar ? (
-                                <img
-                                    src={user.avatar}
-                                    alt={user.name}
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <span className="text-[34px] font-semibold text-[var(--brand-text)]">
-                                    {getInitial(user?.name)}
-                                </span>
-                            )}
+                            <UserAvatar user={user} alt={user?.name} className="h-full w-full rounded-full text-[34px]" />
                         </div>
 
                         {/* Edit avatar */}
                         <button
                             type="button"
                             aria-label="Đổi ảnh đại diện"
+                            onClick={() => navigate("/teacher/profile/personal")}
                             className="
                                 group
                                 absolute
@@ -303,6 +287,7 @@ const ProfilePage = () => {
                             <button
                                 key={item.label}
                                 type="button"
+                                onClick={() => navigate(item.path)}
                                 className={`
                     group
                     flex
@@ -369,6 +354,10 @@ const ProfilePage = () => {
                     })}
                 </section>
 
+                <div className="mt-4">
+                    <ProfileAppearance />
+                </div>
+
                 {/* =========================
                     Logout
                 ========================== */}
@@ -378,6 +367,7 @@ const ProfilePage = () => {
                         type="button"
                         className="
             flex
+            min-h-11
             min-w-[150px]
             items-center
             justify-center

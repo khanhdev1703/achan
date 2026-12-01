@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Check, Palette, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronRight, Palette, X } from "lucide-react";
 
 import { THEMES } from "@/lib/themes.js";
 import useThemeStore from "@/stores/themeStore.js";
@@ -29,7 +29,7 @@ const ThemeList = ({ theme, onPick }) => (
                     aria-selected={active}
                     onClick={() => onPick(item.id)}
                     className={[
-                        "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
+                        "flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
                         active
                             ? "bg-[var(--brand-soft)]"
                             : "hover:bg-[var(--surface-2)]",
@@ -59,6 +59,63 @@ const ThemeList = ({ theme, onPick }) => (
         })}
     </div>
 );
+
+const ProfileThemePicker = ({ theme, onPick, current, className }) => {
+    const dialogRef = useRef(null);
+    const titleId = useId();
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (!open) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [open]);
+
+    return (
+        <div className={className}>
+            <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                onClick={() => {
+                    dialogRef.current.showModal();
+                    setOpen(true);
+                }}
+                className="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+            >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-[var(--brand-text)]"><Palette size={18} aria-hidden="true" /></span>
+                <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold text-[var(--ink)]">Giao diện</span>
+                    <span className="mt-0.5 block truncate text-[12px] text-[var(--muted)]">{current.label}</span>
+                </span>
+                <Swatch colors={current.swatch} />
+                <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[var(--muted)]" />
+            </button>
+            <dialog
+                ref={dialogRef}
+                aria-labelledby={titleId}
+                onClose={() => setOpen(false)}
+                onClick={(event) => {
+                    if (event.target !== dialogRef.current) return;
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+                }}
+                className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-xl open:flex backdrop:bg-black/40"
+            >
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-2">
+                    <h2 id={titleId} className="text-sm font-semibold">Chọn giao diện</h2>
+                    <button type="button" aria-label="Đóng chọn giao diện" onClick={() => dialogRef.current.close()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)]"><X size={19} /></button>
+                </div>
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+                    <ThemeList theme={theme} onPick={(id) => { onPick(id); dialogRef.current.close(); }} />
+                </div>
+            </dialog>
+        </div>
+    );
+};
 
 const ThemeSwitcher = ({ variant = "sidebar", className = "" }) => {
     const theme = useThemeStore((state) => state.theme);
@@ -92,6 +149,10 @@ const ThemeSwitcher = ({ variant = "sidebar", className = "" }) => {
         setTheme(id);
         setOpen(false);
     };
+
+    if (variant === "profile") {
+        return <ProfileThemePicker theme={theme} current={current} onPick={setTheme} className={className} />;
+    }
 
     if (variant === "appearance") {
         return (

@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatch } from "react-router-dom";
 import { useRef } from "react";
 
 import ScrollToTop from "@/components/ui/ScrollToTop.jsx";
@@ -10,6 +10,7 @@ import useNotificationStream from "@/features/notifications/hooks/useNotificatio
 
 const StudentLayout = () => {
     const mainRef = useRef(null);
+    const isProfile = useMatch("/student/profile/*");
 
     useNotificationPolling();
     useNotificationStream();
@@ -25,7 +26,7 @@ const StudentLayout = () => {
                 ref={mainRef}
                 className={[
                     "h-dvh",
-                    "overflow-y-auto",
+                    isProfile ? "overflow-hidden" : "overflow-y-auto",
                     "app-canvas",
                     "pb-[calc(3.5rem_+_env(safe-area-inset-bottom))]",
                     "lg:ml-64",

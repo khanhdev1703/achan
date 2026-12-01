@@ -9,9 +9,9 @@ export const MEDIA_TOKEN_TTL_SECONDS = 60 * 60;
 
 // Token media sống ngắn và chỉ mở được học liệu, nên lộ URL
 // cũng không lộ quyền của access token.
-export const signMediaToken = ({ id, role }) =>
+export const signMediaToken = ({ id, role, credentialVersion = null }) =>
     jwt.sign(
-        { id, role, scope: MEDIA_TOKEN_SCOPE },
+        { id, role, credentialVersion, scope: MEDIA_TOKEN_SCOPE },
         env.JWT_SECRET,
         { expiresIn: MEDIA_TOKEN_TTL_SECONDS }
     );

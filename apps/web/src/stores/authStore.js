@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
+import { resolveAvatarUrl } from '@/features/profile/avatars.js';
 
 const ACCESS_TOKEN_KEY = 'access-token';
 
@@ -21,6 +22,7 @@ const useAuthStore = create(
         (set) => ({
             accessToken: getStoredAccessToken(),
             user: null,
+            passwordChanged: false,
 
             setAccessToken: (accessToken) => {
                 localStorage.setItem(
@@ -29,7 +31,7 @@ const useAuthStore = create(
                 );
 
                 set(
-                    { accessToken },
+                    { accessToken, passwordChanged: false },
                     false,
                     'auth/setAccessToken'
                 );
@@ -37,13 +39,13 @@ const useAuthStore = create(
 
             setUser: (user) => {
                 set(
-                    { user },
+                    { user: user ? { ...user, avatar: resolveAvatarUrl(user.avatar) } : user },
                     false,
                     'auth/setUser'
                 );
             },
 
-            logout: () => {
+            logout: (options) => {
                 localStorage.removeItem(
                     ACCESS_TOKEN_KEY
                 );
@@ -52,6 +54,7 @@ const useAuthStore = create(
                     {
                         accessToken: null,
                         user: null,
+                        passwordChanged: options?.passwordChanged === true,
                     },
                     false,
                     'auth/logout'

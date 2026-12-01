@@ -1,12 +1,9 @@
 import {
     ArrowUpRight,
     ChevronDown,
-    ChevronLeft,
-    CircleHelp,
     MessageCircle,
 } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Logo from "/badge-amber.webp";
 import { faqGroups } from "@/features/profile/faqs.js";
 
@@ -21,7 +18,6 @@ const normalizeSearch = (value) => value
     .replace(/đ/g, "d");
 
 const HelpPage = () => {
-    const navigate = useNavigate();
     const [query, setQuery] = useState("");
     const [openId, setOpenId] = useState(null);
     const searchRef = useRef(null);
@@ -44,20 +40,6 @@ const HelpPage = () => {
 
     return (
         <div className="min-h-full bg-[var(--surface-3)] text-[var(--ink)]">
-            <header className="page-band sticky top-0 z-30 h-14">
-                <div className="mx-auto flex h-full w-full max-w-[720px] items-center gap-2 px-4 sm:px-6">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-solid)]"
-                        aria-label="Quay lại"
-                    >
-                        <ChevronLeft size={18} strokeWidth={1.8} aria-hidden="true" />
-                    </button>
-                    <h1 className="text-[15px] font-semibold">Trợ giúp</h1>
-                    <CircleHelp size={20} strokeWidth={1.7} aria-hidden="true" />
-                </div>
-            </header>
 
             <div className="mx-auto w-full max-w-[720px] px-4 pb-10 pt-4 sm:px-6">
                 <section aria-labelledby={`${pageId}-faq-title`}>

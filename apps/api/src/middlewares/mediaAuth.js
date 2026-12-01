@@ -5,6 +5,7 @@ import { prisma } from "../config/database.js";
 import AppError from "../utils/appError.js";
 import { canAccessLessonMedia } from "../utils/lessonMediaAccess.js";
 import { MEDIA_COOKIE_NAME } from "../utils/mediaToken.js";
+import { hasCurrentCredentials } from "../utils/password.js";
 
 const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/i;
 
@@ -99,7 +100,7 @@ const mediaAuth = async (req, res, next) => {
         if (OBJECT_ID_PATTERN.test(user.id)) {
             const account = await prisma.user.findUnique({
                 where: { id: user.id },
-                select: { id: true, role: true, isDelete: true },
+                select: { id: true, role: true, isDelete: true, credentialVersion: true },
             });
 
             if (!account || account.isDelete) {
@@ -107,6 +108,10 @@ const mediaAuth = async (req, res, next) => {
                     "Tài khoản không còn khả dụng.",
                     401
                 );
+            }
+
+            if (!hasCurrentCredentials(user, account)) {
+                throw new AppError("Mật khẩu đã thay đổi. Vui lòng đăng nhập lại.", 401);
             }
 
             user.role = account.role;

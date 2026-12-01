@@ -4,6 +4,7 @@ import env from "../config/env.js";
 import { prisma } from "../config/database.js";
 import AppError from "../utils/appError.js";
 import { isMediaToken } from "../utils/mediaToken.js";
+import { hasCurrentCredentials } from "../utils/password.js";
 
 const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/i;
 
@@ -59,6 +60,7 @@ const auth = async (req, res, next) => {
                     id: true,
                     role: true,
                     isDelete: true,
+                    credentialVersion: true,
                 },
             });
 
@@ -68,6 +70,10 @@ const auth = async (req, res, next) => {
                     401,
                     SESSION_INVALID_CODE
                 );
+            }
+
+            if (!hasCurrentCredentials(decoded, user)) {
+                throw new AppError("Mật khẩu đã thay đổi. Vui lòng đăng nhập lại.", 401, SESSION_INVALID_CODE);
             }
 
             decoded.role = user.role;

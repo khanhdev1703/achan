@@ -46,6 +46,7 @@ const courseRepository = {
                     select: {
                         id: true,
                         name: true,
+                        avatar: true,
                     },
                 },
                 lessons: true,
@@ -123,6 +124,7 @@ const courseRepository = {
                     select: {
                         id: true,
                         name: true,
+                        avatar: true,
                     },
                 },
 

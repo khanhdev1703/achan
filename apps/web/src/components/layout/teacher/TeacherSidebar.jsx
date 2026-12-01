@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { NavLink, useMatch, useNavigate } from "react-router-dom";
-import { Inbox, LogOut, Menu, User, X } from "lucide-react";
+import { NavLink, useMatch } from "react-router-dom";
+import { Inbox, Menu, X } from "lucide-react";
+import ProfileHeader from "@/features/profile/components/ProfileHeader.jsx";
+import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
 
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
-import useAuthStore from "@/stores/authStore";
 import teacherMenuItems from "@/components/layout/teacher/teacherMenuItems.js";
 
 import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
@@ -12,21 +12,25 @@ import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
 const TeacherSidebar = () => {
     const requests = useTeacherRequestStore((state) => state.requests);
     const pendingCount = requests.filter((request) => request.status === "PENDING").length;
-    const navigate = useNavigate();
+    const isProfile = useMatch("/teacher/profile/*");
     const isLessonEditor = useMatch("/teacher/courses/:courseId/lessons/:lessonId");
     const [mobileOpen, setMobileOpen] = useState(false);
-
-    const user = useAuthStore((state) => state.user);
-    const logout = useAuthStore((state) => state.logout);
-
-    const handleLogout = () => {
-        logout();
-        navigate("/login", { replace: true });
-    };
 
     const closeMobileMenu = () => {
         setMobileOpen(false);
     };
+
+    const menuTrigger = (
+        <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Mở menu"
+            disabled={mobileOpen}
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] ${mobileOpen ? "invisible" : ""}`}
+        >
+            <Menu size={22} strokeWidth={2} />
+        </button>
+    );
 
     const renderNavigation = (isMobile = false) => {
         return (
@@ -127,59 +131,11 @@ const TeacherSidebar = () => {
         );
     };
 
-    const renderProfile = () => {
-        const displayName = user?.fullName || user?.name || "Giáo viên";
-
-        const email = user?.email || "Tài khoản giáo viên";
-
-        return (
-            <div className="border-t border-[var(--line)] p-3">
-                {/* PROFILE */}
-                <div className="flex items-center gap-3 px-2 py-2">
-                    <div
-                        className={[
-                            "flex h-9 w-9 shrink-0",
-                            "items-center justify-center",
-                            "rounded-full",
-                            "bg-[var(--brand-soft)]",
-                            "text-[var(--brand-text)]",
-                        ].join(" ")}
-                    >
-                        <User size={17} strokeWidth={1.9} />
-                    </div>
-
-                    <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-[var(--ink)]">
-                            {displayName}
-                        </p>
-
-                        <p className="truncate text-[12px] text-[var(--muted)]">{email}</p>
-                    </div>
-                </div>
-
-                <ThemeSwitcher className="mt-2" />
-
-                {/* LOGOUT */}
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={[
-                        "mt-2 flex min-h-11 w-full items-center gap-3",
-                        "rounded-button px-3 py-2.5",
-                        "text-[14px] font-medium",
-                        "text-[var(--muted)]",
-                        "transition-colors duration-150",
-                        "hover:bg-[var(--danger-soft)]",
-                        "hover:text-[var(--danger)]",
-                    ].join(" ")}
-                >
-                    <LogOut size={18} strokeWidth={1.9} />
-
-                    <span>Đăng xuất</span>
-                </button>
-            </div>
-        );
-    };
+    const renderProfile = () => (
+        <div className="shrink-0 border-t border-[var(--line)] p-3">
+            <SidebarAccountLink onClick={closeMobileMenu} />
+        </div>
+    );
 
     return (
         <>
@@ -211,7 +167,9 @@ const TeacherSidebar = () => {
             {/* =========================================================
                 MOBILE HEADER
             ========================================================= */}
-            {!isLessonEditor && (
+            {!isLessonEditor && (isProfile ? (
+                <ProfileHeader className="lg:hidden" actions={menuTrigger} />
+            ) : (
                 <header
                     className={[
                         "page-band sticky top-0 z-40 flex h-16 shrink-0 lg:hidden",
@@ -234,18 +192,10 @@ const TeacherSidebar = () => {
                                 </span>
                             )}
                         </NavLink>
-                        <button
-                            type="button"
-                            onClick={() => setMobileOpen(true)}
-                            aria-label="Mở menu"
-                            disabled={mobileOpen}
-                            className={`flex h-11 w-11 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] ${mobileOpen ? "invisible" : ""}`}
-                        >
-                            <Menu size={22} strokeWidth={2} />
-                        </button>
+                        {menuTrigger}
                     </div>
                 </header>
-            )}
+            ))}
 
             {/* =========================================================
                 MOBILE OVERLAY

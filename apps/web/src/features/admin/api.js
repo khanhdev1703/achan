@@ -3,54 +3,30 @@ import apiClient from "@/lib/apiClient.js";
 const unwrap = (response) => response.data.data;
 
 const adminApi = {
-    getTables() {
+    resetPassword(id, payload) {
         return apiClient
-            .get("/admin/tables")
+            .post(`/admin/workspace/users/${id}/password`, payload)
             .then(unwrap);
     },
-
-    getOverview() {
-        return apiClient
-            .get("/admin/overview")
-            .then(unwrap);
+    read(path, config = {}) {
+        return apiClient.get(`/admin/${path}`, config).then(unwrap);
     },
-
-    getRows(table, params = {}) {
-        return apiClient
-            .get(`/admin/tables/${table}`, { params })
-            .then(unwrap);
+    workspace(path, config = {}) {
+        return apiClient.get(`/admin/workspace/${path}`, config).then(unwrap);
     },
-
-    getSchema(table) {
-        return apiClient
-            .get(`/admin/tables/${table}/schema`)
-            .then(unwrap);
+    saveUser(id, payload) {
+        return (
+            id
+                ? apiClient.patch(`/admin/workspace/users/${id}`, payload)
+                : apiClient.post("/admin/workspace/users", payload)
+        ).then(unwrap);
     },
-
-    getOptions(table, keyword) {
-        return apiClient
-            .get(`/admin/options/${table}`, {
-                params: keyword ? { q: keyword } : undefined,
-            })
-            .then(unwrap);
-    },
-
-    createRow(table, payload) {
-        return apiClient
-            .post(`/admin/tables/${table}`, payload)
-            .then(unwrap);
-    },
-
-    updateRow(table, id, payload) {
-        return apiClient
-            .patch(`/admin/tables/${table}/${id}`, payload)
-            .then(unwrap);
-    },
-
-    deleteRow(table, id) {
-        return apiClient
-            .delete(`/admin/tables/${table}/${id}`)
-            .then(unwrap);
+    saveCourse(id, payload) {
+        return (
+            id
+                ? apiClient.patch(`/admin/workspace/courses/${id}`, payload)
+                : apiClient.post("/admin/workspace/courses", payload)
+        ).then(unwrap);
     },
 };
 

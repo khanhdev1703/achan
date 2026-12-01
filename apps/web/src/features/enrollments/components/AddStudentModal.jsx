@@ -3,6 +3,7 @@ import { X, Search, CalendarDays } from "lucide-react";
 
 import appToast from "@/lib/toast.js";
 import enrollmentApi from "@/features/enrollments/api.js";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
 const STATUS_CONFIG = {
     NOT_ENROLLED: {
@@ -297,11 +298,7 @@ const AddStudentModal = ({
                             <div className="mt-4 overflow-hidden rounded-lg border border-[var(--line)]">
                                 {/* Student */}
                                 <div className="flex items-center gap-3 px-3 py-3">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-xs font-semibold text-[var(--brand-text)]">
-                                        {student?.name
-                                            ?.charAt(0)
-                                            ?.toUpperCase() || "?"}
-                                    </div>
+                                    <UserAvatar user={student} className="h-9 w-9 rounded-full text-xs" />
 
                                     <div className="min-w-0">
                                         <p className="truncate text-[13px] font-semibold text-[var(--ink)]">

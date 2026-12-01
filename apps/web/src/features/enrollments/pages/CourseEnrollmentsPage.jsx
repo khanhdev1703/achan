@@ -1,3 +1,4 @@
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 import { useEffect, useState } from "react";
 import { CalendarPlus, RefreshCw, Search, Trash2, Users } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
@@ -154,6 +155,7 @@ export default function CourseEnrollmentsPage() {
                                 className="border-b border-[var(--line)] p-4 last:border-0 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1fr)_160px_auto] lg:items-center lg:gap-5"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <UserAvatar user={student} className="h-11 w-11 rounded-full text-sm" />
                                     <div className="min-w-0 flex-1">
                                         <h3 className="break-words text-[15px] font-semibold text-[var(--ink)]">
                                             {student.name || "Học sinh"}

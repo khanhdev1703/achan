@@ -6,6 +6,7 @@ import GuestRoute from "@/app/routes/GuestRoute.jsx";
 import RoleRoute from "@/app/routes/RoleRoute.jsx";
 
 import Loading from "@/components/ui/Loading.jsx";
+import ProfileLayout from "@/features/profile/components/ProfileLayout.jsx";
 
 const StudentLayout = lazy(
     () => import("@/components/layout/student/StudentLayout.jsx")
@@ -91,6 +92,9 @@ const HelpPage = lazy(
 const TeacherProfile = lazy(
     () => import("@/features/profile/pages/TeacherProfile.jsx")
 );
+const AdminProfilePage = lazy(
+    () => import("@/features/profile/pages/AdminProfilePage.jsx")
+);
 
 const AdminDashboardPage = lazy(
     () => import("@/features/admin/pages/AdminDashboardPage.jsx")
@@ -98,6 +102,12 @@ const AdminDashboardPage = lazy(
 const AdminTablePage = lazy(
     () => import("@/features/admin/pages/AdminTablePage.jsx")
 );
+const AdminUsersPage = lazy(() => import("@/features/admin/pages/AdminUsersPage.jsx"));
+const AdminUserDetailPage = lazy(() => import("@/features/admin/pages/AdminUserDetailPage.jsx"));
+const AdminCoursesPage = lazy(() => import("@/features/admin/pages/AdminCoursesPage.jsx"));
+const AdminCourseDetailPage = lazy(() => import("@/features/admin/pages/AdminCourseDetailPage.jsx"));
+const AdminLogsPage = lazy(() => import("@/features/admin/pages/AdminLogsPage.jsx"));
+const AdminAdvancedPage = lazy(() => import("@/features/admin/pages/AdminAdvancedPage.jsx"));
 
 const AppRoute = () => {
     return (
@@ -169,25 +179,12 @@ const AppRoute = () => {
                                 element={<StudentNotifications />}
                             />
 
-                            <Route
-                                path="profile"
-                                element={<StudentProfile />}
-                            />
-
-                            <Route
-                                path="profile/personal"
-                                element={<PersonalProfilePage />}
-                            />
-
-                            <Route
-                                path="profile/password"
-                                element={<ChangePasswordPage />}
-                            />
-
-                            <Route
-                                path="profile/help"
-                                element={<HelpPage />}
-                            />
+                            <Route path="profile" element={<ProfileLayout />}>
+                                <Route index element={<StudentProfile />} />
+                                <Route path="personal" element={<PersonalProfilePage />} />
+                                <Route path="password" element={<ChangePasswordPage />} />
+                                <Route path="help" element={<HelpPage />} />
+                            </Route>
 
                             <Route
                                 path="*"
@@ -267,10 +264,11 @@ const AppRoute = () => {
                                 element={<TeacherNotifications />}
                             />
 
-                            <Route
-                                path="profile"
-                                element={<TeacherProfile />}
-                            />
+                            <Route path="profile" element={<ProfileLayout />}>
+                                <Route index element={<TeacherProfile />} />
+                                <Route path="password" element={<ChangePasswordPage />} />
+                                <Route path="personal" element={<PersonalProfilePage />} />
+                            </Route>
 
                             <Route
                                 path="*"
@@ -299,6 +297,18 @@ const AppRoute = () => {
                                 index
                                 element={<AdminDashboardPage />}
                             />
+
+                            <Route path="users" element={<AdminUsersPage />} />
+                            <Route path="users/:id" element={<AdminUserDetailPage />} />
+                            <Route path="courses" element={<AdminCoursesPage />} />
+                            <Route path="courses/:id" element={<AdminCourseDetailPage />} />
+                            <Route path="logs" element={<AdminLogsPage />} />
+                            <Route path="profile" element={<ProfileLayout />}>
+                                <Route index element={<AdminProfilePage />} />
+                                <Route path="personal" element={<PersonalProfilePage />} />
+                                <Route path="password" element={<ChangePasswordPage />} />
+                            </Route>
+                            <Route path="advanced" element={<AdminAdvancedPage />} />
 
                             <Route
                                 path="data/:tableKey"

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatch } from "react-router-dom";
 
 import TeacherSidebar from "@/components/layout/teacher/TeacherSidebar.jsx";
 
@@ -8,17 +8,18 @@ import useNotificationStream from "@/features/notifications/hooks/useNotificatio
 import useTeacherRequests from "@/features/enrollments/hooks/useTeacherRequests.js";
 
 const TeacherLayout = () => {
+    const isProfile = useMatch("/teacher/profile/*");
     useNotificationPolling();
     useNotificationStream();
     useTeacherRequests();
     return (
-        <div className="app-canvas flex min-h-dvh flex-col">
+        <div className={`app-canvas flex flex-col ${isProfile ? "h-dvh min-h-0 overflow-hidden" : "min-h-dvh"}`}>
             <TeacherSidebar />
 
             <main
                 className={[
                     // Mobile
-                    "flex-1",
+                    isProfile ? "min-h-0 min-w-0 flex-1 overflow-hidden" : "flex-1",
 
                     // Desktop
                     "lg:ml-64",

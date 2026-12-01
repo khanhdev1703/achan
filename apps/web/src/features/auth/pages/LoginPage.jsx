@@ -18,9 +18,11 @@ import Logo from "@/components/ui/Logo.jsx";
 import authApi from "@/features/auth/api.js";
 import toast from "@/lib/toast.js";
 import { getRoleHome } from "@/lib/roles.js";
+import useAuthStore from "@/stores/authStore.js";
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const passwordChanged = useAuthStore((state) => state.passwordChanged);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -162,6 +164,7 @@ const LoginPage = () => {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="relative mt-7 space-y-5">
+              {passwordChanged && <p role="status" className="rounded-xl bg-[var(--success-soft)] p-3 text-sm leading-6 text-[var(--success)]">Đổi mật khẩu thành công. Hãy đăng nhập lại bằng mật khẩu mới.</p>}
               {/* Email */}
               <div>
                 <label

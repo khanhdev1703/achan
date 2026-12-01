@@ -37,6 +37,21 @@ Achan là ứng dụng web hỗ trợ dạy và học tiếng Lào, kết nối 
 - Thông báo cho học sinh qua Server-Sent Events (SSE), kết hợp cơ chế polling.
 - API có giới hạn tần suất yêu cầu, cấu hình CORS, Helmet và xử lý lỗi tập trung.
 
+### Dành cho quản trị viên
+
+- `/admin`: số tài khoản đang hoạt động, khóa đang mở, ghi danh còn hạn, hoạt động học 7 ngày theo giờ Việt Nam và yêu cầu đang chờ giáo viên xử lý.
+- `/admin/users`: tìm kiếm, lọc vai trò/trạng thái, phân trang, tạo và chỉnh sửa tài khoản bằng form; lưu trữ và khôi phục tài khoản; xem khóa học và kết quả quiz gần nhất.
+- `/admin/courses`: tìm kiếm, lọc, tạo và chỉnh sửa thông tin khóa học, chọn/chuyển giáo viên, mở/đóng đăng ký, lưu trữ và khôi phục. Chi tiết gồm tổng quan, bài học/quiz, ghi danh và yêu cầu học có phân trang.
+- `/admin/logs`: tra cứu người thực hiện, thời gian, lý do và dữ liệu trước/sau mỗi thao tác quản trị tài khoản/khóa học. Các thay đổi và nhật ký được ghi trong cùng transaction; không lưu mật khẩu trong nhật ký.
+- `/admin/advanced` và `/admin/data/:tableKey`: tra cứu dữ liệu gốc ở chế độ chỉ xem. Các API thêm/sửa/xóa dữ liệu gốc trả `403`; thay đổi sử dụng `/api/admin/workspace` để đi qua kiểm tra nghiệp vụ và ghi nhật ký.
+- Giáo viên tiếp tục soạn bài giảng, quản lý quiz và xét duyệt học viên. Admin không sửa trực tiếp điểm số hoặc đáp án đã nộp.
+- Admin không thể tự hạ quyền/lưu trữ/xóa tài khoản quản trị đang đăng nhập. Không đổi vai trò giáo viên còn phụ trách khóa học hoặc học sinh đã có dữ liệu học tập. Việc đổi quyền kiểm tra lại người thực hiện trong transaction.
+- Giáo viên đổi mật khẩu tại **Hồ sơ → Đổi mật khẩu**; Admin đổi tại mục **Đổi mật khẩu** trong menu quản trị. Cần nhập mật khẩu hiện tại, mật khẩu mới và xác nhận; sau khi đổi phải đăng nhập lại.
+- Admin cấp lại mật khẩu tại **Người dùng → tài khoản học sinh/giáo viên/Admin khác → Cấp lại mật khẩu**. Form chỉ có mật khẩu mới và xác nhận, không yêu cầu mật khẩu Admin hoặc lý do. Có thể nhập hoặc tạo mật khẩu ngẫu nhiên. Tài khoản đang đăng nhập dùng luồng tự đổi; tài khoản đã lưu trữ cần được khôi phục trước.
+- API `POST /api/admin/workspace/users/:id/password` cấp lại mật khẩu với hai trường `newPassword`, `confirmPassword`; `PUT /api/users/me/password` tự đổi bằng mật khẩu hiện tại. Cho phép mật khẩu đơn giản, không áp đặt độ dài hoặc độ phức tạp; mật khẩu không được rỗng hay chứa dấu cách/ký tự khoảng trắng và phải trùng xác nhận. Không tự cắt hoặc xóa khoảng trắng. Giới hạn 10 lần thử/15 phút cho mỗi tài khoản thực hiện. Mật khẩu chỉ lưu dạng băm; nhật ký cấp lại được ghi tự động, không chứa mật khẩu. Mật khẩu mới được giữ trong cửa sổ cấp lại để chuyển riêng cho chủ tài khoản, không lưu trên trình duyệt sau khi đóng.
+- Mật khẩu dài quá 72 byte được băm SHA-256 rồi bcrypt và gắn nhãn định dạng để tránh bcrypt cắt bỏ phần cuối. Các mật khẩu bcrypt đã có vẫn đăng nhập bình thường. Form tạo người dùng của Admin sử dụng cùng quy tắc mật khẩu mới.
+- Trường tùy chọn `User.credentialVersion` thu hồi access token và cookie học liệu cũ sau mỗi lần đổi/cấp lại. Các tài khoản chưa đổi mật khẩu giữ phiên cũ bình thường. Khi triển khai, sinh lại Prisma Client, đồng bộ schema và khởi động lại backend.
+
 ## Luồng sử dụng
 
 1. Giáo viên tạo khóa học, thêm bài giảng, tài liệu và quiz.
@@ -210,17 +225,20 @@ Chỉ dùng dữ liệu mẫu trong môi trường phát triển. Chạy lại s
 | `/api/learning` | Khóa đã tham gia, tiến độ, hoạt động học, làm quiz và chứng nhận |
 | `/api/quizzes` | Giáo viên quản lý đề trắc nghiệm |
 | `/api/notifications` | Thông báo của học sinh và giáo viên và luồng SSE |
+| `/api/admin/workspace` | Tổng quan vận hành, người dùng, khóa học, dữ liệu liên quan và nhật ký; chỉ ADMIN |
+| `/api/admin/tables` | Tra cứu dữ liệu gốc, chỉ đọc và chỉ ADMIN |
 
 Các route được bảo vệ sử dụng header `Authorization: Bearer <accessToken>`. Quyền truy cập cụ thể được kiểm tra theo vai trò và tài nguyên.
 
 ## Hiện trạng và lưu ý triển khai
 
-- **Admin:** backend đã có một số API quản trị, nhưng giao diện `/admin` hiện chỉ là trang giữ chỗ.
+- **Admin:** đã có giao diện vận hành ưu tiên mobile. Khi cập nhật, chạy `npm run prisma:generate` và `npm run prisma:push` trong `apps/api` để tạo collection/index `AdminAuditLog`, sau đó khởi động lại backend. Nhật ký chỉ ghi nhận thao tác từ khi dùng chức năng mới; API khôi phục quản trị cũ cũng ghi nhật ký.
 - **Thanh toán:** chưa có luồng thanh toán trực tuyến. Đăng ký và gia hạn được giáo viên xét duyệt.
 - **Yêu cầu đăng ký:** học sinh chỉ gửi yêu cầu đăng ký khóa học; yêu cầu tập trung tại mục Yêu cầu học bên ngoài khóa học, có số chờ duyệt trên menu/header mobile. Gửi yêu cầu chưa cấp quyền học; quyết định, quyền học và thông báo được lưu trong cùng transaction.
 - **Gia hạn:** chỉ giáo viên thực hiện, tại nút Gia hạn trên từng dòng ở trang Học viên của khóa. Học sinh không tự gửi yêu cầu gia hạn.
 - **Ứng dụng di động:** hiện có web responsive; chưa có ứng dụng mobile riêng trong repository.
 - **Lưu trữ:** tệp tải lên nằm trong `apps/api/uploads`. Khi triển khai cần bố trí lưu trữ bền vững cho thư mục này.
+- **Avatar có sẵn:** 20 ảnh WebP 400×400 nằm trong `apps/web/public/images/avatars`, được phục vụ cùng frontend tại `/images/avatars/<id>.webp`. Backend chỉ lưu đường dẫn đã chọn trong `User.avatar`; frontend tự đổi các URL Unsplash cũ sang ảnh local khi nhận hồ sơ, không cần sửa dữ liệu cũ. Nguồn ảnh giữ trong `apps/web/src/features/profile/avatars.js`; các ảnh `plus.unsplash.com` cần quyền sử dụng theo [giấy phép Unsplash+](https://unsplash.com/plus/license). Avatar do người dùng tải lên sau này nên dùng backend/object storage.
 - **Docker:** đã có Dockerfile cho web/API, cấu hình Nginx và Compose cho web, API, MongoDB. Compose hiện chưa ánh xạ cổng ra máy chủ và chưa cấu hình MongoDB replica set; cần bổ sung theo môi trường trước khi dùng làm bộ triển khai đầy đủ.
 - **CI/CD:** workflow hiện chạy khi push lên `main`, sử dụng runner tự quản lý, đường dẫn máy chủ và tiến trình PM2 đã cấu hình sẵn; cần điều chỉnh nếu triển khai ở máy khác.
 

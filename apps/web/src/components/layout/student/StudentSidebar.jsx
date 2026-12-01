@@ -1,9 +1,8 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { LogOut, RefreshCw, Trophy, UserRound } from "lucide-react";
+import { NavLink } from "react-router-dom";
+import { RefreshCw, Trophy } from "lucide-react";
+import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
 
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.jsx";
-import useAuthStore from "@/stores/authStore";
 import useNotificationStore from "@/stores/notificationStore";
 import studentMenuItems from "@/components/layout/student/studentMenuItems.js";
 
@@ -12,22 +11,13 @@ const sidebarItems = [
     ...studentMenuItems.slice(0, 2),
     { label: "Ôn tập", icon: RefreshCw, upcoming: true },
     { label: "Thành tích", icon: Trophy, upcoming: true },
-    ...studentMenuItems.slice(2),
+    ...studentMenuItems.slice(2).filter((item) => item.path !== "/student/profile"),
 ];
 
 const StudentSidebar = () => {
-    const navigate = useNavigate();
-
-    const user = useAuthStore((state) => state.user);
-    const logout = useAuthStore((state) => state.logout);
     const unreadCount = useNotificationStore(
         (state) => state.unreadCount
     );
-
-    const handleLogout = () => {
-        logout();
-        navigate("/login", { replace: true });
-    };
 
     return (
         <aside
@@ -132,55 +122,8 @@ const StudentSidebar = () => {
             </nav>
 
             <div className="shrink-0 border-t border-[var(--line)] px-3.5 pb-2.5 pt-2">
-                <NavLink
-                    to="/student/profile"
-                    aria-label="Xem hồ sơ cá nhân"
-                    className="flex min-h-11 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-                >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--brand-soft)] text-[var(--brand-text)] ring-1 ring-[var(--line)]">
-                        {user?.avatar ? (
-                            <img
-                                src={user.avatar}
-                                alt=""
-                                className="h-full w-full rounded-full object-cover"
-                            />
-                        ) : (
-                            <UserRound size={19} strokeWidth={1.8} />
-                        )}
-                    </div>
+                <SidebarAccountLink />
 
-                    <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-[var(--ink)]">
-                            {user?.fullName ||
-                                user?.name ||
-                                "Học viên"}
-                        </p>
-
-                        <p className="truncate text-[12px] text-[var(--muted)]">
-                            {user?.email ||
-                                "Tài khoản học viên"}
-                        </p>
-                    </div>
-                </NavLink>
-
-                <ThemeSwitcher variant="appearance" className="mt-2" />
-
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={[
-                        "mt-2 flex min-h-11 w-full items-center gap-3",
-                        "rounded-xl px-2 py-2.5",
-                        "text-[13px] font-medium text-[var(--ink-2)]",
-                        "transition-colors duration-150",
-                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]",
-                        "hover:bg-[var(--danger-soft)]",
-                        "hover:text-[var(--danger)]",
-                    ].join(" ")}
-                >
-                    <LogOut size={20} strokeWidth={1.8} />
-                    <span>Đăng xuất</span>
-                </button>
             </div>
         </aside>
     );

@@ -2,19 +2,13 @@ import { CalendarPlus, Check, CheckCircle2, Clock3, UserPlus, X } from "lucide-r
 import { Link } from "react-router-dom";
 import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
 import convertToVNTime from "@/lib/format/convertTimeVN.js";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
 export default function TeacherRequestCard({ request, showCourse = true }) {
     const review = useTeacherRequestStore((state) => state.review);
     const busy = useTeacherRequestStore((state) => state.reviewingIds.includes(request.id));
     const renewal = request.type === "RENEW";
     const name = request.student?.name || "Học sinh";
-    const initials = name
-        .trim()
-        .split(/\s+/)
-        .slice(-2)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase();
     const pending = request.status === "PENDING";
     const Icon = renewal ? CalendarPlus : UserPlus;
     return (
@@ -23,12 +17,7 @@ export default function TeacherRequestCard({ request, showCourse = true }) {
             className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-card sm:p-5"
         >
             <div className="flex items-start gap-3">
-                <div
-                    aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-sm font-semibold text-[var(--brand-text)]"
-                >
-                    {initials}
-                </div>
+                <UserAvatar user={request.student} name={name} className="h-11 w-11 rounded-full text-sm" />
                 <div className="min-w-0 flex-1">
                     <h3 className="break-words text-[15px] font-semibold leading-6 text-[var(--ink)]">
                         {name}

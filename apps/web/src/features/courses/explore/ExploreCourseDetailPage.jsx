@@ -8,7 +8,6 @@ import {
     Heart,
     LockKeyhole,
     PlayCircle,
-    UserRound,
     X,
 } from "lucide-react";
 
@@ -22,6 +21,7 @@ import LessonPreviewVideo from "@/features/learning/components/LessonPreviewVide
 
 import formatPrice from "@/lib/format/formatPrice.js";
 import formatDuration from "@/lib/format/formatDuration.js";
+import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
 const ExploreCourseDetailPage = () => {
     const navigate = useNavigate();
@@ -307,10 +307,7 @@ const ExploreCourseDetailPage = () => {
                         {/* COURSE META */}
                         <div className="mt-4 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-6">
                             <div className="flex items-center gap-2 text-[12px] text-[var(--muted)]">
-                                <UserRound
-                                    size={14}
-                                    className="text-[var(--muted)]"
-                                />
+                                <UserAvatar user={course.teacher} name={teacherName} className="h-7 w-7 rounded-full text-xs" />
 
                                 <span className="font-medium text-[var(--muted)]">
                                     {teacherName}
