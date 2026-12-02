@@ -112,6 +112,48 @@ test("mở đề nhiều lần chỉ đọc, không tạo lượt làm hoặc gh
     assert.equal(learningService.recordStudyActivity.mock.callCount(), 0);
 });
 
+test("mở đề có Đảo: xáo thứ tự câu hỏi và đáp án, giữ nguyên nội dung", async (t) => {
+    const { quiz } = setup(t);
+    quiz.isShuffled = true;
+    t.mock.method(quizRepository, "findBestScore", async () => null);
+    t.mock.method(quizRepository, "countSubmittedAttempts", async () => 0);
+    const random = t.mock.method(Math, "random", () => 0);
+
+    const result = await quizService.getQuizForStudent(submitArgs);
+
+    assert.deepEqual(
+        result.quiz.questions.map((question) => question.id),
+        ["q2", "q3", "q1"]
+    );
+    assert.deepEqual(
+        result.quiz.questions[0].options.map((option) => option.id),
+        ["wrong2", "correct2"]
+    );
+    assert.equal(
+        result.quiz.questions[0].options[0].isCorrect,
+        undefined
+    );
+    assert.ok(random.mock.callCount() > 0);
+});
+
+test("mở đề không Đảo: giữ nguyên thứ tự câu hỏi và đáp án", async (t) => {
+    const { quiz } = setup(t);
+    quiz.isShuffled = false;
+    t.mock.method(quizRepository, "findBestScore", async () => null);
+    t.mock.method(quizRepository, "countSubmittedAttempts", async () => 0);
+
+    const result = await quizService.getQuizForStudent(submitArgs);
+
+    assert.deepEqual(
+        result.quiz.questions.map((question) => question.id),
+        ["q1", "q2", "q3"]
+    );
+    assert.deepEqual(
+        result.quiz.questions[0].options.map((option) => option.id),
+        ["correct1", "wrong1"]
+    );
+});
+
 test("submit: mã nộp thiếu hoặc sai không tạo lượt làm", async (t) => {
     const fixture = setup(t);
     for (const value of [undefined, null, "", "attempt", "g".repeat(24)]) {

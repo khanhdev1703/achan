@@ -270,6 +270,9 @@ model Quiz {
   // Bắt buộc đạt đề này thì bài học mới được tính hoàn thành
   requiresPassForCompletion Boolean @default(false)
 
+  // Xáo thứ tự câu hỏi và đáp án mỗi lần học sinh mở đề
+  isShuffled Boolean @default(false)
+
   questions Question[]
   attempts  QuizAttempt[]
 

@@ -36,6 +36,7 @@ const createInitialForm = (quiz) => {
             title: "Ôn tập cuối bài",
             description: "",
             passingScore: 70,
+            isShuffled: false,
             questions: [createQuestion()],
         };
     }
@@ -44,6 +45,7 @@ const createInitialForm = (quiz) => {
         title: quiz.title ?? "",
         description: quiz.description ?? "",
         passingScore: quiz.passingScore ?? 70,
+        isShuffled: Boolean(quiz.isShuffled),
         questions:
             quiz.questions?.length > 0
                 ? quiz.questions.map((question) => ({
@@ -62,6 +64,7 @@ const buildPayload = (form) => ({
     title: form.title.trim() || "Ôn tập cuối bài",
     description: form.description.trim(),
     passingScore: Number(form.passingScore),
+    isShuffled: Boolean(form.isShuffled),
     questions: form.questions.map((question) => ({
         content: question.content.trim(),
         explanation: question.explanation.trim(),
@@ -344,6 +347,51 @@ const QuizForm = ({
                         />
                     </div>
                 </div>
+
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(form.isShuffled)}
+                    aria-label="Đảo câu hỏi và đáp án"
+                    onClick={() =>
+                        setForm((prev) => ({
+                            ...prev,
+                            isShuffled: !prev.isShuffled,
+                        }))
+                    }
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-3)] px-3 py-2.5 text-left transition-colors hover:bg-[var(--surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                >
+                    <div>
+                        <p className="text-[12px] font-semibold text-[var(--ink-2)]">
+                            Đảo
+                        </p>
+
+                        <p className="mt-0.5 text-[12px] leading-4 text-[var(--faint)]">
+                            {form.isShuffled
+                                ? "Mỗi lần mở đề, câu hỏi và đáp án được xáo trộn."
+                                : "Giữ nguyên thứ tự câu hỏi và đáp án đã soạn."}
+                        </p>
+                    </div>
+
+                    <span
+                        aria-hidden="true"
+                        className={[
+                            "flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                            form.isShuffled
+                                ? "bg-[var(--brand-solid)]"
+                                : "border border-[var(--line)] bg-[var(--surface-2)]",
+                        ].join(" ")}
+                    >
+                        <span
+                            className={[
+                                "h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
+                                form.isShuffled
+                                    ? "translate-x-5"
+                                    : "translate-x-0",
+                            ].join(" ")}
+                        />
+                    </span>
+                </button>
 
                 <div className="space-y-3">
                     {form.questions.map(

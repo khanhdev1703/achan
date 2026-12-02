@@ -1,16 +1,9 @@
-import {
-    ArrowUpRight,
-    ChevronDown,
-    MessageCircle,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import Logo from "/badge-amber.webp";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { faqGroups } from "@/features/profile/faqs.js";
+import ContactCard from "@/features/profile/components/ContactCard.jsx";
 
-// Điền số điện thoại Zalo tại đây để bật liên kết hỗ trợ.
-const ZALO_PHONE = "0377407632";
-const ZALO_URL = ZALO_PHONE ? `https://zalo.me/${ZALO_PHONE}` : null;
-const ContactTag = ZALO_URL ? "a" : "div";
 const normalizeSearch = (value) => value
     .toLocaleLowerCase("vi")
     .normalize("NFD")
@@ -22,6 +15,7 @@ const HelpPage = () => {
     const [openId, setOpenId] = useState(null);
     const searchRef = useRef(null);
     const pageId = useId();
+    const reduceMotion = useReducedMotion();
     const searchTerms = normalizeSearch(query).trim().split(/\s+/).filter(Boolean);
     const visibleGroups = faqGroups.map((group) => ({
         ...group,
@@ -77,11 +71,26 @@ const HelpPage = () => {
                                                         />
                                                     </button>
                                                 </h4>
-                                                <div id={answerId} aria-labelledby={questionId} hidden={!isOpen}>
-                                                    <p className="break-words px-4 pb-4 text-sm leading-6 text-[var(--muted)]">
-                                                        {item.answer}
-                                                    </p>
-                                                </div>
+                                                <AnimatePresence initial={false}>
+                                                    {isOpen && (
+                                                        <motion.div
+                                                            id={answerId}
+                                                            aria-labelledby={questionId}
+                                                            initial={{ height: 0, opacity: 0 }}
+                                                            animate={{ height: "auto", opacity: 1 }}
+                                                            exit={{ height: 0, opacity: 0 }}
+                                                            transition={{
+                                                                duration: reduceMotion ? 0 : 0.22,
+                                                                ease: "easeOut",
+                                                            }}
+                                                            className="overflow-hidden"
+                                                        >
+                                                            <p className="break-words px-4 pb-4 text-sm leading-6 text-[var(--muted)] text-justify">
+                                                                {item.answer}
+                                                            </p>
+                                                        </motion.div>
+                                                    )}
+                                                </AnimatePresence>
                                             </div>
                                         );
                                     })}
@@ -106,31 +115,7 @@ const HelpPage = () => {
                     </div>
                 </section>
 
-                <section className="mt-8" aria-labelledby={`${pageId}-contact-title`}>
-                    <h2 id={`${pageId}-contact-title`} className="text-sm font-semibold leading-6">Cần hỗ trợ thêm?</h2>
-                    <p className="mb-3 mt-1 text-sm leading-6 text-[var(--muted)]">
-                        Gửi tên hoặc mã học sinh, khóa học, bài học và mô tả vấn đề. Không gửi mật khẩu.
-                    </p>
-                    <ContactTag
-                        href={ZALO_URL || undefined}
-                        target={ZALO_URL ? "_blank" : undefined}
-                        rel={ZALO_URL ? "noopener noreferrer" : undefined}
-                        aria-label={ZALO_URL ? "Liên hệ Achan Phương qua Zalo (mở trong thẻ mới)" : undefined}
-                        className={`flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 ${ZALO_URL ? "transition-colors hover:border-[var(--brand-soft)] hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-solid)]" : ""}`}
-                    >
-                        <img src={Logo} alt="" width={44} height={44} decoding="async" className="h-11 w-11 shrink-0 rounded-full bg-[var(--brand-soft)] object-cover" />
-                        <div className="min-w-0 flex-1">
-                            <p className="break-words text-sm font-semibold">Achan Phương</p>
-                            <p className="mt-0.5 text-sm leading-5 text-[var(--muted)]">Giáo viên · Zalo</p>
-                            {!ZALO_URL && (
-                                <p className="mt-1 text-sm leading-5 text-[var(--muted)]">Đang cập nhật số liên hệ</p>
-                            )}
-                        </div>
-                        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[var(--brand-text)]">
-                            {ZALO_URL ? <ArrowUpRight size={18} strokeWidth={2} /> : <MessageCircle size={18} strokeWidth={2} />}
-                        </span>
-                    </ContactTag>
-                </section>
+                <ContactCard />
             </div>
         </div>
     );

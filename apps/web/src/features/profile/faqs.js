@@ -151,7 +151,7 @@ export const faqGroups = [
             {
                 id: "contact-support",
                 question: "Tôi liên hệ hỗ trợ ở đâu và cần gửi thông tin gì?",
-                answer: "Liên hệ Achan Phương qua Zalo bằng thẻ ở cuối trang khi số liên hệ đã được cập nhật. Gửi tên hoặc mã học sinh, tên khóa học, tên bài và mô tả lỗi; kèm ảnh lỗi nếu có. Không gửi mật khẩu.",
+                answer: "Liên hệ Achan Phương qua Zalo ở cuối trang: nhắn tới số 0367 239 717 hoặc quét mã QR. Gửi tên hoặc mã học sinh, tên khóa học, tên bài và mô tả lỗi; kèm ảnh lỗi nếu có. Không gửi mật khẩu.",
             },
         ],
     },

@@ -128,6 +128,7 @@ const normalizeQuizPayload = (payload = {}) => {
         title,
         description: payload.description?.trim() || null,
         passingScore,
+        isShuffled: Boolean(payload.isShuffled),
         questions,
     };
 };
@@ -172,24 +173,50 @@ const assertTeacherOwnsLesson = async ({
 // (không lộ đáp án đúng, không lộ giải thích)
 // ==========================================
 
-const toStudentQuiz = (quiz) => ({
-    id: quiz.id,
-    lessonId: quiz.lessonId,
-    title: quiz.title,
-    description: quiz.description,
-    passingScore: quiz.passingScore,
-    totalQuestions: quiz.questions.length,
-    questions: quiz.questions.map((question) => ({
-        id: question.id,
-        content: question.content,
-        order: question.order,
-        options: question.options.map((option) => ({
-            id: option.id,
-            content: option.content,
-            order: option.order,
-        })),
-    })),
-});
+const shuffleArray = (items) => {
+    const shuffled = [...items];
+
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [
+            shuffled[swapIndex],
+            shuffled[index],
+        ];
+    }
+
+    return shuffled;
+};
+
+const toStudentQuiz = (quiz) => {
+    const questions = quiz.isShuffled
+        ? shuffleArray(quiz.questions)
+        : quiz.questions;
+
+    return {
+        id: quiz.id,
+        lessonId: quiz.lessonId,
+        title: quiz.title,
+        description: quiz.description,
+        passingScore: quiz.passingScore,
+        totalQuestions: questions.length,
+        questions: questions.map((question) => {
+            const options = quiz.isShuffled
+                ? shuffleArray(question.options)
+                : question.options;
+
+            return {
+                id: question.id,
+                content: question.content,
+                order: question.order,
+                options: options.map((option) => ({
+                    id: option.id,
+                    content: option.content,
+                    order: option.order,
+                })),
+            };
+        }),
+    };
+};
 
 const toReview = (attempt, passingScore) => ({
     id: attempt.id,
@@ -306,6 +333,7 @@ const quizService = {
                     title: data.title,
                     description: data.description,
                     passingScore: data.passingScore,
+                    isShuffled: data.isShuffled,
                 },
             });
         } else {
@@ -315,6 +343,7 @@ const quizService = {
                     title: data.title,
                     description: data.description,
                     passingScore: data.passingScore,
+                    isShuffled: data.isShuffled,
                     isPublished: false,
                 },
             });
