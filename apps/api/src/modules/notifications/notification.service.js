@@ -28,43 +28,6 @@ const toNotificationItem = (notification) => ({
 
 const notificationService = {
     // ==========================================
-    // Enrollment created by teacher
-    // ==========================================
-
-    async notifyEnrollmentCreated({
-        studentId,
-        course,
-        enrollment,
-    }) {
-        try {
-            const created =
-                await notificationRepository.create({
-                    recipientId: studentId,
-                    type: "COURSE_ENROLLED",
-                    title: "Bạn đã được thêm vào khóa học",
-                    body: `Giáo viên đã thêm bạn vào khóa "${course.title}". Thời hạn đến ${formatDateVN(enrollment.expiresAt)}.`,
-                    data: {
-                        courseId: course.id,
-                        courseTitle: course.title,
-                        enrollmentId: enrollment.id,
-                        expiresAt: enrollment.expiresAt,
-                    },
-                    dedupeKey: `enroll:${enrollment.id}`,
-                });
-
-            emitNotification(
-                studentId,
-                toNotificationItem(created)
-            );
-        } catch (error) {
-            logNotificationError(
-                "notifyEnrollmentCreated",
-                error
-            );
-        }
-    },
-
-    // ==========================================
     // Enrollment extended by teacher
     // ==========================================
 

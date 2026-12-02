@@ -292,6 +292,48 @@ test("admin: course edits/archive/restore are audited without deleting lessons",
     assert.equal(state().logs[2].action, "RESTORE");
 });
 
+test("admin: giá gốc phải lớn hơn giá khuyến mãi và bị bỏ khi đổi giá", async () => {
+    const { service, state } = setup();
+
+    await service.saveCourse(
+        courseId,
+        { price: 299, listPrice: 599, reason: "Mở khuyến mãi" },
+        adminId,
+    );
+    assert.equal(state().courses[0].listPrice, 599);
+    assert.equal(state().logs[0].after.listPrice, 599);
+
+    await assert.rejects(
+        service.saveCourse(
+            courseId,
+            { price: 599, listPrice: 599, reason: "Thử" },
+            adminId,
+        ),
+        /Giá gốc phải lớn hơn giá khuyến mãi/,
+    );
+
+    await service.saveCourse(
+        courseId,
+        { price: 699, reason: "Tăng giá" },
+        adminId,
+    );
+    assert.equal(state().courses[0].listPrice, null);
+
+    await service.saveCourse(
+        courseId,
+        { listPrice: 999, reason: "Mở khuyến mãi" },
+        adminId,
+    );
+    assert.equal(state().courses[0].listPrice, 999);
+
+    await service.saveCourse(
+        courseId,
+        { price: 0, reason: "Chuyển miễn phí" },
+        adminId,
+    );
+    assert.equal(state().courses[0].listPrice, null);
+});
+
 test("admin: validates reason, email, IDs, boolean and monetary bounds", async () => {
     const { service } = setup();
     for (const change of [

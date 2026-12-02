@@ -1,11 +1,12 @@
 import { BookOpen, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
-import formatPrice from "@/lib/format/formatPrice.js";
+import formatPrice, { getCoursePricing } from "@/lib/format/formatPrice.js";
 
 export default function CourseCard({ course }) {
     const isOpen = course.status === true;
     const duration = Number(course.durationMonths);
+    const pricing = getCoursePricing(course);
     return (
         <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-card transition hover:border-[var(--brand)]/40">
             <Link
@@ -41,8 +42,15 @@ export default function CourseCard({ course }) {
                             {course.enrollmentCount ?? 0} học viên
                         </span>
                     </p>
-                    <p className="mt-3 flex flex-wrap gap-x-1 text-[13px] font-semibold text-[var(--brand-text)]">
-                        {formatPrice(course.price)}
+                    <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-[13px] font-semibold text-[var(--brand-text)]">
+                        {formatPrice(pricing.price)}
+
+                        {pricing.hasDiscount && (
+                            <span className="text-[12px] font-normal text-[var(--faint)] line-through">
+                                {formatPrice(pricing.listPrice)}
+                            </span>
+                        )}
+
                         <span className="font-normal text-[var(--muted)]">
                             · {duration > 0 ? `${duration} tháng` : "Không giới hạn"}
                         </span>

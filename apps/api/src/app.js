@@ -4,7 +4,7 @@ import morgan from 'morgan';
 import helmet from 'helmet';
 import cors from 'cors';
 
-import allowedOrigins from './config/cors.js';
+import { isOriginAllowed } from './config/cors.js';
 
 import routes from './routes/index.js';
 import notFound from './middlewares/notFound.js';
@@ -12,6 +12,7 @@ import { globalLimiter } from './middlewares/rateLimiter.js';
 import errorMiddleware from './middlewares/errorMiddleware.js';
 import mediaAuth from './middlewares/mediaAuth.js';
 import lessonVideoUploadRoutes from './modules/lessons/lessonVideoUpload.js';
+import AppError from './utils/appError.js';
 
 const app = express();
 
@@ -34,25 +35,21 @@ app.set("trust proxy", 1);
 // ==========================================
 
 app.use(
-    cors({
-        origin: (origin, callback) => {
-            // Cho phép request không có Origin
-            // Ví dụ: Postman hoặc server-to-server
-            if (!origin) {
-                return callback(null, true);
-            }
+    cors((req, callback) => {
+        const origin = req.get('origin');
 
-            if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
-                return callback(null, true);
-            }
-
+        if (!isOriginAllowed(origin, req)) {
             return callback(
-                new Error('Not allowed by CORS')
+                new AppError('Origin không được phép truy cập API.', 403)
             );
-        },
+        }
 
-        credentials: true,
-        exposedHeaders: ["Retry-After"],
+        return callback(null, {
+            // Phản chiếu origin của request; không dùng '*' khi có credentials.
+            origin: true,
+            credentials: true,
+            exposedHeaders: ["Retry-After"],
+        });
     })
 );
 

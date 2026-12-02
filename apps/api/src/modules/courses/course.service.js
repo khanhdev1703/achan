@@ -6,6 +6,16 @@ import AppError from "../../utils/appError.js";
 import lessonRepository from "../lessons/lesson.repository.js";
 import enrollmentRepository from "../enrollments/enrollment.repository.js";
 
+const parseCoursePrice = (value, label) => {
+    const parsed = Number(value);
+
+    if (!Number.isInteger(parsed) || parsed < 0) {
+        throw new AppError(`${label} không hợp lệ.`, 400);
+    }
+
+    return parsed;
+};
+
 const courseService = {
     /*
      * ==========================================
@@ -19,6 +29,7 @@ const courseService = {
         description,
         thumbnail,
         price,
+        listPrice,
         durationMonths,
     }) {
         /*
@@ -38,15 +49,31 @@ const courseService = {
          * Validate price
          */
 
+        let parsedPrice =
+            price !== undefined
+                ? parseCoursePrice(price, "Giá khóa học")
+                : null;
+
+        let parsedListPrice =
+            listPrice === undefined ||
+                listPrice === null ||
+                listPrice === ""
+                ? null
+                : parseCoursePrice(listPrice, "Giá gốc");
+
+        // Không nhập giá bán thì giá gốc chính là giá bán, không giảm giá.
+        if (parsedPrice === null && parsedListPrice !== null) {
+            parsedPrice = parsedListPrice;
+            parsedListPrice = null;
+        }
+
         if (
-            price !== undefined &&
-            (
-                !Number.isInteger(Number(price)) ||
-                Number(price) < 0
-            )
+            parsedPrice > 0 &&
+            parsedListPrice !== null &&
+            parsedListPrice <= parsedPrice
         ) {
             throw new AppError(
-                "Giá khóa học không hợp lệ.",
+                "Giá gốc phải lớn hơn giá khuyến mãi.",
                 400
             );
         }
@@ -77,9 +104,11 @@ const courseService = {
             teacherId,
             title: trimmedTitle,
             description: description?.trim() || null,
-            price: price !== undefined
-                ? Number(price)
-                : 0,
+            price: parsedPrice ?? 0,
+            listPrice:
+                parsedPrice !== null && parsedPrice > 0
+                    ? parsedListPrice
+                    : null,
             durationMonths:
                 durationMonths !== undefined &&
                     durationMonths !== null
@@ -173,6 +202,7 @@ const courseService = {
                 description: course.description,
                 thumbnail: course.thumbnail,
                 price: course.price,
+                listPrice: course.listPrice,
                 durationMonths: course.durationMonths,
                 status: course.status,
 
@@ -266,6 +296,7 @@ const courseService = {
         description,
         thumbnail,
         price,
+        listPrice,
         durationMonths,
         status,
     }) {
@@ -324,19 +355,50 @@ const courseService = {
          * 0 = miễn phí
          */
         if (price !== undefined) {
-            const parsedPrice = Number(price);
+            updateData.price = parseCoursePrice(
+                price,
+                "Giá khóa học"
+            );
+        }
+
+        if (listPrice !== undefined) {
+            const nextPrice =
+                updateData.price ?? course.price;
+
+            const parsedListPrice =
+                listPrice === null || listPrice === ""
+                    ? null
+                    : parseCoursePrice(
+                        listPrice,
+                        "Giá gốc"
+                    );
 
             if (
-                !Number.isInteger(parsedPrice) ||
-                parsedPrice < 0
+                nextPrice > 0 &&
+                parsedListPrice !== null &&
+                parsedListPrice <= nextPrice
             ) {
                 throw new AppError(
-                    "Giá khóa học không hợp lệ.",
+                    "Giá gốc phải lớn hơn giá khuyến mãi.",
                     400
                 );
             }
 
-            updateData.price = parsedPrice;
+            updateData.listPrice =
+                nextPrice > 0 ? parsedListPrice : null;
+        } else if (
+            updateData.price !== undefined &&
+            course.listPrice !== null &&
+            course.listPrice !== undefined &&
+            updateData.price >= course.listPrice
+        ) {
+            // Giá bán mới đã vượt giá gốc cũ: bỏ khuyến mãi thay vì
+            // để lại cặp giá mâu thuẫn.
+            updateData.listPrice = null;
+        }
+
+        if (updateData.price === 0) {
+            updateData.listPrice = null;
         }
 
         /*

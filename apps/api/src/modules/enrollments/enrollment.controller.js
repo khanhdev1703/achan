@@ -31,63 +31,6 @@ const enrollmentController = {
 
     // ==========================================
     // TEACHER
-    // Check student enrollment status
-    // GET /enrollment/course/:courseId/check?studentCode=STU001
-    // ==========================================
-    async checkEnrollment(req, res, next) {
-        try {
-            const { courseId } = req.params;
-            const { studentCode } = req.query;
-            const teacherId = req.user.id;
-
-            const result =
-                await enrollmentService.checkEnrollment({
-                    courseId,
-                    studentCode,
-                    teacherId,
-                });
-
-            return res.status(200).json({
-                success: true,
-                message: "Kiểm tra học sinh thành công.",
-                data: result,
-            });
-        } catch (error) {
-            next(error);
-        }
-    },
-
-    // ==========================================
-    // TEACHER
-    // Enroll student into course
-    // POST /enrollment/course/:courseId
-    // ==========================================
-    async enrollStudent(req, res, next) {
-        try {
-            const { courseId } = req.params;
-            const { studentCode, expiresAt } = req.body;
-            const teacherId = req.user.id;
-
-            const enrollment =
-                await enrollmentService.enrollStudent({
-                    courseId,
-                    studentCode,
-                    teacherId,
-                    expiresAt,
-                });
-
-            return res.status(201).json({
-                success: true,
-                message: "Thêm học sinh vào khóa học thành công.",
-                data: enrollment,
-            });
-        } catch (error) {
-            next(error);
-        }
-    },
-
-    // ==========================================
-    // TEACHER
     // Extend enrollment expiration
     // PATCH /enrollment/:enrollmentId/expiration
     // ==========================================
@@ -107,32 +50,6 @@ const enrollmentController = {
             return res.status(200).json({
                 success: true,
                 message: "Gia hạn khóa học thành công.",
-                data: enrollment,
-            });
-        } catch (error) {
-            next(error);
-        }
-    },
-
-    // ==========================================
-    // TEACHER
-    // Get enrollment by ID
-    // GET /enrollment/:enrollmentId
-    // ==========================================
-    async getEnrollmentById(req, res, next) {
-        try {
-            const { enrollmentId } = req.params;
-            const teacherId = req.user.id;
-
-            const enrollment =
-                await enrollmentService.getEnrollmentById({
-                    enrollmentId,
-                    teacherId,
-                });
-
-            return res.status(200).json({
-                success: true,
-                message: "Lấy thông tin tham gia khóa học thành công.",
                 data: enrollment,
             });
         } catch (error) {

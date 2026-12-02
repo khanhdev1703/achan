@@ -102,16 +102,6 @@ const userRepository = {
             },
         });
     },
-
-    // Tìm user đang hoạt động theo code
-    findByCode(studentCode) {
-        return prisma.user.findFirst({
-            where: {
-                studentCode,
-                isDelete: false,
-            },
-        });
-    }
 };
 
 export default userRepository;

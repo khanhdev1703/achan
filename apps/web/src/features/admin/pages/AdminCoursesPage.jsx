@@ -135,6 +135,15 @@ export default function AdminCoursesPage() {
                             <div className="aw-card-footer">
                                 <strong className="text-[var(--ink)]">
                                     {money(course.price)}
+
+                                    {course.listPrice >
+                                        course.price && (
+                                        <span className="ml-2 text-xs font-normal text-[var(--faint)] line-through">
+                                            {money(
+                                                course.listPrice
+                                            )}
+                                        </span>
+                                    )}
                                 </strong>
                                 <span>Xem chi tiết →</span>
                             </div>

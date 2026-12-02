@@ -27,7 +27,6 @@ services:
       JWT_SECRET: "9f3c1b7a52d84e60c1a7b9d3f5e80246a9c4b7d1e60f3825a7c9b1d4e6f80327"
       NODE_ENV: production
       PORT: "5000"
-      CORS_ORIGINS: "*"
     depends_on:
       - mongo
     healthcheck:

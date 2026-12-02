@@ -152,6 +152,13 @@ const ADMIN_TABLES = [
                 min: 0,
             },
             {
+                key: "listPrice",
+                label: "Giá gốc (nghìn đồng)",
+                type: "int",
+                min: 0,
+                nullable: true,
+            },
+            {
                 key: "durationMonths",
                 label: "Thời hạn (tháng)",
                 type: "int",

@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import getUrl from "@/lib/getUrl.js";
+import formatPrice, { getCoursePricing } from "@/lib/format/formatPrice.js";
 
 const CourseBasicInfo = ({
     form,
@@ -18,6 +19,15 @@ const CourseBasicInfo = ({
 }) => {
     const fileInputRef = useRef(null);
     const isPublished = form.status === true;
+    const promoPrice =
+        form.price === "" && form.listPrice
+            ? form.listPrice
+            : form.price;
+
+    const pricing = getCoursePricing({
+        price: promoPrice === "" ? 0 : promoPrice,
+        listPrice: form.price === "" ? null : form.listPrice,
+    });
 
     const handleThumbnailClick = () => {
         if (saving) return;
@@ -174,10 +184,42 @@ const CourseBasicInfo = ({
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label
+                                    htmlFor="course-list-price"
+                                    className={labelClass}
+                                >
+                                    Giá gốc
+                                </label>
+
+                                <div className="relative">
+                                    <input
+                                        id="course-list-price"
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={form.listPrice ?? ""}
+                                        onChange={(event) =>
+                                            onFormChange(
+                                                "listPrice",
+                                                event.target.value
+                                            )
+                                        }
+                                        placeholder="Ví dụ: 599"
+                                        disabled={saving}
+                                        className={`${inputClass} pr-20`}
+                                    />
+
+                                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[var(--faint)]">
+                                        nghìn VNĐ
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label
                                     htmlFor="course-price"
                                     className={labelClass}
                                 >
-                                    Giá khóa học
+                                    Giá khuyến mãi
                                 </label>
 
                                 <div className="relative">
@@ -237,11 +279,57 @@ const CourseBasicInfo = ({
                                     </span>
                                 </div>
                             </div>
+
+                            <div className="flex flex-col justify-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-3)] px-3.5 py-2.5">
+                                <span className="text-[12px] font-medium text-[var(--faint)]">
+                                    Học viên sẽ thấy
+                                </span>
+
+                                <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                                    {promoPrice === "" ? (
+                                        <span className="text-sm text-[var(--muted)]">
+                                            Chưa nhập giá
+                                        </span>
+                                    ) : pricing.isFree ? (
+                                        <span className="text-sm font-semibold text-[var(--success)]">
+                                            Miễn phí
+                                        </span>
+                                    ) : (
+                                        <>
+                                            <span className="text-sm font-semibold text-[var(--brand-text)]">
+                                                {formatPrice(
+                                                    pricing.price
+                                                )}
+                                            </span>
+
+                                            {pricing.hasDiscount && (
+                                                <>
+                                                    <span className="text-[12px] text-[var(--faint)] line-through">
+                                                        {formatPrice(
+                                                            pricing.listPrice
+                                                        )}
+                                                    </span>
+
+                                                    <span className="rounded-full bg-[var(--danger)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                                        -
+                                                        {
+                                                            pricing.discountPercent
+                                                        }
+                                                        %
+                                                    </span>
+                                                </>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
                         <p className="text-[12px] leading-4 text-[var(--faint)]">
-                            Giá = 0 nếu miễn phí. Thời hạn = 0 hoặc
-                            để trống nếu học trọn đời.
+                            Giá khuyến mãi = 0 nếu miễn phí. Để
+                            trống giá gốc nếu không khuyến mãi.
+                            Thời hạn = 0 hoặc để trống nếu học
+                            trọn đời.
                         </p>
 
                         {/* Status */}

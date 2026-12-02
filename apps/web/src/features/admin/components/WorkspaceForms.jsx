@@ -195,6 +195,10 @@ export function CourseEditor({ course, onClose, onSaved }) {
             const saved = await adminApi.saveCourse(course?.id, {
                 ...form,
                 price: Number(form.price),
+                listPrice:
+                    form.listPrice === ""
+                        ? null
+                        : Number(form.listPrice),
                 durationMonths: Number(form.durationMonths),
                 status: form.status === "true",
                 teacherId: teacher.id,
@@ -230,8 +234,8 @@ export function CourseEditor({ course, onClose, onSaved }) {
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                     <Field
-                        label="Học phí (nghìn đồng)"
-                        hint="299 = 299.000 ₫; 0 = miễn phí"
+                        label="Giá khuyến mãi (nghìn đồng)"
+                        hint="Giá khách thực trả; 0 = miễn phí"
                     >
                         <input
                             name="price"
@@ -241,6 +245,19 @@ export function CourseEditor({ course, onClose, onSaved }) {
                             step={1}
                             required
                             defaultValue={course?.price ?? 0}
+                        />
+                    </Field>
+                    <Field
+                        label="Giá gốc (nghìn đồng)"
+                        hint="Để trống nếu không khuyến mãi"
+                    >
+                        <input
+                            name="listPrice"
+                            type="number"
+                            min={1}
+                            max={1000000}
+                            step={1}
+                            defaultValue={course?.listPrice ?? ""}
                         />
                     </Field>
                     <Field label="Thời hạn (tháng)" hint="0 = không giới hạn">

@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { RefreshCw, Trophy } from "lucide-react";
 import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
+import SidebarLogoutButton from "@/components/layout/SidebarLogoutButton.jsx";
 
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
 import useNotificationStore from "@/stores/notificationStore";
@@ -121,9 +122,9 @@ const StudentSidebar = () => {
                 </div>
             </nav>
 
-            <div className="shrink-0 border-t border-[var(--line)] px-3.5 pb-2.5 pt-2">
+            <div className="shrink-0 space-y-1 border-t border-[var(--line)] px-3.5 pb-2.5 pt-2">
                 <SidebarAccountLink />
-
+                <SidebarLogoutButton />
             </div>
         </aside>
     );

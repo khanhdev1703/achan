@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import Breadcrumb from "@/components/ui/Breadcrumb.jsx";
 import courseApi from "@/features/courses/api.js";
 import resizeImageFile from "@/lib/image/resizeImageFile.js";
+import formatPrice, { getCoursePricing } from "@/lib/format/formatPrice.js";
 
 const CourseCreatePage = () => {
     const navigate = useNavigate();
@@ -14,12 +15,21 @@ const CourseCreatePage = () => {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [price, setPrice] = useState("");
+    const [listPrice, setListPrice] = useState("");
     const [durationMonths, setDurationMonths] = useState(3);
     const [thumbnail, setThumbnail] = useState(null);
     const [thumbnailPreview, setThumbnailPreview] = useState("");
 
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+
+    const promoPrice =
+        price === "" && listPrice !== "" ? listPrice : price;
+
+    const pricing = getCoursePricing({
+        price: promoPrice === "" ? 0 : promoPrice,
+        listPrice: price === "" ? null : listPrice,
+    });
 
     /*
      * ==========================================
@@ -100,14 +110,29 @@ const CourseCreatePage = () => {
             nextErrors.title = "Vui lòng nhập tên khóa học.";
         }
 
-        if (price !== "") {
-            const parsedPrice = Number(price);
+        const parsedPrice = price === "" ? 0 : Number(price);
+
+        if (
+            price !== "" &&
+            (!Number.isInteger(parsedPrice) || parsedPrice < 0)
+        ) {
+            nextErrors.price = "Giá khóa học không hợp lệ.";
+        }
+
+        if (listPrice !== "") {
+            const parsedListPrice = Number(listPrice);
 
             if (
-                !Number.isInteger(parsedPrice) ||
-                parsedPrice < 0
+                !Number.isInteger(parsedListPrice) ||
+                parsedListPrice <= 0
             ) {
-                nextErrors.price = "Giá khóa học không hợp lệ.";
+                nextErrors.listPrice = "Giá gốc không hợp lệ.";
+            } else if (
+                parsedPrice > 0 &&
+                parsedListPrice <= parsedPrice
+            ) {
+                nextErrors.listPrice =
+                    "Giá gốc phải lớn hơn giá khuyến mãi.";
             }
         }
 
@@ -130,7 +155,9 @@ const CourseCreatePage = () => {
                 ? "course-title"
                 : nextErrors.price
                     ? "course-price"
-                    : "course-duration";
+                    : nextErrors.listPrice
+                        ? "course-list-price"
+                        : "course-duration";
 
             const field = document.getElementById(fieldId);
 
@@ -158,6 +185,10 @@ const CourseCreatePage = () => {
 
             if (price !== "") {
                 formData.append("price", Number(price));
+            }
+
+            if (listPrice !== "") {
+                formData.append("listPrice", Number(listPrice));
             }
 
             if (durationMonths !== "") {
@@ -318,14 +349,69 @@ const CourseCreatePage = () => {
                         ========================================== */}
 
                         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            {/* Price */}
+                            {/* Original price */}
+
+                            <div>
+                                <label
+                                    htmlFor="course-list-price"
+                                    className="mb-2 block text-sm font-semibold text-[var(--ink-2)]"
+                                >
+                                    Giá gốc
+                                </label>
+
+                                <div className="relative">
+                                    <input
+                                        id="course-list-price"
+                                        aria-invalid={Boolean(
+                                            errors.listPrice
+                                        )}
+                                        aria-describedby={
+                                            errors.listPrice
+                                                ? "course-list-price-error"
+                                                : undefined
+                                        }
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={listPrice}
+                                        onChange={(e) =>
+                                            setListPrice(
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder="Ví dụ: 599"
+                                        disabled={loading}
+                                        className="w-full rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-3 pr-16 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--faint)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20 disabled:bg-[var(--surface-2)]"
+                                    />
+
+                                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-[var(--faint)]">
+                                        nghìn
+                                    </span>
+                                </div>
+
+                                <p className="mt-1.5 text-xs text-[var(--faint)]">
+                                    Giá trước khi giảm. Để trống
+                                    nếu không khuyến mãi.
+                                </p>
+
+                                {errors.listPrice && (
+                                    <p
+                                        id="course-list-price-error"
+                                        className="mt-1 text-xs text-[var(--danger)]"
+                                    >
+                                        {errors.listPrice}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Promo price */}
 
                             <div>
                                 <label
                                     htmlFor="course-price"
                                     className="mb-2 block text-sm font-semibold text-[var(--ink-2)]"
                                 >
-                                    Giá khóa học
+                                    Giá khuyến mãi
                                 </label>
 
                                 <div className="relative">
@@ -357,7 +443,8 @@ const CourseCreatePage = () => {
                                 </div>
 
                                 <p className="mt-1.5 text-xs text-[var(--faint)]">
-                                    Nhập 0 nếu khóa học miễn phí.
+                                    Giá khách thực trả. Nhập 0 nếu
+                                    khóa học miễn phí.
                                 </p>
 
                                 {errors.price && (
@@ -423,6 +510,52 @@ const CourseCreatePage = () => {
                                         {errors.duration}
                                     </p>
                                 )}
+                            </div>
+
+                            {/* Preview */}
+
+                            <div className="flex flex-col justify-center rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface-3)] px-4 py-3">
+                                <span className="text-xs font-medium text-[var(--faint)]">
+                                    Học viên sẽ thấy
+                                </span>
+
+                                <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                                    {promoPrice === "" ? (
+                                        <span className="text-sm text-[var(--muted)]">
+                                            Chưa nhập giá
+                                        </span>
+                                    ) : pricing.isFree ? (
+                                        <span className="text-sm font-semibold text-[var(--success)]">
+                                            Miễn phí
+                                        </span>
+                                    ) : (
+                                        <>
+                                            <span className="text-sm font-semibold text-[var(--brand-text)]">
+                                                {formatPrice(
+                                                    pricing.price
+                                                )}
+                                            </span>
+
+                                            {pricing.hasDiscount && (
+                                                <>
+                                                    <span className="text-xs text-[var(--faint)] line-through">
+                                                        {formatPrice(
+                                                            pricing.listPrice
+                                                        )}
+                                                    </span>
+
+                                                    <span className="rounded-full bg-[var(--danger)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                                        -
+                                                        {
+                                                            pricing.discountPercent
+                                                        }
+                                                        %
+                                                    </span>
+                                                </>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         </div>
 

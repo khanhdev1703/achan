@@ -4,6 +4,7 @@ import { Menu, ShieldCheck, X } from "lucide-react";
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
 import ProfileHeader from "@/features/profile/components/ProfileHeader.jsx";
 import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
+import SidebarLogoutButton from "@/components/layout/SidebarLogoutButton.jsx";
 import { adminWorkspaceItems } from "@/features/admin/adminMenuItems.js";
 
 export default function AdminSidebar() {
@@ -52,9 +53,10 @@ export default function AdminSidebar() {
             ))}
         </nav>
     );
-    const profile = (
-        <div className="shrink-0 border-t border-[var(--line)] p-3">
+    const profile = (showLogout = false) => (
+        <div className="shrink-0 space-y-1 border-t border-[var(--line)] p-3">
             <SidebarAccountLink onClick={close} />
+            {showLogout && <SidebarLogoutButton />}
         </div>
     );
     const menuTrigger = (
@@ -76,7 +78,7 @@ export default function AdminSidebar() {
                     <SidebarBrand />
                 </div>
                 {navigation}
-                {profile}
+                {profile(true)}
             </aside>
             {isProfile ? (
                 <ProfileHeader className="lg:hidden" actions={menuTrigger} />
@@ -117,7 +119,7 @@ export default function AdminSidebar() {
                         </button>
                     </div>
                     {navigation}
-                    {profile}
+                    {profile()}
                 </div>
             </dialog>
         </>

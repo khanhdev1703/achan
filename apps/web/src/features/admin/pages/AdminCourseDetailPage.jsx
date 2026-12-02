@@ -227,6 +227,11 @@ function CourseDetail({ id }) {
                                       : "Đang đóng đăng ký"}
                             </Badge>
                             <Badge>{money(course.price)}</Badge>
+                            {course.listPrice > course.price && (
+                                <Badge>
+                                    Giá gốc {money(course.listPrice)}
+                                </Badge>
+                            )}
                             <Badge>{duration(course.durationMonths)}</Badge>
                         </div>
                         <div className="aw-metrics">

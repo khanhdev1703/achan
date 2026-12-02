@@ -16,7 +16,8 @@ const courseController = {
             const {
                 title,
                 description,
-                price = 0,
+                price,
+                listPrice,
                 durationMonths,
             } = req.body;
 
@@ -27,6 +28,7 @@ const courseController = {
                     description,
                     thumbnail: req.file,
                     price,
+                    listPrice,
                     durationMonths,
                 });
 
@@ -162,6 +164,7 @@ const courseController = {
                 title,
                 description,
                 price,
+                listPrice,
                 durationMonths,
                 status,
             } = req.body;
@@ -174,6 +177,7 @@ const courseController = {
                 description,
                 thumbnail: req.file,
                 price,
+                listPrice,
                 durationMonths,
                 status,
             });

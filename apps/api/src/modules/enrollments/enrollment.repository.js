@@ -16,25 +16,6 @@ const enrollmentRepository = {
     },
 
     // ==========================================
-    // Find enrollment by student + course
-    // Dùng để kiểm tra học sinh đã tham gia khóa học chưa
-    // ==========================================
-
-    async findByStudentAndCourse({
-        studentId,
-        courseId,
-    }) {
-        return prisma.enrollment.findUnique({
-            where: {
-                studentId_courseId: {
-                    studentId,
-                    courseId,
-                },
-            },
-        });
-    },
-
-    // ==========================================
     // Get all enrollments of a course
     // ==========================================
 

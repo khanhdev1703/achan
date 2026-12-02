@@ -12,6 +12,17 @@ import {
     MEDIA_TOKEN_TTL_SECONDS,
 } from "../../utils/mediaToken.js";
 
+const MAX_STUDENT_CODE_ATTEMPTS = 5;
+
+const toSafeUser = (user) => {
+    // Không trả password về client
+    const { password: _, credentialVersion: _version, ...safeUser } = user;
+    return safeUser;
+};
+
+const buildStudentCode = (studentCount) =>
+    `HS${String(studentCount + 1).padStart(4, "0")}`;
+
 const authService = {
     async register({ name, email, password }) {
         const existingUser = await authRepository.findUserByEmail(email);
@@ -25,22 +36,40 @@ const authService = {
 
         const hashedPassword = await hashPassword(password);
 
-        const studentCount = await authRepository.countStudents();
+        // Mã học sinh sinh từ số lượng hiện tại nên hai lượt đăng ký đồng thời
+        // có thể nhận cùng một mã; thử lại với số đếm mới thay vì lỗi 500.
+        for (let attempt = 0; attempt < MAX_STUDENT_CODE_ATTEMPTS; attempt += 1) {
+            const studentCount = await authRepository.countStudents();
 
-        const studentCode = `HS${String(studentCount + 1).padStart(4, "0")}`;
+            try {
+                const user = await authRepository.createUser({
+                    name: name.trim(),
+                    email: email.trim().toLowerCase(),
+                    password: hashedPassword,
+                    role: "STUDENT",
+                    studentCode: buildStudentCode(studentCount),
+                });
 
-        const user = await authRepository.createUser({
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            password: hashedPassword,
-            role: "STUDENT",
-            studentCode,
-        });
+                return toSafeUser(user);
+            } catch (error) {
+                if (error?.code !== "P2002") {
+                    throw error;
+                }
 
-        // Không trả password về client
-        const { password: _, credentialVersion: _version, ...safeUser } = user;
+                // Khoá trùng có thể là email do một lượt đăng ký khác vừa tạo.
+                if (await authRepository.findUserByEmail(email)) {
+                    throw new AppError(
+                        "Email đã được sử dụng",
+                        409
+                    );
+                }
+            }
+        }
 
-        return safeUser;
+        throw new AppError(
+            "Không thể tạo mã học sinh. Vui lòng thử lại.",
+            409
+        );
     },
 
     async login({ email, password }) {
@@ -78,10 +107,8 @@ const authService = {
         );
 
         // Không trả password về client
-        const { password: _, credentialVersion: _version, ...safeUser } = user;
-
         return {
-            user: safeUser,
+            user: toSafeUser(user),
             accessToken,
         };
     },

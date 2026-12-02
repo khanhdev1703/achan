@@ -25,6 +25,7 @@ const CourseOverviewPage = () => {
         title: course?.title || "",
         description: course?.description || "",
         price: course?.price ?? 0,
+        listPrice: course?.listPrice ?? "",
         durationMonths: course?.durationMonths ?? 0,
         status: course?.status ?? true,
         thumbnailFile: null,
@@ -146,6 +147,35 @@ const CourseOverviewPage = () => {
         }
 
         // ======================================
+        // Validate original price
+        // ======================================
+        const listPrice =
+            form.listPrice === "" || form.listPrice === null
+                ? null
+                : Number(form.listPrice);
+
+        if (
+            listPrice !== null &&
+            (!Number.isInteger(listPrice) || listPrice <= 0)
+        ) {
+            appToast.error(
+                "Giá gốc phải là số nguyên dương."
+            );
+            return;
+        }
+
+        if (
+            listPrice !== null &&
+            price > 0 &&
+            listPrice <= price
+        ) {
+            appToast.error(
+                "Giá gốc phải lớn hơn giá khuyến mãi."
+            );
+            return;
+        }
+
+        // ======================================
         // Validate duration
         // ======================================
         const durationMonths = Number(
@@ -180,6 +210,11 @@ const CourseOverviewPage = () => {
             formData.append(
                 "price",
                 String(price)
+            );
+
+            formData.append(
+                "listPrice",
+                listPrice === null ? "" : String(listPrice)
             );
 
             formData.append(
@@ -226,6 +261,7 @@ const CourseOverviewPage = () => {
                 description:
                     updatedCourse.description || "",
                 price: updatedCourse.price ?? 0,
+                listPrice: updatedCourse.listPrice ?? "",
                 durationMonths:
                     updatedCourse.durationMonths ?? 0,
                 status: updatedCourse.status ?? true,

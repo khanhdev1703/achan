@@ -20,6 +20,7 @@ const fieldLabels = {
     teacherId: "ID giáo viên",
     description: "Mô tả",
     price: "Học phí (nghìn đồng)",
+    listPrice: "Giá gốc (nghìn đồng)",
     durationMonths: "Thời hạn (tháng)",
     status: "Mở đăng ký",
 };

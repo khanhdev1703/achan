@@ -83,6 +83,7 @@ const courseSnapshot = (record) =>
         "teacherId",
         "description",
         "price",
+        "listPrice",
         "durationMonths",
         "status",
         "isDelete",
@@ -548,6 +549,16 @@ export const createAdminWorkspace = (db) => {
                     0,
                     1000000,
                 );
+            if (body.listPrice !== undefined)
+                data.listPrice =
+                    body.listPrice === null || body.listPrice === ""
+                        ? null
+                        : numberOf(
+                              body.listPrice,
+                              "Giá gốc (nghìn đồng)",
+                              1,
+                              1000000,
+                          );
             if (body.durationMonths !== undefined)
                 data.durationMonths = numberOf(
                     body.durationMonths,
@@ -564,6 +575,22 @@ export const createAdminWorkspace = (db) => {
                     ? await tx.course.findUnique({ where: { id: idOf(id) } })
                     : null;
                 if (id && !before) fail("Không tìm thấy khóa học.", 404);
+                const nextPrice = data.price ?? before?.price ?? 0;
+                if (
+                    nextPrice > 0 &&
+                    data.listPrice !== undefined &&
+                    data.listPrice !== null &&
+                    data.listPrice <= nextPrice
+                )
+                    fail("Giá gốc phải lớn hơn giá khuyến mãi.");
+                if (
+                    data.price !== undefined &&
+                    data.listPrice === undefined &&
+                    before?.listPrice &&
+                    data.price >= before.listPrice
+                )
+                    data.listPrice = null;
+                if (nextPrice === 0) data.listPrice = null;
                 if (
                     data.teacherId &&
                     (!before || data.teacherId !== before.teacherId)

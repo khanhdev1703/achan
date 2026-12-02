@@ -19,7 +19,10 @@ import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 import StudentEnrollmentRequest from "@/features/enrollments/components/StudentEnrollmentRequest.jsx";
 import LessonPreviewVideo from "@/features/learning/components/LessonPreviewVideo.jsx";
 
-import formatPrice from "@/lib/format/formatPrice.js";
+import formatPrice, {
+    formatPriceFull,
+    getCoursePricing,
+} from "@/lib/format/formatPrice.js";
 import formatDuration from "@/lib/format/formatDuration.js";
 import UserAvatar from "@/components/ui/UserAvatar.jsx";
 
@@ -190,7 +193,7 @@ const ExploreCourseDetailPage = () => {
             ? course.teacher
             : course.teacher?.name || "Chưa cập nhật";
 
-    const isFree = Number(course.price || 0) <= 0;
+    const pricing = getCoursePricing(course);
 
     const isLocked = course.status === false;
 
@@ -264,6 +267,12 @@ const ExploreCourseDetailPage = () => {
                             </div>
                         )}
 
+                        {pricing.hasDiscount && (
+                            <span className="absolute right-3 top-3 rounded-full bg-[var(--danger)] px-2.5 py-1.5 text-[12px] font-semibold text-white shadow-sm sm:right-4 sm:top-4">
+                                -{pricing.discountPercent}%
+                            </span>
+                        )}
+
                         {/* PRICE */}
                         <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4">
                             <span
@@ -272,16 +281,24 @@ const ExploreCourseDetailPage = () => {
                                     "px-3 py-1.5",
                                     "text-[12px] font-semibold",
                                     "shadow-sm backdrop-blur-md",
-                                    isFree
+                                    pricing.isFree
                                         ? "bg-[var(--success-soft)]/95 text-[var(--success)]"
                                         : "bg-[var(--surface)]/95 text-[var(--ink)]",
                                 ].join(" ")}
                             >
-                                {isFree
+                                {pricing.isFree
                                     ? "Miễn phí"
                                     : formatPrice(
-                                        course.price
+                                        pricing.price
                                     )}
+
+                                {pricing.hasDiscount && (
+                                    <span className="ml-1.5 text-[11px] font-normal text-[var(--faint)] line-through">
+                                        {formatPrice(
+                                            pricing.listPrice
+                                        )}
+                                    </span>
+                                )}
                             </span>
                         </div>
                     </div>
@@ -302,6 +319,23 @@ const ExploreCourseDetailPage = () => {
                                 onAccessChange={setHasFullAccess}
                             />
                         </div>
+
+                        {pricing.hasDiscount && (
+                            <p className="mt-2 text-[12px] text-[var(--muted)]">
+                                Giá gốc{" "}
+                                <span className="line-through">
+                                    {formatPriceFull(
+                                        pricing.listPrice
+                                    )}
+                                </span>
+                                {" · "}tiết kiệm{" "}
+                                <span className="font-semibold text-[var(--danger)]">
+                                    {formatPriceFull(
+                                        pricing.saving
+                                    )}
+                                </span>
+                            </p>
+                        )}
 
 
                         {/* COURSE META */}

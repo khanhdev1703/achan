@@ -26,6 +26,7 @@ import LearningSidebar from "@/features/learning/components/LearningSidebar.jsx"
 import LessonDrawer from "@/features/learning/components/LessonDrawer.jsx";
 import LessonNavigation from "@/features/learning/components/LessonNavigation.jsx";
 import useLessonStudyTimer from "@/features/learning/hooks/useLessonStudyTimer.js";
+import { mergeLessonCompletion } from "@/features/learning/lessonCompletion.js";
 import QuizCard from "@/features/quizzes/components/QuizCard.jsx";
 import QuizRunner from "@/features/quizzes/components/QuizRunner.jsx";
 import CourseCompletionCelebration from "@/features/learning/components/CourseCompletionCelebration.jsx";
@@ -235,29 +236,18 @@ const StudentCourseDetailPage = () => {
 
       const patchLesson = (lesson) =>
         lesson?.id === lessonId
-          ? {
-            ...lesson,
-            isCompleted: Boolean(
-              completion.isCompleted
-            ),
-            completedAt:
-              completion.completedAt ??
-              lesson.completedAt ??
-              null,
-            videoPositionSeconds:
-              completion.videoPositionSeconds ??
-              lesson.videoPositionSeconds ??
-              0,
-            videoDurationSeconds:
-              completion.videoDurationSeconds ??
-              lesson.videoDurationSeconds ??
-              0,
-          }
+          ? mergeLessonCompletion(lesson, completion)
           : lesson;
 
-      setLessons((prevLessons) =>
-        prevLessons.map(patchLesson)
-      );
+      setLessons((prevLessons) => {
+        const nextLessons = prevLessons.map(patchLesson);
+
+        return nextLessons.every(
+          (lesson, index) => lesson === prevLessons[index]
+        )
+          ? prevLessons
+          : nextLessons;
+      });
       setSelectedLesson((prevLesson) =>
         patchLesson(prevLesson)
       );

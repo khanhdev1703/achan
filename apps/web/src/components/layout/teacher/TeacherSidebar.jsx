@@ -3,6 +3,7 @@ import { NavLink, useMatch } from "react-router-dom";
 import { Inbox, Menu, X } from "lucide-react";
 import ProfileHeader from "@/features/profile/components/ProfileHeader.jsx";
 import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
+import SidebarLogoutButton from "@/components/layout/SidebarLogoutButton.jsx";
 
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
 import teacherMenuItems from "@/components/layout/teacher/teacherMenuItems.js";
@@ -131,9 +132,10 @@ const TeacherSidebar = () => {
         );
     };
 
-    const renderProfile = () => (
-        <div className="shrink-0 border-t border-[var(--line)] p-3">
+    const renderProfile = (showLogout = false) => (
+        <div className="shrink-0 space-y-1 border-t border-[var(--line)] p-3">
             <SidebarAccountLink onClick={closeMobileMenu} />
+            {showLogout && <SidebarLogoutButton />}
         </div>
     );
 
@@ -161,7 +163,7 @@ const TeacherSidebar = () => {
                 {renderNavigation()}
 
                 {/* PROFILE */}
-                {renderProfile()}
+                {renderProfile(true)}
             </aside>
 
             {/* =========================================================

@@ -74,6 +74,10 @@ model Course {
   // 1200 = 1.200.000 VNĐ
   price Int @default(0)
 
+  // Giá gốc trước khuyến mãi, cùng đơn vị nghìn đồng.
+  // null = không khuyến mãi
+  listPrice Int?
+
   // Thời hạn khóa học, đơn vị: tháng
   // Ví dụ: 1, 3, 6, 12
   durationMonths Int @default(6)

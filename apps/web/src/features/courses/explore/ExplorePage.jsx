@@ -21,7 +21,7 @@ import learningApi from "@/features/learning/api.js";
 import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 
 import formatDuration from "@/lib/format/formatDuration.js";
-import formatPrice from "@/lib/format/formatPrice.js";
+import formatPrice, { getCoursePricing } from "@/lib/format/formatPrice.js";
 
 const ExplorePage = () => {
     const [courses, setCourses] = useState([]);
@@ -263,8 +263,8 @@ const ExplorePage = () => {
                         ].join(" ")}
                     >
                         {courses.map((course) => {
-                            const isFree =
-                                Number(course.price || 0) <= 0;
+                            const pricing =
+                                getCoursePricing(course);
 
                             const durationMonths =
                                 Number(course.durationMonths || 0);
@@ -313,6 +313,12 @@ const ExplorePage = () => {
                                         {/* DARK OVERLAY */}
                                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
 
+                                        {pricing.hasDiscount && (
+                                            <span className="absolute left-3 top-3 rounded-full bg-[var(--danger)] px-2 py-1 text-[11px] font-semibold text-white shadow-sm">
+                                                -{pricing.discountPercent}%
+                                            </span>
+                                        )}
+
                                         {/* PRICE */}
                                         <div className="absolute bottom-3 right-3">
                                             <span
@@ -323,16 +329,24 @@ const ExplorePage = () => {
                                                     "text-[12px] font-semibold",
                                                     "shadow-sm",
                                                     "backdrop-blur-sm",
-                                                    isFree
+                                                    pricing.isFree
                                                         ? "bg-[var(--surface)]/95 text-[var(--success)]"
                                                         : "bg-[var(--solid)]/95 text-white",
                                                 ].join(" ")}
                                             >
-                                                {isFree
+                                                {pricing.isFree
                                                     ? "Miễn phí"
                                                     : formatPrice(
-                                                        course.price
+                                                        pricing.price
                                                     )}
+
+                                                {pricing.hasDiscount && (
+                                                    <span className="ml-1.5 text-[11px] font-normal text-white/75 line-through">
+                                                        {formatPrice(
+                                                            pricing.listPrice
+                                                        )}
+                                                    </span>
+                                                )}
                                             </span>
                                         </div>
                                     </div>

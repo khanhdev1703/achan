@@ -23,32 +23,11 @@ router.get(
     enrollmentController.getEnrollmentsByCourse
 );
 
-// GET /enrollment/course/:courseId/check?studentCode=STU001
-router.get(
-    "/course/:courseId/check",
-    authorize("TEACHER"),
-    enrollmentController.checkEnrollment
-);
-
-// POST /enrollment/course/:courseId
-router.post(
-    "/course/:courseId",
-    authorize("TEACHER"),
-    enrollmentController.enrollStudent
-);
-
 // PATCH /enrollment/:enrollmentId/expiration
 router.patch(
     "/:enrollmentId/expiration",
     authorize("TEACHER"),
     enrollmentController.updateExpiration
-);
-
-// GET /enrollment/:enrollmentId
-router.get(
-    "/:enrollmentId",
-    authorize("TEACHER"),
-    enrollmentController.getEnrollmentById
 );
 
 // DELETE /enrollment/:enrollmentId
