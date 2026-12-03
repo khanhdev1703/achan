@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import { CheckCircle2, Images, Play } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import DocumentCard from "@/features/documents/components/DocumentCard.jsx";
@@ -37,6 +37,21 @@ const LessonWatchDetails = ({
     scrollRef.current?.scrollTo({ top: 0 });
   };
 
+  const patternsButton = sentencePatterns.length > 0 && (
+    <button
+      type="button"
+      aria-label={`Xem ${sentencePatterns.length} ảnh minh họa`}
+      aria-haspopup="dialog"
+      onClick={onOpenPatterns}
+      className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold text-[var(--ink)]"
+    >
+      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
+        <Images size={14} aria-hidden="true" />
+        Mẫu câu
+      </span>
+    </button>
+  );
+
   const downloadDocument = async (document) => {
     if (downloadingId) return;
     setDownloadingId(document.id);
@@ -73,21 +88,23 @@ const LessonWatchDetails = ({
           }}
         >
           {tabs.map(({ key, label }) => (
-            <button
-              key={key}
-              id={`${tabsId}-${key}-tab`}
-              type="button"
-              role="tab"
-              aria-controls={`${tabsId}-${key}-panel`}
-              aria-selected={section === key}
-              tabIndex={section === key ? 0 : -1}
-              onClick={() => selectTab(key)}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold"
-            >
-              <span className={`inline-flex min-h-9 items-center rounded-lg px-3 transition-colors ${section === key ? "bg-[var(--brand-solid)] text-[var(--on-brand)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--surface-3)]"}`}>
-                {label}
-              </span>
-            </button>
+            <Fragment key={key}>
+              <button
+                id={`${tabsId}-${key}-tab`}
+                type="button"
+                role="tab"
+                aria-controls={`${tabsId}-${key}-panel`}
+                aria-selected={section === key}
+                tabIndex={section === key ? 0 : -1}
+                onClick={() => selectTab(key)}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold"
+              >
+                <span className={`inline-flex min-h-9 items-center rounded-lg px-3 transition-colors ${section === key ? "bg-[var(--brand-solid)] text-[var(--on-brand)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--surface-3)]"}`}>
+                  {label}
+                </span>
+              </button>
+              {key === "vocabulary" && patternsButton}
+            </Fragment>
           ))}
         </div>
         {quiz && (
@@ -101,23 +118,6 @@ const LessonWatchDetails = ({
             <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
               <Play size={14} fill="currentColor" aria-hidden="true" />
               Ôn tập
-            </span>
-          </button>
-        )}
-        {sentencePatterns.length > 0 && (
-          <button
-            type="button"
-            aria-label={`Xem ${sentencePatterns.length} ảnh minh họa`}
-            aria-haspopup="dialog"
-            onClick={onOpenPatterns}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold text-[var(--ink)]"
-          >
-            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
-              <Images size={14} aria-hidden="true" />
-              Mẫu câu
-              {/* <span className="rounded-full bg-[var(--line)] px-1.5 text-[11px] leading-4 tabular-nums text-[var(--muted)]">
-                {sentencePatterns.length}
-              </span> */}
             </span>
           </button>
         )}
