@@ -2,6 +2,12 @@ import authService from "./auth.service.js";
 
 import AppError from "../../utils/appError.js";
 import { MEDIA_COOKIE_NAME } from "../../utils/mediaToken.js";
+import {
+    REFRESH_COOKIE_NAME,
+    clearedRefreshCookieOptions,
+    getRefreshTokenFromRequest,
+    refreshCookieOptions,
+} from "../../utils/refreshToken.js";
 
 const authController = {
     async register(req, res, next) {
@@ -54,10 +60,64 @@ const authController = {
                 password,
             });
 
+            const { refreshToken, ...data } = result;
+
+            res.cookie(
+                REFRESH_COOKIE_NAME,
+                refreshToken,
+                refreshCookieOptions(req)
+            );
+
             res.status(200).json({
                 success: true,
                 message: "Đăng nhập thành công.",
-                data: result,
+                data,
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+
+    // Access token hết hạn thì client đổi refresh token trong cookie
+    // lấy access token mới mà không phải đăng nhập lại.
+    async refresh(req, res, next) {
+        try {
+            const result = await authService.refresh(
+                getRefreshTokenFromRequest(req)
+            );
+
+            const { refreshToken, ...data } = result;
+
+            res.cookie(
+                REFRESH_COOKIE_NAME,
+                refreshToken,
+                refreshCookieOptions(req)
+            );
+
+            res.status(200).json({
+                success: true,
+                message: "Đã gia hạn phiên đăng nhập.",
+                data,
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+
+    async logout(req, res, next) {
+        try {
+            await authService.logout(
+                getRefreshTokenFromRequest(req)
+            );
+
+            res.clearCookie(
+                REFRESH_COOKIE_NAME,
+                clearedRefreshCookieOptions(req)
+            );
+
+            res.status(200).json({
+                success: true,
+                message: "Đã đăng xuất.",
             });
         } catch (error) {
             next(error);

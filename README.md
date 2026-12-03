@@ -32,7 +32,7 @@ Achan là ứng dụng web hỗ trợ dạy và học tiếng Lào, kết nối 
 
 ### Nền tảng và phân quyền
 
-- Xác thực bằng JWT, băm mật khẩu bằng bcrypt và phân quyền `STUDENT`, `TEACHER`, `ADMIN`.
+- Xác thực bằng JWT (access token 15 phút) kèm refresh token trong cookie httpOnly để tự gia hạn phiên; mỗi tài khoản chỉ có một phiên đăng nhập. Mật khẩu băm bằng bcrypt, phân quyền `STUDENT`, `TEACHER`, `ADMIN`.
 - Kiểm tra quyền truy cập video và tài liệu bài học; sử dụng cookie phiên học liệu để tải media.
 - Thông báo cho học sinh qua Server-Sent Events (SSE), kết hợp cơ chế polling.
 - API có giới hạn tần suất yêu cầu, cấu hình CORS, Helmet và xử lý lỗi tập trung.
@@ -41,6 +41,7 @@ Achan là ứng dụng web hỗ trợ dạy và học tiếng Lào, kết nối 
 
 - `/admin`: số tài khoản đang hoạt động, khóa đang mở, ghi danh còn hạn, hoạt động học 7 ngày theo giờ Việt Nam và yêu cầu đang chờ giáo viên xử lý.
 - `/admin/users`: tìm kiếm, lọc vai trò/trạng thái, phân trang, tạo và chỉnh sửa tài khoản bằng form; lưu trữ và khôi phục tài khoản; xem khóa học và kết quả quiz gần nhất.
+- `/admin/sessions`: xem phiên đăng nhập hiện tại của từng tài khoản (mỗi tài khoản một phiên, đăng nhập mới thay phiên cũ), tìm theo tên, email hoặc mã học sinh và thu hồi phiên. Thu hồi xoá hẳn phiên khỏi hệ thống; access token hiện tại hết hạn trong tối đa 15 phút và thao tác được ghi vào nhật ký quản trị.
 - `/admin/courses`: tìm kiếm, lọc, tạo và chỉnh sửa thông tin khóa học, chọn/chuyển giáo viên, mở/đóng đăng ký, lưu trữ và khôi phục. Chi tiết gồm tổng quan, bài học/quiz, ghi danh và yêu cầu học có phân trang.
 - `/admin/logs`: tra cứu người thực hiện, thời gian, lý do và dữ liệu trước/sau mỗi thao tác quản trị tài khoản/khóa học. Các thay đổi và nhật ký được ghi trong cùng transaction; không lưu mật khẩu trong nhật ký.
 - `/admin/advanced` và `/admin/data/:tableKey`: tra cứu dữ liệu gốc ở chế độ chỉ xem. Các API thêm/sửa/xóa dữ liệu gốc trả `403`; thay đổi sử dụng `/api/admin/workspace` để đi qua kiểm tra nghiệp vụ và ghi nhật ký.
@@ -137,10 +138,11 @@ DATABASE_URL=mongodb+srv://<user>:<password>@<cluster>/<database>
 PORT=5000
 NODE_ENV=development
 JWT_SECRET=<chuoi-ngau-nhien-dai>
+REFRESH_TOKEN_TTL_DAYS=30
 CORS_ORIGINS=http://localhost:5173
 ```
 
-`JWT_SECRET` là biến bắt buộc. Thay các giá trị trong dấu `<...>` bằng cấu hình của bạn. `CORS_ORIGINS` nhận nhiều origin, phân tách bằng dấu phẩy.
+`JWT_SECRET` là biến bắt buộc. Thay các giá trị trong dấu `<...>` bằng cấu hình của bạn. `REFRESH_TOKEN_TTL_DAYS` là thời hạn refresh token tính bằng ngày (mặc định 30). `CORS_ORIGINS` nhận nhiều origin, phân tách bằng dấu phẩy.
 
 Tạo Prisma Client, đồng bộ schema và khởi động API:
 

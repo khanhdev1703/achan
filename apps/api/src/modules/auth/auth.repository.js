@@ -31,6 +31,50 @@ const authRepository = {
         role: "STUDENT",
       },
     });
+  },
+
+  createRefreshToken(data) {
+    return prisma.refreshToken.create({
+      data,
+    });
+  },
+
+  findRefreshToken(tokenHash) {
+    return prisma.refreshToken.findUnique({
+      where: {
+        tokenHash,
+      },
+      include: {
+        user: true,
+      },
+    });
+  },
+
+  // Mỗi tài khoản chỉ giữ một phiên: refresh xoay token trên cùng bản ghi
+  // thay vì tạo thêm dòng mới.
+  rotateRefreshToken(id, data) {
+    return prisma.refreshToken.update({
+      where: {
+        id,
+      },
+      data,
+    });
+  },
+
+  deleteRefreshTokenByHash(tokenHash) {
+    return prisma.refreshToken.deleteMany({
+      where: {
+        tokenHash,
+      },
+    });
+  },
+
+  deleteRefreshTokensForUser(userId) {
+    return prisma.refreshToken.deleteMany({
+      where: {
+        userId,
+      },
+    });
   }
 };
 

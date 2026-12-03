@@ -21,6 +21,9 @@ const env = {
 
     JWT_SECRET: required('JWT_SECRET'),
 
+    REFRESH_TOKEN_TTL_DAYS:
+        Number(process.env.REFRESH_TOKEN_TTL_DAYS) || 30,
+
     CORS_ORIGINS: (process.env.CORS_ORIGINS || '')
         .split(',')
         .map((origin) => origin.trim())

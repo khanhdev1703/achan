@@ -2,6 +2,7 @@ import {
     BookOpen,
     Database,
     History,
+    KeyRound,
     LayoutDashboard,
     Users,
 } from "lucide-react";
@@ -15,6 +16,7 @@ export const adminDashboardItem = {
 export const adminWorkspaceItems = [
     adminDashboardItem,
     { label: "Người dùng", path: "/admin/users", icon: Users },
+    { label: "Phiên đăng nhập", path: "/admin/sessions", icon: KeyRound },
     { label: "Khóa học", path: "/admin/courses", icon: BookOpen },
     { label: "Nhật ký quản trị", path: "/admin/logs", icon: History },
     { label: "Dữ liệu nâng cao", path: "/admin/advanced", icon: Database },

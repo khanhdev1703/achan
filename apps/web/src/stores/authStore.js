@@ -46,6 +46,17 @@ const useAuthStore = create(
             },
 
             logout: (options) => {
+                // Thu hồi refresh token phía server; lỗi mạng không
+                // được chặn việc đăng xuất cục bộ.
+                fetch(
+                    `${import.meta.env?.VITE_API_URL || ""}/api/auth/logout`,
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        keepalive: true,
+                    }
+                ).catch(() => {});
+
                 localStorage.removeItem(
                     ACCESS_TOKEN_KEY
                 );

@@ -107,6 +107,9 @@ const AdminUserDetailPage = lazy(() => import("@/features/admin/pages/AdminUserD
 const AdminCoursesPage = lazy(() => import("@/features/admin/pages/AdminCoursesPage.jsx"));
 const AdminCourseDetailPage = lazy(() => import("@/features/admin/pages/AdminCourseDetailPage.jsx"));
 const AdminLogsPage = lazy(() => import("@/features/admin/pages/AdminLogsPage.jsx"));
+const AdminSessionsPage = lazy(
+    () => import("@/features/admin/pages/AdminSessionsPage.jsx")
+);
 const AdminAdvancedPage = lazy(() => import("@/features/admin/pages/AdminAdvancedPage.jsx"));
 
 const AppRoute = () => {
@@ -300,6 +303,7 @@ const AppRoute = () => {
 
                             <Route path="users" element={<AdminUsersPage />} />
                             <Route path="users/:id" element={<AdminUserDetailPage />} />
+                            <Route path="sessions" element={<AdminSessionsPage />} />
                             <Route path="courses" element={<AdminCoursesPage />} />
                             <Route path="courses/:id" element={<AdminCourseDetailPage />} />
                             <Route path="logs" element={<AdminLogsPage />} />

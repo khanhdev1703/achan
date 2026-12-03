@@ -43,6 +43,14 @@ router.get(
     "/users/:id",
     handle((req) => workspace.user(req.params.id)),
 );
+router.get(
+    "/sessions",
+    handle((req) => workspace.sessions(req.query)),
+);
+router.post(
+    "/sessions/:id/revoke",
+    handle((req) => workspace.revokeSession(req.params.id, req.user.id)),
+);
 router.patch(
     "/users/:id",
     handle((req) => workspace.saveUser(req.params.id, req.body, req.user.id)),

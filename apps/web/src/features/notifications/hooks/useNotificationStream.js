@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import useAuthStore from "@/stores/authStore";
 import useNotificationStore from "@/stores/notificationStore";
 import { SESSION_INVALID_CODE } from "@/lib/session";
+import { refreshAccessToken } from "@/lib/apiClient";
 
 const API_BASE = `${import.meta.env.VITE_API_URL || ""}/api`;
 const RECONNECT_DELAYS = [
@@ -115,7 +116,20 @@ const useNotificationStream = () => {
                         .catch(() => null);
 
                     if (body?.code === SESSION_INVALID_CODE) {
-                        useAuthStore.getState().logout();
+                        // Access token hết hạn trong lúc giữ kết nối:
+                        // gia hạn rồi kết nối lại thay vì đăng xuất.
+                        try {
+                            await refreshAccessToken();
+                            scheduleRetry();
+                        } catch (refreshError) {
+                            if (refreshError?.response) {
+                                useAuthStore
+                                    .getState()
+                                    .logout();
+                            } else {
+                                scheduleRetry();
+                            }
+                        }
                     } else {
                         scheduleRetry();
                     }

@@ -11,8 +11,60 @@ import {
     signMediaToken,
     MEDIA_TOKEN_TTL_SECONDS,
 } from "../../utils/mediaToken.js";
+import {
+    createRefreshTokenValue,
+    hashRefreshToken,
+    REFRESH_TOKEN_TTL_SECONDS,
+} from "../../utils/refreshToken.js";
+import { SESSION_INVALID_CODE } from "../../middlewares/auth.js";
 
 const MAX_STUDENT_CODE_ATTEMPTS = 5;
+const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+
+const invalidSessionError = () =>
+    new AppError(
+        "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+        401,
+        SESSION_INVALID_CODE
+    );
+
+const signAccessToken = (user) =>
+    jwt.sign(
+        {
+            id: user.id,
+            role: user.role,
+            credentialVersion: user.credentialVersion ?? null,
+        },
+        env.JWT_SECRET,
+        {
+            expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        }
+    );
+
+const sessionPayload = (user, refreshToken) => ({
+    accessToken: signAccessToken(user),
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+    refreshToken,
+    refreshExpiresIn: REFRESH_TOKEN_TTL_SECONDS,
+});
+
+// Mỗi tài khoản chỉ giữ một phiên: đăng nhập mới thay hẳn phiên cũ.
+const createSession = async (user) => {
+    await authRepository.deleteRefreshTokensForUser(user.id);
+
+    const refreshToken = createRefreshTokenValue();
+
+    await authRepository.createRefreshToken({
+        userId: user.id,
+        tokenHash: hashRefreshToken(refreshToken),
+        credentialVersion: user.credentialVersion ?? null,
+        expiresAt: new Date(
+            Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000
+        ),
+    });
+
+    return sessionPayload(user, refreshToken);
+};
 
 const toSafeUser = (user) => {
     // Không trả password về client
@@ -94,23 +146,90 @@ const authService = {
             );
         }
 
-        const accessToken = jwt.sign(
-            {
-                id: user.id,
-                role: user.role,
-                credentialVersion: user.credentialVersion ?? null,
-            },
-            env.JWT_SECRET,
-            {
-                expiresIn: "1h",
-            }
-        );
-
         // Không trả password về client
         return {
             user: toSafeUser(user),
-            accessToken,
+            ...(await createSession(user)),
         };
+    },
+
+    // Đổi refresh token lấy access token mới. Token gửi lên bị thu hồi
+    // ngay khi dùng, nên mỗi refresh token chỉ đổi được một lần.
+    async refresh(refreshToken) {
+        if (!refreshToken) {
+            throw invalidSessionError();
+        }
+
+        const record = await authRepository.findRefreshToken(
+            hashRefreshToken(refreshToken)
+        );
+
+        if (!record) {
+            throw invalidSessionError();
+        }
+
+        // Bản ghi cũ còn sót cờ thu hồi (dữ liệu trước khi đổi mô hình):
+        // xoá hẳn và coi như phiên không hợp lệ.
+        if (record.revokedAt) {
+            await authRepository.deleteRefreshTokenByHash(
+                record.tokenHash
+            );
+            throw invalidSessionError();
+        }
+
+        if (record.expiresAt <= new Date()) {
+            await authRepository.deleteRefreshTokenByHash(
+                record.tokenHash
+            );
+            throw invalidSessionError();
+        }
+
+        const user = record.user;
+
+        if (
+            !user ||
+            user.isDelete ||
+            (record.credentialVersion ?? null) !==
+            (user.credentialVersion ?? null)
+        ) {
+            await authRepository.deleteRefreshTokenByHash(
+                record.tokenHash
+            );
+            throw invalidSessionError();
+        }
+
+        const nextRefreshToken = createRefreshTokenValue();
+
+        try {
+            await authRepository.rotateRefreshToken(record.id, {
+                tokenHash: hashRefreshToken(nextRefreshToken),
+                credentialVersion: user.credentialVersion ?? null,
+                expiresAt: new Date(
+                    Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000
+                ),
+            });
+        } catch (error) {
+            // Phiên vừa bị đăng nhập ở nơi khác thay thế/xoá.
+            if (error?.code === "P2025") {
+                throw invalidSessionError();
+            }
+            throw error;
+        }
+
+        return {
+            user: toSafeUser(user),
+            ...sessionPayload(user, nextRefreshToken),
+        };
+    },
+
+    async logout(refreshToken) {
+        if (!refreshToken) {
+            return;
+        }
+
+        await authRepository.deleteRefreshTokenByHash(
+            hashRefreshToken(refreshToken)
+        );
     },
 
     // Phiên ngắn hạn để thẻ <video> tải học liệu bằng cookie,

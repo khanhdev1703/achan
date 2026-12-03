@@ -37,6 +37,8 @@ model User {
 
   studentCode String? @unique
 
+  refreshTokens RefreshToken[]
+
   courses          Course[]
   enrollments      Enrollment[]
   lessonProgresses LessonProgress[]
@@ -55,6 +57,26 @@ model User {
   @@index([role])
   @@index([isDelete])
   @@index([role, isDelete])
+}
+
+// Phiên đăng nhập dài hạn: cookie httpOnly giữ token gốc, DB chỉ lưu hash
+// để có thể thu hồi và xoay vòng khi refresh.
+model RefreshToken {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id])
+
+  tokenHash String   @unique
+  // Sao chép credentialVersion lúc cấp; đổi mật khẩu sẽ vô hiệu hoá phiên.
+  credentialVersion String?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([createdAt])
 }
 
 model Course {

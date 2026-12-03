@@ -19,6 +19,7 @@ export const actions = {
     RESTORE: "Khôi phục",
     PASSWORD_CHANGE: "Đổi mật khẩu",
     PASSWORD_RESET: "Cấp lại mật khẩu",
+    SESSION_REVOKE: "Thu hồi phiên",
 };
 export const date = (value, time = false) =>
     value

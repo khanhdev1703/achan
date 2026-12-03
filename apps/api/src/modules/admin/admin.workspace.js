@@ -356,6 +356,93 @@ export const createAdminWorkspace = (db) => {
             ]);
             return { ...user, enrollments, courses, attempts };
         },
+        async sessions(query = {}) {
+            const p = paging(query);
+            const now = new Date();
+            const q = keyword(query.q);
+            const state = ["active", "expired", "all"].includes(
+                query.state,
+            )
+                ? query.state
+                : "active";
+            const where = {
+                // Bản ghi cũ trước khi đổi sang mô hình một phiên/tài khoản.
+                revokedAt: { isSet: false },
+                ...(state === "active"
+                    ? { expiresAt: { gt: now } }
+                    : state === "expired"
+                      ? { expiresAt: { lte: now } }
+                        : {}),
+                ...(q
+                    ? {
+                          user: {
+                              is: search(q, [
+                                  "name",
+                                  "email",
+                                  "studentCode",
+                              ]),
+                          },
+                      }
+                    : {}),
+            };
+            const [items, total] = await Promise.all([
+                db.refreshToken.findMany({
+                    where,
+                    select: {
+                        id: true,
+                        userId: true,
+                        tokenHash: true,
+                        createdAt: true,
+                        expiresAt: true,
+                        revokedAt: true,
+                        user: { select: userSelect },
+                    },
+                    orderBy: { createdAt: "desc" },
+                    skip: p.skip,
+                    take: p.take,
+                }),
+                db.refreshToken.count({ where }),
+            ]);
+            return resultPage(
+                items.map(({ tokenHash, ...session }) => ({
+                    ...session,
+                    code: tokenHash.slice(0, 8),
+                })),
+                total,
+                p,
+            );
+        },
+        async revokeSession(id, actorId) {
+            idOf(id);
+            return write(actorId, async (tx, actor) => {
+                const session = await tx.refreshToken.findUnique({
+                    where: { id },
+                    select: {
+                        id: true,
+                        userId: true,
+                        user: { select: { id: true, name: true } },
+                    },
+                });
+                if (!session) fail("Không tìm thấy phiên đăng nhập.", 404);
+                const { count } = await tx.refreshToken.deleteMany({
+                    where: { id },
+                });
+                if (!count)
+                    fail("Phiên đăng nhập này đã kết thúc.");
+                await tx.adminAuditLog.create({
+                    data: {
+                        actorId: actor.id,
+                        actorName: actor.name,
+                        entity: "user",
+                        entityId: session.userId,
+                        entityName: session.user.name,
+                        action: "SESSION_REVOKE",
+                        reason: "Quản trị viên xoá một phiên đăng nhập",
+                    },
+                });
+                return { id };
+            });
+        },
         async saveUser(id, body = {}, actorId) {
             const reason = textOf(body.reason, "Lý do", 500);
             const data = {};

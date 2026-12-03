@@ -8,6 +8,11 @@ const adminApi = {
             .post(`/admin/workspace/users/${id}/password`, payload)
             .then(unwrap);
     },
+    revokeSession(id) {
+        return apiClient
+            .post(`/admin/workspace/sessions/${id}/revoke`)
+            .then(unwrap);
+    },
     read(path, config = {}) {
         return apiClient.get(`/admin/${path}`, config).then(unwrap);
     },

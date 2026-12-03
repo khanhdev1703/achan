@@ -6,30 +6,9 @@ import AppError from "../utils/appError.js";
 import { canAccessLessonMedia } from "../utils/lessonMediaAccess.js";
 import { MEDIA_COOKIE_NAME } from "../utils/mediaToken.js";
 import { hasCurrentCredentials } from "../utils/password.js";
+import { getCookie } from "../utils/cookies.js";
 
 const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/i;
-
-const getCookie = (header, name) => {
-    if (!header) {
-        return null;
-    }
-
-    for (const part of header.split(";")) {
-        const separator = part.indexOf("=");
-
-        if (separator === -1) {
-            continue;
-        }
-
-        if (part.slice(0, separator).trim() === name) {
-            return decodeURIComponent(
-                part.slice(separator + 1).trim()
-            );
-        }
-    }
-
-    return null;
-};
 
 const getToken = (req) => {
     const [type, token] = (req.headers.authorization || "").split(" ");

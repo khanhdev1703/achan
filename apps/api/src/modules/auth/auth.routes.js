@@ -18,6 +18,19 @@ router.post(
     authController.login
 );
 
+router.post(
+    '/refresh',
+    authLimiter,
+    authController.refresh
+);
+
+// Không yêu cầu access token: người dùng vẫn phải đăng xuất được
+// khi access token đã hết hạn.
+router.post(
+    '/logout',
+    authController.logout
+);
+
 // Cấp cookie ngắn hạn cho /uploads để URL học liệu
 // không phải mang token.
 router.get(
