@@ -46,6 +46,19 @@ const findMediaLessons = async (mediaPath) => {
         return documents.map((document) => document.lesson);
     }
 
+    if (mediaPath.startsWith("/uploads/sentence-patterns/")) {
+        const patterns = await prisma.lessonSentencePattern.findMany({
+            where: { url: mediaPath },
+            include: {
+                lesson: {
+                    include: { course: true },
+                },
+            },
+        });
+
+        return patterns.map((pattern) => pattern.lesson);
+    }
+
     return null;
 };
 

@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import auth from "../../middlewares/auth.js";
 import authorize from "../../middlewares/authorize.js";
-import { videoUpload } from "../../middlewares/upload.js";
+import { imageUpload, videoUpload } from "../../middlewares/upload.js";
 
 import lessonController from "./lesson.controller.js";
 
@@ -41,6 +41,26 @@ router.put(
     "/:id/vocabulary",
     authorize("TEACHER"),
     lessonController.updateVocabulary
+);
+
+// Ảnh mẫu câu của bài học
+router.post(
+    "/:id/sentence-patterns",
+    authorize("TEACHER"),
+    imageUpload.array("images", 10),
+    lessonController.addSentencePatterns
+);
+
+router.put(
+    "/:id/sentence-patterns/order",
+    authorize("TEACHER"),
+    lessonController.reorderSentencePatterns
+);
+
+router.delete(
+    "/:id/sentence-patterns/:patternId",
+    authorize("TEACHER"),
+    lessonController.deleteSentencePattern
 );
 
 // Cập nhật lesson

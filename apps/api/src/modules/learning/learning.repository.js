@@ -222,6 +222,11 @@ const learningRepository = {
       },
       include: {
         documents: true,
+        sentencePatterns: {
+          orderBy: {
+            order: "asc",
+          },
+        },
         quiz: {
           select: {
             id: true,

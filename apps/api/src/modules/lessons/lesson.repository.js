@@ -18,6 +18,11 @@ const lessonRepository = {
                         createdAt: "asc",
                     },
                 },
+                sentencePatterns: {
+                    orderBy: {
+                        order: "asc",
+                    },
+                },
             },
         });
     },

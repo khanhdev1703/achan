@@ -106,6 +106,14 @@ app.use(
     )
 );
 
+app.use(
+    '/uploads/sentence-patterns',
+    mediaAuth,
+    express.static(
+        path.join(uploadsDir, 'sentence-patterns')
+    )
+);
+
 // ==========================================
 // Rate limit
 // ==========================================

@@ -9,6 +9,27 @@ const lessonApi = {
         );
         return response.data;
     },
+    async uploadSentencePatterns(lessonId, formData) {
+        const response = await apiClient.post(
+            `/lessons/${lessonId}/sentence-patterns`,
+            formData,
+            { timeout: 0 }
+        );
+        return response.data;
+    },
+    async deleteSentencePattern(lessonId, patternId) {
+        const response = await apiClient.delete(
+            `/lessons/${lessonId}/sentence-patterns/${patternId}`
+        );
+        return response.data;
+    },
+    async reorderSentencePatterns(lessonId, ids) {
+        const response = await apiClient.put(
+            `/lessons/${lessonId}/sentence-patterns/order`,
+            { ids }
+        );
+        return response.data;
+    },
     async getLessonsByCourse(courseId) {
         const response = await apiClient.get(
             `/lessons/course/${courseId}`

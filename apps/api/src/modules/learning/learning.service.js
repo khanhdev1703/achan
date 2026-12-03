@@ -749,6 +749,9 @@ const learningService = {
           documents: isLocked
             ? []
             : lesson.documents,
+          sentencePatterns: isLocked
+            ? []
+            : lesson.sentencePatterns ?? [],
 
           // completedAt có giá trị
           // => bài học đã hoàn thành

@@ -1,9 +1,76 @@
 // src/modules/lesson/lesson.controller.js
 
 import lessonService from "./lesson.service.js";
+import lessonSentencePatternService from "./lessonSentencePattern.service.js";
 import { resolveLessonVideo, cleanupLessonVideo } from "./lessonVideoFiles.js";
 
 const lessonController = {
+    async addSentencePatterns(req, res, next) {
+        try {
+            const sentencePatterns =
+                await lessonSentencePatternService.addSentencePatterns({
+                    lessonId: req.params.id,
+                    teacherId: req.user.id,
+                    files: req.files,
+                });
+
+            res.status(201).json({
+                success: true,
+                message: "Đã thêm ảnh mẫu câu.",
+                data: {
+                    id: req.params.id,
+                    sentencePatterns,
+                },
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+
+    async deleteSentencePattern(req, res, next) {
+        try {
+            const sentencePatterns =
+                await lessonSentencePatternService.deleteSentencePattern({
+                    lessonId: req.params.id,
+                    teacherId: req.user.id,
+                    patternId: req.params.patternId,
+                });
+
+            res.status(200).json({
+                success: true,
+                message: "Đã xóa ảnh mẫu câu.",
+                data: {
+                    id: req.params.id,
+                    sentencePatterns,
+                },
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+
+    async reorderSentencePatterns(req, res, next) {
+        try {
+            const sentencePatterns =
+                await lessonSentencePatternService.reorderSentencePatterns({
+                    lessonId: req.params.id,
+                    teacherId: req.user.id,
+                    ids: req.body?.ids,
+                });
+
+            res.status(200).json({
+                success: true,
+                message: "Đã sắp xếp ảnh mẫu câu.",
+                data: {
+                    id: req.params.id,
+                    sentencePatterns,
+                },
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+
     async updateVocabulary(req, res, next) {
         try {
             const lesson = await lessonService.updateVocabulary({

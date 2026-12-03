@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { CheckCircle2, Play } from "lucide-react";
+import { CheckCircle2, Images, Play } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import DocumentCard from "@/features/documents/components/DocumentCard.jsx";
 import LessonVocabulary from "./LessonVocabulary.jsx";
@@ -12,6 +12,7 @@ const LessonWatchDetails = ({
   quizPassed,
   onDownload,
   onOpenQuiz,
+  onOpenPatterns,
 }) => {
   const [searchParams] = useSearchParams();
   const vocabularyPreview = import.meta.env.DEV && searchParams.get("preview") === "vocabulary" && !lesson.vocabulary?.length;
@@ -21,13 +22,14 @@ const LessonWatchDetails = ({
   const scrollRef = useRef(null);
   const documents = lesson.documents ?? [];
   const quiz = lesson.quiz;
+  const sentencePatterns = lesson.sentencePatterns ?? [];
   const vocabularyWords = lesson.vocabulary ?? lesson.vocabularyGroups?.flatMap((group) => group.words) ?? [];
   const previewParams = new URLSearchParams(searchParams);
   previewParams.set("preview", "vocabulary");
   const tabs = [
     { key: "overview", label: "Mục tiêu" },
     { key: "vocabulary", label: "Từ vựng" },
-    { key: "documents", label: `Tài liệu (${documents.length})` },
+    { key: "documents", label: `Tài liệu` },
   ];
 
   const selectTab = (key) => {
@@ -99,6 +101,23 @@ const LessonWatchDetails = ({
             <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
               <Play size={14} fill="currentColor" aria-hidden="true" />
               Ôn tập
+            </span>
+          </button>
+        )}
+        {sentencePatterns.length > 0 && (
+          <button
+            type="button"
+            aria-label={`Xem ${sentencePatterns.length} ảnh minh họa`}
+            aria-haspopup="dialog"
+            onClick={onOpenPatterns}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold text-[var(--ink)]"
+          >
+            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
+              <Images size={14} aria-hidden="true" />
+              Mẫu câu
+              {/* <span className="rounded-full bg-[var(--line)] px-1.5 text-[11px] leading-4 tabular-nums text-[var(--muted)]">
+                {sentencePatterns.length}
+              </span> */}
             </span>
           </button>
         )}

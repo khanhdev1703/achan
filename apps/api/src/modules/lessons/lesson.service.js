@@ -290,7 +290,11 @@ const lessonService = {
         );
         // Lesson listings do not need the full vocabulary. Learning content is
         // delivered by the access-controlled learning endpoint.
-        return lessons.map((lesson) => ({ ...lesson, vocabulary: undefined }));
+        return lessons.map((lesson) => ({
+            ...lesson,
+            vocabulary: undefined,
+            sentencePatterns: undefined,
+        }));
     },
 
     // ==========================================
@@ -380,10 +384,14 @@ const lessonService = {
         // Admin
         // ==========================================
 
-        const vocabularyAccess = role !== "STUDENT" || await canAccessLessonMedia({
+        const contentAccess = role !== "STUDENT" || await canAccessLessonMedia({
             user: { id: userId, role }, lesson, course,
         });
-        return { ...lesson, vocabulary: vocabularyAccess ? lesson.vocabulary ?? [] : [] };
+        return {
+            ...lesson,
+            vocabulary: contentAccess ? lesson.vocabulary ?? [] : [],
+            sentencePatterns: contentAccess ? lesson.sentencePatterns ?? [] : [],
+        };
     },
 
     // ==========================================
@@ -721,6 +729,7 @@ const lessonService = {
         const mediaUrls = [
             lesson.video,
             ...(lesson.documents || []).map((document) => document.url),
+            ...(lesson.sentencePatterns || []).map((pattern) => pattern.url),
         ].filter(Boolean);
 
         for (const url of new Set(mediaUrls)) {

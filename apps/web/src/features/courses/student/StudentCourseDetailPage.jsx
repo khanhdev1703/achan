@@ -18,6 +18,8 @@ import documentApi from "@/features/documents/api.js";
 import appToast from "@/lib/toast.js";
 
 import LessonStudyPanel from "@/features/learning/components/LessonStudyPanel.jsx";
+import LessonSentencePatternsCard from "@/features/learning/components/LessonSentencePatternsCard.jsx";
+import SentencePatternsModal from "@/features/learning/components/SentencePatternsModal.jsx";
 import LessonWatchDetails from "@/features/learning/components/LessonWatchDetails.jsx";
 import LessonDocumentsPanel from "@/features/documents/components/LessonDocumentsPanel.jsx";
 import LearningHeader from "@/features/learning/components/LearningHeader.jsx";
@@ -65,6 +67,7 @@ const StudentCourseDetailPage = () => {
   const [switchingLessonId, setSwitchingLessonId] =
     useState(null);
   const [quizOpen, setQuizOpen] = useState(false);
+  const [patternsOpen, setPatternsOpen] = useState(false);
   const closeLessonDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useLessonStudyTimer(
@@ -188,6 +191,7 @@ const StudentCourseDetailPage = () => {
     setSwitchingLessonId(lesson.id);
     setDrawerOpen(false);
     setQuizOpen(false);
+    setPatternsOpen(false);
 
     const startedAt = Date.now();
 
@@ -493,6 +497,11 @@ const StudentCourseDetailPage = () => {
     setQuizOpen(true);
   };
 
+  const handleOpenPatterns = () => {
+    contentRef.current?.querySelector("video")?.pause();
+    setPatternsOpen(true);
+  };
+
   // ==========================================
   // Loading / error / not found
   // ==========================================
@@ -672,6 +681,7 @@ const StudentCourseDetailPage = () => {
                   quizPassed={quizPassed}
                   onDownload={handleDownloadDocument}
                   onOpenQuiz={handleOpenQuiz}
+                  onOpenPatterns={handleOpenPatterns}
                 />
 
                 <div className="hidden sm:block">
@@ -695,6 +705,15 @@ const StudentCourseDetailPage = () => {
                 {selectedLesson.quiz && (
                   <div className="hidden sm:block">
                     <QuizCard quiz={selectedLesson.quiz} onStart={handleOpenQuiz} />
+                  </div>
+                )}
+
+                {selectedLesson.sentencePatterns?.length > 0 && (
+                  <div className="hidden sm:block">
+                    <LessonSentencePatternsCard
+                      patterns={selectedLesson.sentencePatterns}
+                      onOpen={handleOpenPatterns}
+                    />
                   </div>
                 )}
 
@@ -744,6 +763,12 @@ const StudentCourseDetailPage = () => {
         onClose={() => setQuizOpen(false)}
         onFinished={handleQuizFinished}
         onSelectNextLesson={handleSelectLesson}
+      />
+
+      <SentencePatternsModal
+        open={patternsOpen}
+        images={selectedLesson?.sentencePatterns ?? []}
+        onClose={() => setPatternsOpen(false)}
       />
 
       <CourseCompletionCelebration

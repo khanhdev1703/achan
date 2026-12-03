@@ -4,6 +4,7 @@ import {
     ArrowLeft,
     BookOpen,
     FileText,
+    Images,
     ListChecks,
     Settings2,
     Trash2,
@@ -18,6 +19,7 @@ import lessonApi from "@/features/lessons/api.js";
 
 import LessonInfoForm from "@/features/lessons/components/LessonInfoForm.jsx";
 import LessonVocabularyEditor from "@/features/lessons/components/LessonVocabularyEditor.jsx";
+import LessonSentencePatternsEditor from "@/features/lessons/components/LessonSentencePatternsEditor.jsx";
 import LessonVideoStage from "@/features/lessons/components/LessonVideoStage.jsx";
 import LessonDocuments from "@/features/documents/components/LessonDocuments.jsx";
 import QuizEditor from "@/features/quizzes/components/QuizEditor.jsx";
@@ -33,6 +35,11 @@ const TABS = [
         id: "vocabulary",
         label: "Từ vựng",
         icon: BookOpen,
+    },
+    {
+        id: "patterns",
+        label: "Mẫu câu",
+        icon: Images,
     },
     {
         id: "documents",
@@ -174,6 +181,10 @@ const LessonDetailPage = () => {
         ? lesson.documents
         : [];
 
+    const sentencePatterns = Array.isArray(lesson.sentencePatterns)
+        ? lesson.sentencePatterns
+        : [];
+
     const panelClass = (tabId) =>
         activeTab === tabId ? "block" : "hidden";
 
@@ -273,6 +284,13 @@ const LessonDetailPage = () => {
                                             {documents.length}
                                         </span>
                                     )}
+
+                                {tab.id === "patterns" &&
+                                    sentencePatterns.length > 0 && (
+                                        <span className="shrink-0 rounded-full bg-[var(--line)] px-1.5 text-[12px] leading-4 text-[var(--muted)] tabular-nums">
+                                            {sentencePatterns.length}
+                                        </span>
+                                    )}
                             </button>
                         );
                     })}
@@ -356,6 +374,19 @@ const LessonDetailPage = () => {
                     className={panelClass("vocabulary")}
                 >
                     <LessonVocabularyEditor key={lesson.id} lesson={lesson} onLessonUpdated={handleLessonUpdated} />
+                </div>
+
+                <div
+                    id="panel-patterns"
+                    role="tabpanel"
+                    aria-labelledby="tab-patterns"
+                    className={panelClass("patterns")}
+                >
+                    <LessonSentencePatternsEditor
+                        key={lesson.id}
+                        lesson={lesson}
+                        onLessonUpdated={handleLessonUpdated}
+                    />
                 </div>
 
                 <div
