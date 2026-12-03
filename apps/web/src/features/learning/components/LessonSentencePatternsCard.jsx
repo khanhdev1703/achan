@@ -1,4 +1,5 @@
 import { Images } from "lucide-react";
+import getUrl from "@/lib/getUrl.js";
 
 const LessonSentencePatternsCard = ({ patterns = [], onOpen }) => {
   if (patterns.length === 0) return null;
@@ -32,7 +33,7 @@ const LessonSentencePatternsCard = ({ patterns = [], onOpen }) => {
               className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--surface-2)]"
             >
               <img
-                src={pattern.url}
+                src={getUrl(pattern.url)}
                 alt=""
                 loading="lazy"
                 decoding="async"

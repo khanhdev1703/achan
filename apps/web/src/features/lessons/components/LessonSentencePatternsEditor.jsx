@@ -10,6 +10,7 @@ import {
 
 import lessonApi from "@/features/lessons/api.js";
 import appToast from "@/lib/toast.js";
+import getUrl from "@/lib/getUrl.js";
 
 const MAX_SENTENCE_PATTERNS = 30;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -239,7 +240,7 @@ const LessonSentencePatternsEditor = ({ lesson, onLessonUpdated }) => {
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <img
-                      src={pattern.url}
+                      src={getUrl(pattern.url)}
                       alt={`Mẫu câu ${index + 1}`}
                       loading="lazy"
                       decoding="async"

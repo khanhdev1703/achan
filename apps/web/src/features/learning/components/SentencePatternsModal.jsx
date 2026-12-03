@@ -8,6 +8,7 @@ import {
 } from "react";
 import { ChevronLeft, ChevronRight, Images, Loader2, X } from "lucide-react";
 import "./sentence-patterns-modal.css";
+import getUrl from "@/lib/getUrl.js";
 
 const SWIPE_DISTANCE = 56;
 
@@ -99,7 +100,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
       if (!url) return;
 
       const preload = new Image();
-      preload.src = url;
+      preload.src = getUrl(url);
     });
   }, [open, index, images, total]);
 
@@ -293,7 +294,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
                     )}
 
                     <img
-                      src={image.url}
+                      src={getUrl(image.url)}
                       alt={`Ảnh minh họa ${position + 1} trên ${total}`}
                       draggable={false}
                       decoding="async"
