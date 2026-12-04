@@ -335,25 +335,17 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
 
-            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
+            <div aria-hidden="true" className="sentence-patterns-dots flex min-w-0 flex-1 items-center justify-center gap-1.5">
               {images.map((image, position) => (
-                <button
+                <span
                   key={image.id}
-                  type="button"
-                  onClick={() => goTo(position)}
-                  aria-label={`Xem mẫu câu ${position + 1} trên ${total}`}
-                  aria-current={position === index ? "true" : undefined}
-                  className="flex h-11 min-w-11 shrink-0 items-center justify-center"
-                >
-                  <span
-                    className={[
-                      "block rounded-full transition-all duration-300",
-                      position === index
-                        ? "h-1.5 w-5 bg-[var(--brand-solid)]"
-                        : "h-1.5 w-1.5 bg-[var(--ink)]/25",
-                    ].join(" ")}
-                  />
-                </button>
+                  className={[
+                    "block h-1.5 shrink-0 rounded-full transition-all duration-300",
+                    position === index
+                      ? "w-4 bg-[var(--brand-solid)]"
+                      : "w-1.5 bg-[var(--ink)]/25",
+                  ].join(" ")}
+                />
               ))}
             </div>
 
