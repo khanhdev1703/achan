@@ -8,7 +8,6 @@ import {
     Heart,
     LockKeyhole,
     PlayCircle,
-    X,
 } from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
@@ -17,7 +16,6 @@ import courseApi from "@/features/courses/api.js";
 import learningApi from "@/features/learning/api.js";
 import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 import StudentEnrollmentRequest from "@/features/enrollments/components/StudentEnrollmentRequest.jsx";
-import LessonPreviewVideo from "@/features/learning/components/LessonPreviewVideo.jsx";
 
 import formatPrice, {
     formatPriceFull,
@@ -34,7 +32,6 @@ const ExploreCourseDetailPage = () => {
     const [isFavorite, setIsFavorite] = useState(false);
     const [course, setCourse] = useState(null);
     const [hasFullAccess, setHasFullAccess] = useState(false);
-    const [previewLesson, setPreviewLesson] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
@@ -44,14 +41,9 @@ const ExploreCourseDetailPage = () => {
     };
 
     const handleLessonClick = (lesson) => {
-        if (lesson?.isFree) {
-            setPreviewLesson(lesson);
-            return;
-        }
-
-        if (hasFullAccess) {
-            navigate(`/student/courses/${courseId}`);
-        }
+        if (!lesson || (!lesson.isFree && !hasFullAccess)) return;
+        const params = new URLSearchParams({ lessonId: lesson.id });
+        navigate(`/student/explore/${courseId}/learn?${params}`);
     };
 
     useEffect(() => {
@@ -437,7 +429,9 @@ const ExploreCourseDetailPage = () => {
                                                 {lesson.title}
                                             </div>
 
-                                            <div className="mt-1 flex items-center gap-2">
+
+
+                                            <div className="mt-1 flex flex-wrap items-center gap-2">
                                                 {lesson.duration && (
                                                     <span className="text-[12px] text-[var(--faint)]">
                                                         {formatDuration(
@@ -445,22 +439,25 @@ const ExploreCourseDetailPage = () => {
                                                         )}
                                                     </span>
                                                 )}
-
-                                                {lesson.isFree && (
-                                                    <span className="inline-flex items-center rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[12px] font-medium text-[var(--success)]">
-                                                        Miễn phí
-                                                    </span>
-                                                )}
+                                                {
+                                                    lesson.isFree && (<>
+                                                        <span className="inline-flex items-center rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[12px] font-medium text-[var(--success)]">
+                                                            Học thử
+                                                        </span>
+                                                    </>
+                                                    )
+                                                }
                                             </div>
                                         </div>
 
                                         {/* ACTION */}
                                         <div className="shrink-0">
                                             {lessonLocked ? (
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)]">
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)]" role="img" aria-label="Bài học đang khóa">
                                                     <LockKeyhole
                                                         size={14}
-                                                        className="text-[var(--faint)]"
+                                                        className="text-[var(--muted)]"
+                                                        aria-hidden="true"
                                                     />
                                                 </div>
                                             ) : (
@@ -503,66 +500,7 @@ const ExploreCourseDetailPage = () => {
                 </section>
             </div>
 
-            {/* PREVIEW MODAL */}
-            <div
-                className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm transition-all duration-200 sm:p-6 ${previewLesson
-                    ? "visible opacity-100"
-                    : "invisible pointer-events-none opacity-0"
-                    }`}
-                onClick={() => setPreviewLesson(null)}
-            >
-                <div
-                    className={`flex w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-[var(--surface)] shadow-2xl transition-all duration-200 ${previewLesson
-                        ? "translate-y-0 scale-100"
-                        : "translate-y-2 scale-[0.98]"
-                        }`}
-                    onClick={(event) => event.stopPropagation()}
-                >
-                    {/* HEADER */}
-                    <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)] px-4 sm:px-5">
-                        <div className="min-w-0 pr-4">
-                            <div className="flex min-w-0 items-center gap-3">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[12px] font-semibold text-[var(--brand-text)]">
-                                    {previewLesson
-                                        ? String(
-                                            lessons.findIndex(
-                                                (lesson) =>
-                                                    lesson.id === previewLesson.id ||
-                                                    lesson._id === previewLesson._id
-                                            ) + 1
-                                        ).padStart(2, "0")
-                                        : "01"}
-                                </span>
 
-                                <p className="truncate text-[12px] font-medium text-[var(--ink)]">
-                                    {previewLesson?.title || ""}
-                                </p>
-                            </div>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => setPreviewLesson(null)}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
-                            aria-label="Đóng"
-                        >
-                            <X size={19} strokeWidth={1.8} />
-                        </button>
-                    </div>
-
-                    {/* VIDEO */}
-                    {previewLesson?.video && (
-                        <div className="flex w-full items-center justify-center bg-[var(--surface-2)] p-2 sm:p-4">
-                            <LessonPreviewVideo key={previewLesson.id} lesson={previewLesson} />
-                        </div>
-                    )}
-                    {previewLesson?.description && (
-                        <div className="max-h-[60dvh] overflow-y-auto p-4">
-                            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[var(--muted)]">{previewLesson.description}</p>
-                        </div>
-                    )}
-                </div>
-            </div>
         </div>
     );
 };

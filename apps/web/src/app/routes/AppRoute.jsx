@@ -178,6 +178,11 @@ const AppRoute = () => {
                             />
 
                             <Route
+                                path="explore/:courseId/learn"
+                                element={<StudentCourseDetailPage />}
+                            />
+
+                            <Route
                                 path="notifications"
                                 element={<StudentNotifications />}
                             />

@@ -216,6 +216,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
 
   return (
     <dialog
+      id="lesson-sentence-patterns-dialog"
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-modal="true"
@@ -230,7 +231,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
     >
       <div className="sentence-patterns-shell">
         <h2 id={titleId} className="sr-only">
-          Ảnh minh họa
+          Mẫu câu
         </h2>
 
         <header className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
@@ -247,7 +248,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Đóng ảnh minh họa"
+            aria-label="Đóng mẫu câu"
             className="flex h-11 w-11 items-center justify-center justify-self-end rounded-full bg-[var(--surface-2)] text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--brand-soft)]"
           >
             <X size={22} aria-hidden="true" />
@@ -266,7 +267,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
           {total === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-[var(--muted)]">
               <Images size={28} aria-hidden="true" />
-              <p className="text-[13px]">Bài học này chưa có ảnh minh họa.</p>
+              <p className="text-[13px]">Bài học này chưa có mẫu câu.</p>
             </div>
           ) : (
             <div
@@ -295,7 +296,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
 
                     <img
                       src={getUrl(image.url)}
-                      alt={`Ảnh minh họa ${position + 1} trên ${total}`}
+                      alt={`Mẫu câu ${position + 1} trên ${total}`}
                       draggable={false}
                       decoding="async"
                       loading={
@@ -328,7 +329,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
               type="button"
               onClick={() => goTo(index - 1)}
               disabled={index === 0}
-              aria-label="Ảnh trước"
+              aria-label="Mẫu câu trước"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--ink)] transition-colors hover:bg-[var(--surface-2)] disabled:opacity-25"
             >
               <ChevronLeft size={22} aria-hidden="true" />
@@ -340,9 +341,9 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
                   key={image.id}
                   type="button"
                   onClick={() => goTo(position)}
-                  aria-label={`Xem ảnh ${position + 1} trên ${total}`}
+                  aria-label={`Xem mẫu câu ${position + 1} trên ${total}`}
                   aria-current={position === index ? "true" : undefined}
-                  className="flex h-6 min-w-3 shrink-0 items-center justify-center"
+                  className="flex h-11 min-w-11 shrink-0 items-center justify-center"
                 >
                   <span
                     className={[
@@ -360,7 +361,7 @@ const SentencePatternsModal = ({ open, images = [], onClose }) => {
               type="button"
               onClick={() => goTo(index + 1)}
               disabled={index === total - 1}
-              aria-label="Ảnh tiếp theo"
+              aria-label="Mẫu câu tiếp theo"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--ink)] transition-colors hover:bg-[var(--surface-2)] disabled:opacity-25"
             >
               <ChevronRight size={22} aria-hidden="true" />

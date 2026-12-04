@@ -12,6 +12,7 @@ const LessonList = ({
     selectedLessonId,
     onSelectLesson,
     busy = false,
+    showProgress = true,
 }) => {
     if (lessons.length === 0) {
         return (
@@ -43,7 +44,7 @@ const LessonList = ({
                 const isSelected =
                     selectedLessonId === lesson.id;
 
-                const isCompleted = lesson.isCompleted;
+                const isCompleted = showProgress && lesson.isCompleted;
 
                 // Bài không miễn phí chỉ mở khi đã
                 // đăng ký khóa học (API trả isLocked).
@@ -56,6 +57,7 @@ const LessonList = ({
                         key={lesson.id}
                         type="button"
                         disabled={isDisabled || busy}
+                        title={isLocked ? "Bài học đang khóa. Đăng ký khóa học để học bài này." : undefined}
                         aria-current={
                             isSelected ? "true" : undefined
                         }
@@ -67,7 +69,7 @@ const LessonList = ({
                                 ? "cursor-default border-l-[var(--brand-solid)] bg-[var(--brand-soft)]"
                                 : "border-l-transparent hover:bg-[var(--surface-2)]",
                             isLocked
-                                ? "cursor-not-allowed opacity-45"
+                                ? "cursor-not-allowed"
                                 : "",
                         ].join(" ")}
                     >
@@ -106,7 +108,9 @@ const LessonList = ({
                                     "block line-clamp-2 text-[13px] font-semibold leading-[18px]",
                                     isSelected
                                         ? "text-[var(--brand-text)]"
-                                        : "text-[var(--ink)]",
+                                        : isLocked
+                                            ? "text-[var(--muted)]"
+                                            : "text-[var(--ink)]",
                                 ].join(" ")}
                             >
                                 {lesson.title}
@@ -123,11 +127,6 @@ const LessonList = ({
 
                                 {isSelected && <span className="font-medium text-[var(--brand-text)]">· Đang xem</span>}
 
-                                {isLocked && (
-                                    <span className="text-[var(--faint)]">
-                                        Cần đăng ký
-                                    </span>
-                                )}
 
                             </span>
                         </span>

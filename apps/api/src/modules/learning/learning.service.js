@@ -72,7 +72,10 @@ const assertLessonAccess = async ({
   // Bài miễn phí luôn xem được, kể cả khi chưa đăng ký
   // hoặc khóa học đã hết hạn.
   if (lesson.isFree) {
-    return { lesson, course, enrollment };
+    return {
+      lesson, course, enrollment,
+      isPreview: !(enrollment && enrollment.expiresAt > new Date()),
+    };
   }
 
   if (!enrollment) {
@@ -91,7 +94,7 @@ const assertLessonAccess = async ({
     throw error;
   }
 
-  return { lesson, course, enrollment };
+  return { lesson, course, enrollment, isPreview: false };
 };
 
 // ==========================================
@@ -649,11 +652,11 @@ const learningService = {
     // 7. Get student's progress
     // ------------------------------------------
 
-    const progressList =
-      await learningRepository.findLessonProgressByCourse({
+    const progressList = hasFullAccess
+      ? await learningRepository.findLessonProgressByCourse({
         studentId,
         courseId,
-      });
+      }) : [];
 
     // ------------------------------------------
     // 8. Create progress map
@@ -678,11 +681,11 @@ const learningService = {
       )
       .map((lesson) => lesson.quiz.id);
 
-    const quizAttempts =
-      await learningRepository.findQuizAttemptScores({
+    const quizAttempts = hasFullAccess
+      ? await learningRepository.findQuizAttemptScores({
         quizIds: publishedQuizIds,
         studentId,
-      });
+      }) : [];
 
     const bestScoreMap = new Map();
 
@@ -790,6 +793,7 @@ const learningService = {
     return {
       course,
       lessons: lessonsWithProgress,
+      isPreview: !hasFullAccess,
 
       continueLessonId:
         continueLesson?.id ??
@@ -841,10 +845,12 @@ const learningService = {
 
     const cappedSeconds = Math.min(numericSeconds, 120);
 
-    await learningService.assertLessonAccess({
+    const { isPreview } = await learningService.assertLessonAccess({
       lessonId,
       studentId,
     });
+
+    if (isPreview) return null;
 
     return learningService.recordStudyActivity({
       studentId,
@@ -856,10 +862,12 @@ const learningService = {
     lessonId,
     studentId,
   }) {
-    await learningService.assertLessonAccess({
+    const { isPreview } = await learningService.assertLessonAccess({
       lessonId,
       studentId,
     });
+
+    if (isPreview) return null;
 
     const now = new Date();
 
@@ -909,11 +917,13 @@ const learningService = {
     positionSeconds,
     durationSeconds,
   }) {
-    const { lesson } =
+    const { lesson, isPreview } =
       await learningService.assertLessonAccess({
         lessonId,
         studentId,
       });
+
+    if (isPreview) return null;
 
     const existingProgress =
       await learningRepository.findLessonProgress({
@@ -992,11 +1002,13 @@ const learningService = {
     lessonId,
     studentId,
   }) {
-    const { lesson } =
+    const { lesson, isPreview } =
       await learningService.assertLessonAccess({
         lessonId,
         studentId,
       });
+
+    if (isPreview) return null;
 
     const progress =
       await learningRepository.findLessonProgress({
@@ -1031,10 +1043,8 @@ const learningService = {
     lessonId,
     studentId,
   }) {
-    const lesson =
-      await learningRepository.findLessonById(lessonId);
-
-    if (!lesson) return null;
+    const { lesson, isPreview } = await learningService.assertLessonAccess({ lessonId, studentId });
+    if (isPreview) return null;
 
     const progress =
       await learningRepository.findLessonProgress({
@@ -1184,90 +1194,11 @@ const learningService = {
     lessonId,
     studentId,
   }) {
-    // ------------------------------------------
-    // 1. Find lesson
-    // ------------------------------------------
-
-    const lesson =
-      await learningRepository.findLessonById(
-        lessonId
-      );
-
-    if (!lesson) {
-      const error = new Error(
-        "Không tìm thấy bài học."
-      );
-      error.statusCode = 404;
-      throw error;
-    }
-
-    const course = lesson.course;
-
-    // ------------------------------------------
-    // 2. Check course
-    // ------------------------------------------
-
-    if (!course) {
-      const error = new Error(
-        "Không tìm thấy khóa học của bài học."
-      );
-      error.statusCode = 404;
-      throw error;
-    }
-
-    if (course.isDelete) {
-      const error = new Error(
-        "Khóa học đã bị xóa."
-      );
-      error.statusCode = 404;
-      throw error;
-    }
-
-    // ------------------------------------------
-    // 3. Check enrollment
-    // ------------------------------------------
-
-    const enrollment =
-      await learningRepository.findEnrollment({
-        studentId,
-        courseId: course.id,
-      });
-
-    if (!lesson.isFree && !enrollment) {
-      const error = new Error(
-        "Bạn chưa tham gia khóa học này."
-      );
-      error.statusCode = 403;
-      throw error;
-    }
-
-    // ------------------------------------------
-    // 4. Check expiration
-    // ------------------------------------------
-
-    const now = new Date();
-
-    if (
-      !lesson.isFree &&
-      enrollment &&
-      enrollment.expiresAt <= now
-    ) {
-      const error = new Error(
-        "Thời hạn học khóa học đã hết."
-      );
-      error.statusCode = 403;
-      throw error;
-    }
-
-    // ------------------------------------------
-    // 5. Get progress
-    // ------------------------------------------
-
-    const progress =
-      await learningRepository.findLessonProgress({
-        studentId,
-        lessonId,
-      });
+    const { isPreview } = await learningService.assertLessonAccess({ lessonId, studentId });
+    const progress = isPreview ? null : await learningRepository.findLessonProgress({
+      studentId,
+      lessonId,
+    });
 
     return {
       lessonId,

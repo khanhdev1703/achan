@@ -496,7 +496,7 @@ const quizService = {
         lessonId,
         studentId,
     }) {
-        await learningService.assertLessonAccess({
+        const { isPreview } = await learningService.assertLessonAccess({
             lessonId,
             studentId,
         });
@@ -504,7 +504,7 @@ const quizService = {
         const quiz = await getPublishedQuiz(lessonId);
 
         const [bestScore, attemptCount] =
-            await Promise.all([
+            isPreview ? [null, 0] : await Promise.all([
                 quizRepository.findBestScore({
                     quizId: quiz.id,
                     studentId,
@@ -526,11 +526,11 @@ const quizService = {
         if (typeof submissionId !== "string" || !/^[a-f0-9]{24}$/.test(submissionId)) {
             throw createError("Mã nộp bài không hợp lệ. Vui lòng mở lại bài.", 400);
         }
-        await learningService.assertLessonAccess({ lessonId, studentId });
+        const { isPreview } = await learningService.assertLessonAccess({ lessonId, studentId });
         const quiz = await quizRepository.findByLessonId(lessonId);
         if (!quiz) throw createError("Không tìm thấy đề trắc nghiệm.", 404);
 
-        const existing = await quizRepository.findAttemptById(submissionId);
+        const existing = isPreview ? null : await quizRepository.findAttemptById(submissionId);
         if (existing) {
             assertStudentAttempt(existing, studentId);
             if (existing.quizId !== quiz.id || !existing.submittedAt) {
@@ -578,6 +578,16 @@ const quizService = {
         const totalQuestions = snapshots.length;
         const score = Math.round((correctCount / totalQuestions) * 100);
         const submittedAt = new Date();
+        // Preview submissions are graded in memory and never become saved attempts.
+        if (isPreview) {
+            return {
+                ...toReview({
+                    id: submissionId, submittedAt, answers: snapshots,
+                    correctCount, totalQuestions, score,
+                }, quiz.passingScore),
+                lessonCompletion: null,
+            };
+        }
         const review = await quizRepository.createSubmittedAttempt({
             attemptId: submissionId, quizId: quiz.id, studentId,
             answers: snapshots, submittedAt, correctCount, totalQuestions, score,

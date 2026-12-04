@@ -7,6 +7,7 @@ const LearningSidebar = ({
     selectedLessonId,
     onSelectLesson,
     busy = false,
+    showProgress = true,
 }) => {
     const completedCount = lessons.filter(
         (lesson) => lesson.isCompleted
@@ -33,7 +34,7 @@ const LearningSidebar = ({
                         Nội dung khóa học
                     </h2>
 
-                    {isCourseCompleted && (
+                    {showProgress && isCourseCompleted && (
                         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
                             <Check
                                 size={12}
@@ -43,49 +44,56 @@ const LearningSidebar = ({
                     )}
                 </div>
 
-                <div className="mt-1 flex items-center justify-between text-[12px]">
-                    <span className="text-[var(--muted)]">
-                        {completedCount}/{totalLessons} bài hoàn thành
-                    </span>
+                {showProgress ? (
+                    <>
+                        <div className="mt-1 flex items-center justify-between text-[12px]">
+                            <span className="text-[var(--muted)]">
+                                {completedCount}/{totalLessons} bài hoàn thành
+                            </span>
 
-                    <span
-                        className={[
-                            "font-semibold tabular-nums",
-                            isCourseCompleted
-                                ? "text-[var(--success)]"
-                                : "text-[var(--brand-text)]",
-                        ].join(" ")}
-                    >
-                        {progress}%
-                    </span>
-                </div>
+                            <span
+                                className={[
+                                    "font-semibold tabular-nums",
+                                    isCourseCompleted
+                                        ? "text-[var(--success)]"
+                                        : "text-[var(--brand-text)]",
+                                ].join(" ")}
+                            >
+                                {progress}%
+                            </span>
+                        </div>
 
-                <div
-                    role="progressbar"
-                    aria-label="Tiến độ khóa học"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={progress}
-                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--brand-soft)]"
-                >
-                    <div
-                        className={[
-                            "h-full rounded-full transition-all duration-300",
-                            isCourseCompleted
-                                ? "bg-[var(--success)]"
-                                : "bg-[var(--brand-solid)]",
-                        ].join(" ")}
-                        style={{ width: `${progress}%` }}
-                    />
-                </div>
+                        <div
+                            role="progressbar"
+                            aria-label="Tiến độ khóa học"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={progress}
+                            className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--brand-soft)]"
+                        >
+                            <div
+                                className={[
+                                    "h-full rounded-full transition-all duration-300",
+                                    isCourseCompleted
+                                        ? "bg-[var(--success)]"
+                                        : "bg-[var(--brand-solid)]",
+                                ].join(" ")}
+                                style={{ width: `${progress}%` }}
+                            />
+                        </div>
+                    </>
+                ) : (
+                    <p className="mt-1 text-[12px] text-[var(--muted)]">{totalLessons} bài học</p>
+                )}
             </div>
 
-            <div className="max-h-[min(45dvh,420px)] overflow-y-auto overscroll-contain">
+            <div className="max-h-[calc(100dvh_-_var(--learning-header-height,96px)_-_10rem)] overflow-y-auto overscroll-contain">
                 <LessonList
                     lessons={lessons}
                     selectedLessonId={selectedLessonId}
                     onSelectLesson={onSelectLesson}
                     busy={busy}
+                    showProgress={showProgress}
                 />
             </div>
         </section>

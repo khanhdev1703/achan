@@ -44,7 +44,7 @@ const clearSavedTime = (lessonId) => {
 };
 
 
-const LessonVideo = ({ lesson, poster, onProgress, previousLesson, nextLesson, onSelectLesson }) => {
+const LessonVideo = ({ lesson, poster, onProgress, previousLesson, nextLesson, onSelectLesson, persistProgress = true }) => {
   const lastSavedRef = useRef(0);
   const lastReportedRef = useRef(0);
   const completedReportRef = useRef(false);
@@ -63,7 +63,7 @@ const LessonVideo = ({ lesson, poster, onProgress, previousLesson, nextLesson, o
     const video = event.currentTarget;
     if (video.videoWidth > 0 && video.videoHeight > 0) setAspect(Math.min(16 / 9, video.videoWidth / video.videoHeight));
     const serverTime = Number(lesson.videoPositionSeconds);
-    const savedTime = Number.isFinite(serverTime) && serverTime > 0 ? serverTime : readSavedTime(lesson.id);
+    const savedTime = !persistProgress ? 0 : Number.isFinite(serverTime) && serverTime > 0 ? serverTime : readSavedTime(lesson.id);
     if (savedTime > 0 && Number.isFinite(video.duration) && savedTime < video.duration - 3) {
       video.currentTime = savedTime;
       if (savedTime >= 5) {
@@ -80,7 +80,7 @@ const LessonVideo = ({ lesson, poster, onProgress, previousLesson, nextLesson, o
     const currentTime = Math.floor(video.currentTime);
     if (currentTime - lastSavedRef.current >= 5) {
       lastSavedRef.current = currentTime;
-      saveTime(lesson.id, currentTime);
+      if (persistProgress) saveTime(lesson.id, currentTime);
     }
     const reachedEnd = Number.isFinite(video.duration) && video.duration > 0 && video.currentTime >= video.duration * 0.9;
     if (currentTime - lastReportedRef.current >= 15 || (!completedReportRef.current && reachedEnd)) {
@@ -103,7 +103,7 @@ const LessonVideo = ({ lesson, poster, onProgress, previousLesson, nextLesson, o
         onLoadedMetadata={handleLoadedMetadata} onTimeUpdate={handleTimeUpdate}
         onPause={(event) => {
           const video = event.currentTarget;
-          if (!video.ended && Number.isFinite(video.currentTime)) saveTime(lesson.id, video.currentTime);
+          if (persistProgress && !video.ended && Number.isFinite(video.currentTime)) saveTime(lesson.id, video.currentTime);
           reportProgress(video);
         }}
         onSeeked={(event) => {
@@ -113,7 +113,7 @@ const LessonVideo = ({ lesson, poster, onProgress, previousLesson, nextLesson, o
           completedReportRef.current = video.duration > 0 && video.currentTime >= video.duration * 0.9;
           reportProgress(video);
         }}
-        onEnded={(event) => { clearSavedTime(lesson.id); reportProgress(event.currentTarget); }}
+        onEnded={(event) => { if (persistProgress) clearSavedTime(lesson.id); reportProgress(event.currentTarget); }}
       />
     </section>
   );

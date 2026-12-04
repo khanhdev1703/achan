@@ -10,6 +10,7 @@ const LessonDrawer = ({
   onSelectLesson,
   onClose,
   busy = false,
+  showProgress = true,
 }) => {
   const drawerRef = useRef(null);
   const releaseScrollRef = useRef(null);
@@ -58,7 +59,7 @@ const LessonDrawer = ({
 
   useEffect(() => {
     if (!open) return undefined;
-    const wideScreen = window.matchMedia("(min-width: 1280px)");
+    const wideScreen = window.matchMedia("(min-width: 1024px)");
     const onResize = () => {
       if (wideScreen.matches) onClose();
     };
@@ -137,14 +138,14 @@ const LessonDrawer = ({
                 <h2 id={titleId} className="text-[14px] font-semibold">
                   Nội dung khóa học
                 </h2>
-                {isCourseCompleted && (
+                {showProgress && isCourseCompleted && (
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
                     <Check size={12} strokeWidth={2.5} aria-hidden="true" />
                   </span>
                 )}
               </div>
               <p className="mt-1 text-[12px] text-[var(--muted)]">
-                {completedCount}/{totalLessons} bài · {progress}%
+                {showProgress ? `${completedCount}/${totalLessons} bài · ${progress}%` : `${totalLessons} bài học`}
               </p>
             </div>
             <button
@@ -156,19 +157,21 @@ const LessonDrawer = ({
               <X size={19} aria-hidden="true" />
             </button>
           </div>
-          <div
-            role="progressbar"
-            aria-label="Tiến độ khóa học"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress}
-            className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--brand-soft)]"
-          >
+          {showProgress && (
             <div
-              className={`h-full rounded-full ${isCourseCompleted ? "bg-[var(--success)]" : "bg-[var(--brand-solid)]"}`}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+              role="progressbar"
+              aria-label="Tiến độ khóa học"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+              className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--brand-soft)]"
+            >
+              <div
+                className={`h-full rounded-full ${isCourseCompleted ? "bg-[var(--success)]" : "bg-[var(--brand-solid)]"}`}
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          )}
         </div>
         <div className="min-h-0 overflow-y-auto overscroll-contain pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <LessonList
@@ -176,6 +179,7 @@ const LessonDrawer = ({
             selectedLessonId={selectedLessonId}
             onSelectLesson={onSelectLesson}
             busy={busy}
+            showProgress={showProgress}
           />
         </div>
       </div>

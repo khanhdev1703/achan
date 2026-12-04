@@ -8,7 +8,7 @@ const LessonSentencePatternsCard = ({ patterns = [], onOpen }) => {
 
   return (
     <section
-      aria-label="Ảnh minh họa của bài học"
+      aria-label="Mẫu câu của bài học"
       className="learning-panel overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-card"
     >
       <div className="learning-panel-heading flex items-center justify-between gap-2 border-b border-[var(--line)] px-4 py-3.5 sm:px-5">
@@ -17,11 +17,11 @@ const LessonSentencePatternsCard = ({ patterns = [], onOpen }) => {
             <Images size={20} aria-hidden="true" />
           </span>
           <h2 className="text-[15px] font-bold text-[var(--ink)]">
-            Ảnh minh họa
+            Mẫu câu
           </h2>
         </div>
         <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[var(--muted)]">
-          {patterns.length} ảnh
+          {patterns.length} mẫu câu
         </span>
       </div>
 
@@ -49,8 +49,7 @@ const LessonSentencePatternsCard = ({ patterns = [], onOpen }) => {
         </div>
 
         <p className="mt-3 text-[13px] leading-6 text-[var(--muted)]">
-          Xem các ảnh minh họa của bài học. Mở toàn màn hình để lướt từng
-          ảnh và đọc kỹ nội dung.
+          Xem các mẫu câu của bài học. Mở toàn màn hình để đọc kỹ từng mẫu câu.
         </p>
 
         <button
@@ -59,7 +58,7 @@ const LessonSentencePatternsCard = ({ patterns = [], onOpen }) => {
           className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-solid)] px-4 py-3 text-[13px] font-semibold text-[var(--on-brand)] transition hover:bg-[var(--brand-solid-hover)]"
         >
           <Images size={15} aria-hidden="true" />
-          Xem ảnh minh họa
+          Xem mẫu câu
         </button>
       </div>
     </section>

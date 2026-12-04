@@ -57,8 +57,13 @@ app.use(
 // Logger
 // ==========================================
 
+// Thời điểm request theo giờ Việt Nam (morgan :date[iso] mặc định là UTC)
+morgan.token('localdate', () =>
+    new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })
+);
+
 app.use(
-    morgan('dev', {
+    morgan(':localdate :method :url :status :response-time[3] ms - :res[content-length]', {
         // Không log request tĩnh của học liệu
         skip: (req) => req.path.startsWith('/uploads'),
     })

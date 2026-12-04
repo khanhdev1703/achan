@@ -48,7 +48,7 @@ const LearningHeader = ({
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
           <h1
             title={courseTitle}
-            className="min-w-0 flex-1 line-clamp-2 text-[14px] font-bold leading-5 tracking-tight text-[var(--ink)] sm:text-[15px] sm:leading-5 xl:flex-none xl:text-[16px]"
+            className="min-w-0 flex-1 line-clamp-2 text-[14px] font-bold leading-5 tracking-tight text-[var(--ink)] sm:text-[15px] sm:leading-5 xl:text-[16px]"
           >
             {courseTitle}
           </h1>
@@ -61,11 +61,11 @@ const LearningHeader = ({
             aria-expanded={lessonsOpen}
             aria-controls="course-lesson-drawer"
             title="Mở nội dung khóa học"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[var(--brand-text)] transition-colors hover:bg-[var(--brand-tint)] xl:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[var(--brand-text)] transition-colors hover:bg-[var(--brand-tint)] lg:hidden"
           >
             <ListVideo size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
-          <span className="hidden min-h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-[var(--brand-soft)] px-3 text-[12px] font-semibold tabular-nums text-[var(--brand-text)] xl:inline-flex">
+          <span className="hidden min-h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-[var(--brand-soft)] px-3 text-[12px] font-semibold tabular-nums text-[var(--brand-text)] lg:inline-flex">
             {lessonLabel}
           </span>
         </div>

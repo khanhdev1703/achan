@@ -10,18 +10,15 @@ import {
   BookOpen,
 } from "lucide-react";
 
-import { useNavigate, useParams } from "react-router-dom";
+import { useMatch, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import learningApi from "@/features/learning/api.js";
 import documentApi from "@/features/documents/api.js";
 
 import appToast from "@/lib/toast.js";
 
-import LessonStudyPanel from "@/features/learning/components/LessonStudyPanel.jsx";
-import LessonSentencePatternsCard from "@/features/learning/components/LessonSentencePatternsCard.jsx";
 import SentencePatternsModal from "@/features/learning/components/SentencePatternsModal.jsx";
 import LessonWatchDetails from "@/features/learning/components/LessonWatchDetails.jsx";
-import LessonDocumentsPanel from "@/features/documents/components/LessonDocumentsPanel.jsx";
 import LearningHeader from "@/features/learning/components/LearningHeader.jsx";
 import LearningVideo from "@/features/learning/components/LearningVideo.jsx";
 import LearningSidebar from "@/features/learning/components/LearningSidebar.jsx";
@@ -29,7 +26,6 @@ import LessonDrawer from "@/features/learning/components/LessonDrawer.jsx";
 import LessonNavigation from "@/features/learning/components/LessonNavigation.jsx";
 import useLessonStudyTimer from "@/features/learning/hooks/useLessonStudyTimer.js";
 import { mergeLessonCompletion } from "@/features/learning/lessonCompletion.js";
-import QuizCard from "@/features/quizzes/components/QuizCard.jsx";
 import QuizRunner from "@/features/quizzes/components/QuizRunner.jsx";
 import CourseCompletionCelebration from "@/features/learning/components/CourseCompletionCelebration.jsx";
 import CertificateModal from "@/features/certificates/components/CertificateModal.jsx";
@@ -52,11 +48,16 @@ const CELEBRATION_DELAY_MS = 1600;
 const StudentCourseDetailPage = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedLessonId = searchParams.get("lessonId");
+  const fromExplore = Boolean(useMatch("/student/explore/:courseId/learn"));
+  const backPath = fromExplore ? `/student/explore/${courseId}` : "/student/courses";
 
   const contentRef = useRef(null);
 
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [isPreview, setIsPreview] = useState(true);
   const [selectedLesson, setSelectedLesson] =
     useState(null);
   const [loading, setLoading] = useState(true);
@@ -71,7 +72,7 @@ const StudentCourseDetailPage = () => {
   const closeLessonDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useLessonStudyTimer(
-    selectedLesson?.id ?? null,
+    isPreview ? null : selectedLesson?.id ?? null,
     contentRef
   );
 
@@ -111,6 +112,11 @@ const StudentCourseDetailPage = () => {
 
         setCourse(data.course);
         setLessons(lessonList);
+        setIsPreview(data.isPreview === true);
+
+        const requestedLesson = lessonList.find(
+          (lesson) => lesson.id === requestedLessonId && !lesson.isLocked
+        );
 
         const nextLesson = lessonList.find(
           (lesson) =>
@@ -118,6 +124,7 @@ const StudentCourseDetailPage = () => {
         );
 
         const initialLesson =
+          requestedLesson ||
           nextLesson ||
           lessonList.find(
             (lesson) => !lesson.isLocked
@@ -126,7 +133,7 @@ const StudentCourseDetailPage = () => {
 
         setSelectedLesson(initialLesson);
 
-        if (initialLesson) {
+        if (initialLesson && !data.isPreview) {
           learningApi
             .accessLesson(initialLesson.id)
             .catch((accessError) => {
@@ -173,7 +180,7 @@ const StudentCourseDetailPage = () => {
     return () => {
       active = false;
     };
-  }, [courseId, reloadKey]);
+  }, [courseId, requestedLessonId, reloadKey]);
 
   // ==========================================
   // Student select lesson
@@ -182,6 +189,7 @@ const StudentCourseDetailPage = () => {
   const handleSelectLesson = async (lesson) => {
     if (
       !lesson ||
+      lesson.isLocked ||
       lesson.id === selectedLesson?.id ||
       switchingLessonId
     ) {
@@ -201,7 +209,7 @@ const StudentCourseDetailPage = () => {
     });
 
     try {
-      await learningApi.accessLesson(lesson.id);
+      if (!isPreview) await learningApi.accessLesson(lesson.id);
 
       setSelectedLesson(lesson);
     } catch (selectError) {
@@ -265,6 +273,15 @@ const StudentCourseDetailPage = () => {
   ) => {
     if (!lessonId) return;
 
+    if (isPreview) {
+      applyCompletion(lessonId, {
+        videoPositionSeconds: payload.positionSeconds,
+        videoDurationSeconds: payload.durationSeconds,
+        isCompleted: false,
+      });
+      return;
+    }
+
     try {
       const response =
         await learningApi.updateVideoProgress(
@@ -290,7 +307,7 @@ const StudentCourseDetailPage = () => {
   useEffect(() => {
     const lesson = selectedLesson;
 
-    if (!lesson || lesson.video || lesson.isCompleted) {
+    if (isPreview || !lesson || lesson.video || lesson.isCompleted) {
       return undefined;
     }
 
@@ -331,7 +348,7 @@ const StudentCourseDetailPage = () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [selectedLesson, applyCompletion]);
+  }, [isPreview, selectedLesson, applyCompletion]);
 
   // ==========================================
   // Chúc mừng hoàn thành khóa học
@@ -352,7 +369,7 @@ const StudentCourseDetailPage = () => {
     useState(false);
 
   useEffect(() => {
-    if (!course || lessons.length === 0) return;
+    if (isPreview || !course || lessons.length === 0) return;
 
     const allCompleted = lessons.every(
       (lesson) => lesson.isCompleted
@@ -374,7 +391,7 @@ const StudentCourseDetailPage = () => {
     }
 
     snapshot.completed = allCompleted;
-  }, [course, lessons]);
+  }, [isPreview, course, lessons]);
 
   useEffect(() => {
     if (!pendingCelebration || celebrationOpen) {
@@ -522,7 +539,7 @@ const StudentCourseDetailPage = () => {
         onRetry={() =>
           setReloadKey((value) => value + 1)
         }
-        onBack={() => navigate("/student/courses")}
+        onBack={() => navigate(backPath)}
       />
     );
   }
@@ -533,7 +550,7 @@ const StudentCourseDetailPage = () => {
         icon={BookOpen}
         title="Không tìm thấy khóa học"
         description="Khóa học không tồn tại hoặc bạn không có quyền truy cập."
-        onBack={() => navigate("/student/courses")}
+        onBack={() => navigate(backPath)}
       />
     );
   }
@@ -595,13 +612,13 @@ const StudentCourseDetailPage = () => {
           currentIndex >= 0 ? currentIndex + 1 : 0
         }
         lessonCount={lessons.length}
-        onBack={() => navigate("/student/courses")}
+        onBack={() => navigate(backPath)}
         onOpenLessons={() => setDrawerOpen(true)}
         lessonsOpen={drawerOpen}
       />
 
       <div className="learning-page-body mx-auto w-full max-w-[1440px] px-4 pb-6 pt-0 sm:px-6 sm:pb-8 sm:pt-2 lg:px-8">
-        <div className="learning-page-grid xl:grid xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-6">
+        <div className="learning-page-grid lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-6">
           <div
             ref={contentRef}
             aria-busy={isSwitchingLesson}
@@ -659,6 +676,7 @@ const StudentCourseDetailPage = () => {
                   <div className="learning-video-bleed">
                     <LearningVideo
                       lesson={selectedLesson}
+                      persistProgress={!isPreview}
                       poster={course.thumbnail}
                       previousLesson={previousLesson}
                       nextLesson={nextLesson}
@@ -684,39 +702,6 @@ const StudentCourseDetailPage = () => {
                   onOpenPatterns={handleOpenPatterns}
                 />
 
-                <div className="hidden sm:block">
-                  <LessonStudyPanel
-                    key={selectedLesson.id}
-                    lesson={selectedLesson}
-                    videoWatched={videoWatched}
-                    videoProgressPercent={videoProgressPercent}
-                    quizPassed={quizPassed}
-                  />
-                </div>
-
-                <div className="hidden sm:block xl:hidden">
-                  <LessonDocumentsPanel
-                    lesson={selectedLesson}
-                    onDownload={handleDownloadDocument}
-                    busy={isSwitchingLesson}
-                  />
-                </div>
-
-                {selectedLesson.quiz && (
-                  <div className="hidden sm:block">
-                    <QuizCard quiz={selectedLesson.quiz} onStart={handleOpenQuiz} />
-                  </div>
-                )}
-
-                {selectedLesson.sentencePatterns?.length > 0 && (
-                  <div className="hidden sm:block">
-                    <LessonSentencePatternsCard
-                      patterns={selectedLesson.sentencePatterns}
-                      onOpen={handleOpenPatterns}
-                    />
-                  </div>
-                )}
-
                 {/* Chuyển bài */}
                 <div className="learning-lesson-navigation hidden sm:block">
                   <LessonNavigation
@@ -730,24 +715,21 @@ const StudentCourseDetailPage = () => {
             )}
           </div>
 
-          {/* Desktop keeps documents below the lesson list in the right column. */}
-          <aside className="hidden min-w-0 xl:block xl:self-stretch">
-            <div className="space-y-5 xl:sticky xl:-m-3 xl:p-3 xl:top-[calc(var(--learning-header-height,96px)_-_0.25rem)] xl:max-h-[calc(100dvh_-_var(--learning-header-height,96px)_-_0.25rem)] xl:overflow-y-auto xl:overscroll-contain">
-              <div className="hidden xl:block">
-                <LearningSidebar
-                  lessons={lessons}
-                  selectedLessonId={selectedLesson?.id ?? null}
-                  onSelectLesson={handleSelectLesson}
-                  busy={isSwitchingLesson}
-                />
-              </div>
-
-              <LessonDocumentsPanel lesson={selectedLesson} onDownload={handleDownloadDocument} busy={isSwitchingLesson} />
+          <aside className="hidden min-w-0 lg:block lg:self-stretch">
+            <div className="lg:sticky lg:top-[calc(var(--learning-header-height,96px)_+_0.5rem)]">
+              <LearningSidebar
+                showProgress={!fromExplore && !isPreview}
+                lessons={lessons}
+                selectedLessonId={selectedLesson?.id ?? null}
+                onSelectLesson={handleSelectLesson}
+                busy={isSwitchingLesson}
+              />
             </div>
           </aside>
         </div>
       </div>
       <LessonDrawer
+        showProgress={!fromExplore && !isPreview}
         open={drawerOpen}
         lessons={lessons}
         selectedLessonId={selectedLesson?.id ?? null}
@@ -858,12 +840,12 @@ const LearningSkeleton = () => {
           <div className="min-w-0 flex-1 space-y-2">
             <div className="h-4 w-40 max-w-[60%] animate-pulse rounded bg-[var(--line)]" />
           </div>
-          <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--surface-2)] xl:hidden" />
+          <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--surface-2)] lg:hidden" />
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-[1440px] px-4 pb-4 pt-0 sm:px-6 sm:py-6 lg:px-8">
-        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-6">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-6">
           <div className="min-w-0 space-y-4">
             <div className="learning-video-bleed">
               <div className="aspect-video w-full animate-pulse bg-[var(--line)] sm:rounded-2xl" />
@@ -878,7 +860,7 @@ const LearningSkeleton = () => {
             </div>
           </div>
 
-          <div className="mt-6 hidden xl:mt-0 xl:block">
+          <div className="hidden lg:block">
             <div className="h-[420px] animate-pulse rounded-2xl bg-[var(--line)]" />
           </div>
         </div>

@@ -1,8 +1,9 @@
-import { Fragment, useId, useRef, useState } from "react";
-import { CheckCircle2, Images, Play } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import DocumentCard from "@/features/documents/components/DocumentCard.jsx";
 import LessonVocabulary from "./LessonVocabulary.jsx";
+import QuizCard from "@/features/quizzes/components/QuizCard.jsx";
 import { vocabularyPreviewWords } from "../data/vocabularyPreview.js";
 
 const LessonWatchDetails = ({
@@ -23,34 +24,24 @@ const LessonWatchDetails = ({
   const documents = lesson.documents ?? [];
   const quiz = lesson.quiz;
   const sentencePatterns = lesson.sentencePatterns ?? [];
+  const hasPatterns = sentencePatterns.length > 0;
   const vocabularyWords = lesson.vocabulary ?? lesson.vocabularyGroups?.flatMap((group) => group.words) ?? [];
-  const previewParams = new URLSearchParams(searchParams);
-  previewParams.set("preview", "vocabulary");
   const tabs = [
     { key: "overview", label: "Mục tiêu" },
     { key: "vocabulary", label: "Từ vựng" },
-    { key: "documents", label: `Tài liệu` },
+    { key: "patterns", label: "Mẫu câu" },
+    { key: "documents", label: "Tài liệu" },
+    { key: "quiz", label: "Ôn tập" },
   ];
 
   const selectTab = (key) => {
+    if (key === "patterns" && hasPatterns) {
+      onOpenPatterns();
+      return;
+    }
     setSection(key);
     scrollRef.current?.scrollTo({ top: 0 });
   };
-
-  const patternsButton = sentencePatterns.length > 0 && (
-    <button
-      type="button"
-      aria-label={`Xem ${sentencePatterns.length} ảnh minh họa`}
-      aria-haspopup="dialog"
-      onClick={onOpenPatterns}
-      className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold text-[var(--ink)]"
-    >
-      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
-        <Images size={14} aria-hidden="true" />
-        Mẫu câu
-      </span>
-    </button>
-  );
 
   const downloadDocument = async (document) => {
     if (downloadingId) return;
@@ -63,18 +54,18 @@ const LessonWatchDetails = ({
   };
 
   return (
-    <section aria-label="Thông tin bài học" className="lesson-watch-details min-w-0 sm:hidden">
-      <h2 className="shrink-0 break-words px-4 pb-2 pt-3 text-[16px] font-bold leading-6 text-[var(--ink)]">
+    <section aria-label="Thông tin bài học" className="lesson-watch-details min-w-0 sm:rounded-2xl sm:border sm:border-[var(--line)] sm:bg-[var(--surface)] sm:shadow-card">
+      <h2 className="shrink-0 break-words px-4 pb-2 pt-3 text-[16px] font-bold leading-6 text-[var(--ink)] sm:px-5 sm:pt-5 sm:text-[20px] sm:leading-7">
         Bài {lesson.order ?? 1}: {lesson.title}
       </h2>
 
-      <div className="lesson-content-tabs flex shrink-0 items-center gap-2 overflow-x-auto overscroll-x-contain px-4">
+      <div className="lesson-content-tabs flex shrink-0 items-center overflow-x-auto overscroll-x-contain px-4 sm:px-5">
         <div
           role="tablist"
           aria-label="Nội dung bài học"
           className="flex shrink-0 gap-2"
           onKeyDown={(event) => {
-            const buttons = [...event.currentTarget.querySelectorAll('[role="tab"]')];
+            const buttons = [...event.currentTarget.querySelectorAll('button')];
             const currentIndex = buttons.indexOf(document.activeElement);
             let nextIndex;
             if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
@@ -83,47 +74,37 @@ const LessonWatchDetails = ({
             else if (event.key === "End") nextIndex = tabs.length - 1;
             else return;
             event.preventDefault();
-            selectTab(tabs[nextIndex].key);
+            const nextKey = tabs[nextIndex].key;
+            if (nextKey !== "patterns" || !hasPatterns) selectTab(nextKey);
             buttons[nextIndex].focus();
+            buttons[nextIndex].scrollIntoView({ block: "nearest", inline: "nearest" });
           }}
         >
           {tabs.map(({ key, label }) => (
-            <Fragment key={key}>
-              <button
-                id={`${tabsId}-${key}-tab`}
-                type="button"
-                role="tab"
-                aria-controls={`${tabsId}-${key}-panel`}
-                aria-selected={section === key}
-                tabIndex={section === key ? 0 : -1}
-                onClick={() => selectTab(key)}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold"
-              >
-                <span className={`inline-flex min-h-9 items-center rounded-lg px-3 transition-colors ${section === key ? "bg-[var(--brand-solid)] text-[var(--on-brand)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--surface-3)]"}`}>
-                  {label}
-                </span>
-              </button>
-              {key === "vocabulary" && patternsButton}
-            </Fragment>
+            <button
+              key={key}
+              id={`${tabsId}-${key}-tab`}
+              type="button"
+              role={key === "patterns" && hasPatterns ? undefined : "tab"}
+              aria-haspopup={key === "patterns" && hasPatterns ? "dialog" : undefined}
+              aria-controls={key === "patterns" && hasPatterns ? "lesson-sentence-patterns-dialog" : `${tabsId}-${key}-panel`}
+              aria-selected={key === "patterns" && hasPatterns ? undefined : section === key}
+              tabIndex={(key === "patterns" && hasPatterns) || section === key ? 0 : -1}
+              onClick={(event) => {
+                selectTab(key);
+                event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold"
+            >
+              <span className={`inline-flex min-h-9 items-center rounded-lg px-3 transition-colors ${section === key ? "bg-[var(--brand-solid)] text-[var(--on-brand)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--surface-3)]"}`}>
+                {label}
+              </span>
+            </button>
           ))}
         </div>
-        {quiz && (
-          <button
-            type="button"
-            aria-label={quiz.bestScore != null ? "Làm lại bài ôn tập" : "Bắt đầu ôn tập"}
-            aria-haspopup="dialog"
-            onClick={onOpenQuiz}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold text-[var(--ink)]"
-          >
-            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-3 transition-colors hover:bg-[var(--surface-3)]">
-              <Play size={14} fill="currentColor" aria-hidden="true" />
-              Ôn tập
-            </span>
-          </button>
-        )}
       </div>
 
-      <div ref={scrollRef} className="lesson-tab-scroll min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 pt-2">
+      <div ref={scrollRef} className="lesson-tab-scroll min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 pt-2 sm:px-5 sm:pt-4">
         <div
           id={`${tabsId}-overview-panel`}
           role="tabpanel"
@@ -161,6 +142,14 @@ const LessonWatchDetails = ({
           />
         </div>
         <div
+          id={`${tabsId}-patterns-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabsId}-patterns-tab`}
+          hidden={section !== "patterns"}
+        >
+          <p className="text-[14px] leading-7 text-[var(--muted)]">Bài học này chưa có mẫu câu.</p>
+        </div>
+        <div
           id={`${tabsId}-documents-panel`}
           role="tabpanel"
           aria-labelledby={`${tabsId}-documents-tab`}
@@ -179,6 +168,18 @@ const LessonWatchDetails = ({
             </div>
           ) : (
             <p className="text-[14px] leading-7 text-[var(--muted)]">Bài học này chưa có tài liệu đính kèm.</p>
+          )}
+        </div>
+        <div
+          id={`${tabsId}-quiz-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabsId}-quiz-tab`}
+          hidden={section !== "quiz"}
+        >
+          {quiz ? (
+            <QuizCard quiz={quiz} onStart={onOpenQuiz} />
+          ) : (
+            <p className="text-[14px] leading-7 text-[var(--muted)]">Bài học này chưa có bài ôn tập.</p>
           )}
         </div>
       </div>
