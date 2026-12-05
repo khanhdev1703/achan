@@ -156,6 +156,7 @@ export function createAdminBackupService({ apiRoot, uri, gate, audit = async () 
     return {
         async list() {
             await initialize();
+            if (externalLock && !await fs.lstat(lock).then(() => true, (error) => { if (error.code === "ENOENT") return false; throw error; })) externalLock = false;
             const unavailableReason = externalLock ? "Máy chủ còn một tác vụ sao lưu đang chạy hoặc bị gián đoạn. Kiểm tra tác vụ trước khi tạo thêm." : await checkTools();
             return { backups: [...jobs.values()].map(publicJob).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), activeId,
                 paused: gate.paused, unavailableReason, limit: maxBackups, canCreate: !unavailableReason && !starting && !activeId && jobs.size < maxBackups };

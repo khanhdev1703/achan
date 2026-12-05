@@ -146,15 +146,16 @@ export async function verifyBackup(directory, { log = () => {} } = {}) {
 
 // Never put credentials in process arguments or echo tool output, which may
 // contain the URI/password. A private config is removed even when a tool fails.
-export async function runMongoTool(tool, args, uri) {
+export async function runMongoTool(tool, args, uri, { signal } = {}) {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "achan-mongo-"));
     await fs.chmod(directory, 0o700);
     const config = path.join(directory, "connection.yml");
     try {
         await fs.writeFile(config, `uri: ${JSON.stringify(uri)}\n`, { mode: 0o600, flag: "wx" });
         await new Promise((resolve, reject) => {
+            let failure;
             const child = spawn(tool, [`--config=${config}`, ...args], {
-                shell: false, windowsHide: true, stdio: "ignore",
+                shell: false, windowsHide: true, stdio: "ignore", signal,
             });
             // Allow normal Ctrl+C/shutdown to close the child and reach finally.
             const stop = () => child.kill("SIGTERM");
@@ -164,8 +165,8 @@ export async function runMongoTool(tool, args, uri) {
                 process.removeListener("SIGINT", stop);
                 process.removeListener("SIGTERM", stop);
             });
-            child.once("error", () => reject(new Error(`Không chạy được ${tool}. Hãy cài MongoDB Database Tools và kiểm tra PATH.`)));
-            child.once("close", (code) => code === 0 ? resolve() : reject(new Error(
+            child.once("error", () => { failure = new Error(`Không chạy được ${tool}. Kiểm tra MongoDB Database Tools, dung lượng ổ đĩa hoặc tác vụ đã bị dừng.`); });
+            child.once("close", (code) => failure ? reject(failure) : code === 0 ? resolve() : reject(new Error(
                 `${tool} thất bại (mã ${code}). Kiểm tra kết nối, quyền MongoDB, phiên bản Database Tools và dung lượng ổ đĩa.`,
             )));
         });
@@ -215,7 +216,7 @@ function requireOffline(offline) {
     if (offline !== true) throw new Error("Dừng toàn bộ API/worker ghi dữ liệu trước, rồi thêm --offline để xác nhận.");
 }
 
-async function schemaHash(apiRoot) {
+export async function schemaHash(apiRoot) {
     const schema = await fs.readFile(path.join(apiRoot, "prisma/schema.prisma"), "utf8");
     return createHash("sha256").update(schema.replace(/\r\n/g, "\n")).digest("hex");
 }
@@ -245,6 +246,7 @@ export async function createBackup({ apiRoot, output, uri, offline, log = () => 
     try {
         db = await connect(uri);
         const collections = await db.inventory();
+        if (collections.some((entry) => /^__achan_(?:stage|before)_/.test(entry.name))) throw new Error("Còn dữ liệu tạm của import. Hãy hoàn tất hoặc hủy import trước khi sao lưu.");
         log(`Đang sao lưu MongoDB (${collections.length} collection)...`);
         await runTool("mongodump", [`--db=${database}`, `--archive=${path.join(root, ARCHIVE)}`, "--gzip"], uri);
         await fs.chmod(path.join(root, ARCHIVE), 0o600);

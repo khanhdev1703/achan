@@ -48,8 +48,8 @@ test("admin backup HTTP integration: auth thật → snapshot MongoDB → file t
     const adminId = "111111111111111111111111";
     const studentId = "222222222222222222222222";
     await prisma.$runCommandRaw({ insert: "User", documents: [
-        { _id: { $oid: adminId }, name: "Admin test", role: "ADMIN", isDelete: false },
-        { _id: { $oid: studentId }, name: "Student test", role: "STUDENT", isDelete: false },
+        { _id: { $oid: adminId }, name: "Admin test", email: "admin@example.test", password: "admin-password-hash", studentCode: "ADMIN_TEST", role: "ADMIN", isDelete: false },
+        { _id: { $oid: studentId }, name: "Student test", email: "student@example.test", password: "student-password-hash", studentCode: "HS_TEST", role: "STUDENT", isDelete: false },
     ] });
     server = app.listen(0, "127.0.0.1");
     await new Promise((resolve) => server.once("listening", resolve));
@@ -69,10 +69,30 @@ test("admin backup HTTP integration: auth thật → snapshot MongoDB → file t
     const download = await fetch(`${url}/${job.id}/download`, { headers: { Cookie: cookie } });
     assert.equal(download.status, 200);
     assert.match(download.headers.get("content-disposition"), /attachment/);
-    assert.equal((await download.arrayBuffer()).byteLength, list.backups[0].bytes);
+    const backupBytes = Buffer.from(await download.arrayBuffer());
+    assert.equal(backupBytes.byteLength, list.backups[0].bytes);
+    const imports = `${url}/imports`;
+    const { adminImportService } = await import("../src/backup/adminImport.instance.js");
+    assert.equal((await fetch(imports, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 401);
+    const created = await fetch(imports, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "backup.tar", size: backupBytes.length, fingerprint: "http-test-file" }) });
+    assert.equal(created.status, 201, await created.clone().text());
+    const importId = (await created.json()).data.id;
+    assert.equal((await fetch(`${imports}/${importId}/chunks/0`, { method: "PUT", headers: { ...headers, "Content-Type": "application/octet-stream" }, body: backupBytes })).status, 200);
+    assert.deepEqual((await (await fetch(imports, { headers })).json()).data.job.received, [0]);
+    assert.equal((await fetch(`${imports}/${importId}/prepare`, { method: "POST", headers })).status, 202);
+    await adminImportService.settled();
+    const preview = (await (await fetch(imports, { headers })).json()).data.job;
+    assert.equal(preview.state, "ready", preview.error);
+    assert.equal(preview.summary.adminsKept, 1);
+    assert.equal((await fetch(`${imports}/${importId}/confirm`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ confirm: false }) })).status, 400);
+    assert.equal((await fetch(`${imports}/${importId}/confirm`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true, previewToken: preview.previewToken }) })).status, 202);
+    await adminImportService.settled();
+    const result = (await (await fetch(imports, { headers })).json()).data.job;
+    assert.equal(result.state, "completed", result.error);
     const removed = await fetch(`${url}/${job.id}`, { method: "DELETE", headers });
     assert.equal(removed.status, 200);
     const audit = (await prisma.$runCommandRaw({ find: "AdminAuditLog", filter: {} })).cursor.firstBatch;
-    assert.deepEqual(audit.map((entry) => entry.action), ["BACKUP_CREATE", "BACKUP_DELETE"]);
+    assert.deepEqual(audit.map((entry) => entry.action), ["BACKUP_CREATE", "BACKUP_IMPORT", "BACKUP_DELETE"]);
     assert.equal((await fetch(`${url}/${job.id}/download`, { headers: { Cookie: cookie } })).status, 401);
 });

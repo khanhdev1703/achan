@@ -14,6 +14,7 @@ import mediaAuth from './middlewares/mediaAuth.js';
 import lessonVideoUploadRoutes from './modules/lessons/lessonVideoUpload.js';
 import AppError from './utils/appError.js';
 import { backupWriteGate } from './backup/writeGate.js';
+import { adminImportRouter, adminImportService } from './backup/adminImport.instance.js';
 
 const app = express();
 
@@ -74,6 +75,10 @@ app.use(
 // Body parser
 // ==========================================
 
+app.use(async (req, res, next) => {
+    try { await adminImportService.initialize(); next(); }
+    catch { res.status(503).json({ success: false, message: 'Đang bảo vệ dữ liệu sau tác vụ import bị gián đoạn. Kiểm tra kết nối MongoDB và khởi động lại API để hoàn tác.' }); }
+});
 app.use(backupWriteGate.middleware);
 app.use(express.json());
 app.use(
@@ -128,6 +133,7 @@ app.use(
 // ==========================================
 
 app.use('/api/lessons/video-uploads', lessonVideoUploadRoutes);
+app.use('/api/admin/backups/imports', adminImportRouter);
 app.use(globalLimiter);
 
 // ==========================================

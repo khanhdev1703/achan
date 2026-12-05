@@ -8,7 +8,7 @@ import { backupWriteGate } from "./writeGate.js";
 import { createAdminBackupService, checkBackupSpace } from "./adminBackup.js";
 import { createBackupRouters } from "./adminBackup.routes.js";
 
-const getActor = async (id) => {
+export const getActor = async (id) => {
     const actor = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, role: true, isDelete: true, credentialVersion: true } });
     if (!actor || actor.role !== "ADMIN" || actor.isDelete) throw new AppError("Chỉ quản trị viên đang hoạt động được dùng sao lưu.", 403);
     return actor;

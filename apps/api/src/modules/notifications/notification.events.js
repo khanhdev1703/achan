@@ -24,7 +24,7 @@ const addClient = (userId, res) => {
     return () => {
         userClients.delete(res);
 
-        if (userClients.size === 0) {
+        if (userClients.size === 0 && clients.get(userId) === userClients) {
             clients.delete(userId);
         }
     };
@@ -57,4 +57,12 @@ const emitEnrollmentRequestChanged = (userId, request) =>
         status: request.status,
     });
 
-export { addClient, emitNotification, emitEnrollmentRequestChanged };
+const disconnectNotificationClients = () => {
+    const responses = [...clients.values()].flatMap((set) => [...set]);
+    clients.clear();
+    for (const res of responses) {
+        try { res.end(); } catch { /* Already closed. */ }
+    }
+};
+
+export { addClient, emitNotification, emitEnrollmentRequestChanged, disconnectNotificationClients };

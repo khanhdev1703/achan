@@ -1,8 +1,14 @@
 import apiClient from "@/lib/apiClient.js";
+import { uploadBackupImport } from "./backupImport.js";
 
 const unwrap = (response) => response.data.data;
 
 const adminApi = {
+    importStatus(config = {}) { return apiClient.get("/admin/backups/imports", config).then(unwrap); },
+    uploadImport(options) { return uploadBackupImport({ ...options, client: apiClient }); },
+    prepareImport(id) { return apiClient.post(`/admin/backups/imports/${id}/prepare`).then(unwrap); },
+    confirmImport(id, previewToken) { return apiClient.post(`/admin/backups/imports/${id}/confirm`, { confirm: true, previewToken }).then(unwrap); },
+    cancelImport(id) { return apiClient.delete(`/admin/backups/imports/${id}`).then(unwrap); },
     backups(config = {}) {
         return apiClient.get("/admin/backups", config).then(unwrap);
     },

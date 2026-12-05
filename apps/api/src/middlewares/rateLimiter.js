@@ -61,10 +61,18 @@ const videoUploadAuthLimiter = rateLimit({
     message: { success: false, message: "Quá nhiều yêu cầu upload không hợp lệ. Vui lòng thử lại sau." },
 });
 
+const importAuthLimiter = rateLimit({ windowMs: 60_000, limit: 60, skipSuccessfulRequests: true,
+    requestWasSuccessful: (req) => req.user?.role === "ADMIN", standardHeaders: "draft-8", legacyHeaders: false });
+const importLimiter = rateLimit({ windowMs: 60_000, limit: 600, keyGenerator: (req) => req.user.id,
+    standardHeaders: "draft-8", legacyHeaders: false,
+    message: { success: false, message: "Đang tải nhiều phần sao lưu. Hãy đợi rồi tiếp tục.", code: "IMPORT_RATE_LIMIT" } });
+
 export {
     globalLimiter,
     authLimiter,
     passwordLimiter,
     videoUploadLimiter,
     videoUploadAuthLimiter,
+    importAuthLimiter,
+    importLimiter,
 };

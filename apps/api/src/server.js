@@ -10,6 +10,7 @@ import {
 
 import { startTempUploadsCleanup } from "./utils/tempFiles.js";
 import { adminBackupService } from "./backup/adminBackup.instance.js";
+import { adminImportService } from "./backup/adminImport.instance.js";
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 3000;
@@ -37,6 +38,7 @@ const startServer = async () => {
                 `🔄 Connecting to database... (${attempt}/${MAX_RETRIES})`
             );
 
+            await adminImportService.initialize();
             await connectDatabase();
 
             databaseConnected = true;
@@ -112,6 +114,7 @@ const startServer = async () => {
 
         server.close(async () => {
             await adminBackupService.settled();
+            await adminImportService.settled();
             if (databaseConnected) {
                 await disconnectDatabase();
             }

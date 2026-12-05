@@ -22,6 +22,7 @@ export const actions = {
     SESSION_REVOKE: "Thu hồi phiên",
     BACKUP_CREATE: "Tạo bản sao lưu",
     BACKUP_DELETE: "Xóa bản sao lưu",
+    BACKUP_IMPORT: "Import bản sao lưu",
 };
 export const date = (value, time = false) =>
     value

@@ -4,6 +4,7 @@ import { Badge, Button, Modal, Page } from "../components/WorkspaceUI.jsx";
 import adminApi from "../api.js";
 import { date, errorMessage } from "../workspace.js";
 import toast from "@/lib/toast.js";
+import BackupImportPanel from "../components/BackupImportPanel.jsx";
 
 const busyStates = new Set(["waiting", "creating", "packing"]);
 const labels = { waiting: "Đang chờ", creating: "Đang sao lưu", packing: "Đang đóng gói", ready: "Hoàn tất", failed: "Chưa hoàn tất" };
@@ -22,6 +23,7 @@ export default function AdminBackupsPage() {
     const [removing, setRemoving] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+    const [importBusy, setImportBusy] = useState(false);
     const mounted = useRef(false);
     const reload = useCallback(async (signal) => {
         try {
@@ -85,11 +87,13 @@ export default function AdminBackupsPage() {
                     <p className="aw-note aw-backup-notice">Hệ thống tạm ngừng thao tác cập nhật trong lúc sao lưu database và học liệu, rồi tự mở lại. Nên thực hiện khi ít người đang học hoặc tải file.</p>
                     {data?.unavailableReason && <div className="aw-error" role="alert"><p>{data.unavailableReason}</p><a className="aw-text-link" href="https://www.mongodb.com/docs/database-tools/installation/" target="_blank" rel="noreferrer">Hướng dẫn cài Database Tools</a></div>}
                     {data && data.backups.length >= data.limit && <p className="aw-muted">Đã lưu tối đa {data.limit} bản. Tải về và xóa một bản cũ để tạo thêm.</p>}
-                    <Button variant="primary" className="aw-backup-create" disabled={!data?.canCreate || starting || deleting} onClick={create}>
+                    <Button variant="primary" className="aw-backup-create" disabled={!data?.canCreate || starting || deleting || importBusy} onClick={create}>
                         {starting || active ? <LoaderCircle size={18} className="animate-spin" /> : <Archive size={18} />}
                         {starting ? "Đang bắt đầu…" : active ? "Đang tạo bản sao lưu…" : "Tạo bản sao lưu"}
                     </Button>
                 </section>
+
+                <BackupImportPanel onBusyChange={setImportBusy} />
 
                 {active && <section className="aw-note aw-backup-progress" role="status" aria-live="polite"><LoaderCircle size={20} className="animate-spin shrink-0" /><div><strong>{active.stage}</strong><p>Bạn có thể rời trang. Tiến trình sẽ tiếp tục trên máy chủ.</p></div></section>}
                 {error && <div className="aw-error" role="alert">{error} {data && "Thông tin bên dưới là lần cập nhật gần nhất; hệ thống sẽ tự thử lại."}</div>}
@@ -105,7 +109,7 @@ export default function AdminBackupsPage() {
                         </article>)}
                     </div>
                 </section>
-                <section className="aw-panel aw-backup-help"><h2>Chuyển sang VPS mới</h2><ol><li>Tạo bản sao lưu rồi tải file <strong>.tar</strong> về.</li><li>Chuyển file lên VPS, giải nén và khôi phục bằng công cụ đi kèm dự án.</li><li>Kiểm tra đăng nhập và học liệu trước khi chuyển tên miền.</li></ol><p>File này chứa database và học liệu. Cấu hình máy chủ, tên miền và file .env cần được thiết lập riêng trên VPS.</p><p className="aw-muted">Bản sao lưu chứa dữ liệu riêng tư. Chỉ giữ và chuyển file cho người quản trị máy chủ.</p></section>
+                <section className="aw-panel aw-backup-help"><h2>Chuyển sang VPS mới</h2><ol><li>Tạo bản sao lưu trên máy cũ rồi tải file <strong>.tar</strong> về.</li><li>Trên Admin của VPS mới, chọn file tại <strong>Khôi phục từ file sao lưu</strong>, kiểm tra thông tin rồi xác nhận.</li><li>Kiểm tra đăng nhập và học liệu trước khi chuyển tên miền.</li></ol><p>File này chứa database và học liệu. Cấu hình máy chủ, tên miền và file .env cần được thiết lập riêng trên VPS.</p><p className="aw-muted">Bản sao lưu chứa dữ liệu riêng tư. Chỉ giữ và chuyển file cho người quản trị máy chủ.</p></section>
             </div>
             {removing && <Modal title="Xóa bản sao lưu?" busy={deleting} onClose={() => setRemoving(null)}><div className="aw-backup-delete"><p>Chỉ xóa file sao lưu được tạo lúc {date(removing.createdAt, true)} trên máy chủ. Dữ liệu đang sử dụng vẫn được giữ nguyên.</p><div className="aw-backup-card-actions"><Button disabled={deleting} onClick={() => setRemoving(null)}>Giữ lại</Button><Button variant="danger" disabled={deleting} onClick={remove}>{deleting ? "Đang xóa…" : "Xóa bản sao lưu"}</Button></div></div></Modal>}
         </Page>

@@ -19,12 +19,28 @@ Chạy bằng user vận hành API:
 
 ```sh
 mongodump --version
+mongorestore --version
 tar --version
 ```
 
 Nếu thiếu `mongodump`, cài [MongoDB Database Tools từ nguồn chính thức](https://www.mongodb.com/docs/database-tools/installation/), chọn gói cho Ubuntu 24.04 và đúng kiến trúc CPU. Nếu đã cấu hình kho MongoDB chính thức có gói `mongodb-database-tools`, có thể cài bằng trình quản lý gói của hệ thống. Cần kiểm tra PATH của user/tiến trình PM2 rồi khởi động lại API. Trang Admin tự kiểm tra lại công cụ sau tối đa 30 giây. Docker image của dự án đã có Database Tools và tar; volume `achan_backups:/app/backups` giữ bản sao lưu qua các lần thay container.
 
-### Khôi phục file tải về trên VPS mới
+### Import qua Admin trên VPS mới
+
+1. Cài ứng dụng, MongoDB replica set và tạo tài khoản Admin ban đầu trên VPS. User MongoDB của ứng dụng cần `dbOwner` trên database đích để khôi phục vùng tạm, tạo index và đổi tên collection trong cùng database.
+2. Mở website **của VPS**, đăng nhập Admin → **Sao lưu dữ liệu → Khôi phục từ file sao lưu**. Chọn file trên máy tính, không cần chép qua SSH trước.
+3. Bấm **Tải lên và kiểm tra**. File tải theo từng phần 8 MiB; khi ngắt mạng hoặc rời trang, chọn lại cùng file (tên/dung lượng/thời gian sửa) để tiếp tục các phần còn thiếu. Giới hạn file và dữ liệu giải nén là 20 GiB; hỗ trợ tar và tar gzip, nhận phần mở rộng `.tar`, `.tar.gz`, `.tgz`, `.taz` (nội dung phải thực sự là tar/gzip).
+4. Kiểm tra ngày backup, số học sinh/giáo viên/khóa học/học liệu và số Admin giữ lại. Chỉ bước **xác nhận khôi phục** mới thay dữ liệu đang dùng; hủy trước bước này không thay dữ liệu hiện tại.
+5. Xác nhận rằng dữ liệu hiện tại được thay thế. Hệ thống chuẩn bị học liệu trên volume đích rồi tạm khóa API và học liệu trong lúc chuyển đổi. Polling có thể nhận `503` trong giai đoạn này; trang tự thử lại và không đăng xuất Admin.
+6. Khi thành công, đăng nhập Admin hiện tại vẫn dùng được. Kiểm tra video, tài liệu, tài khoản và kết quả trước khi chuyển tên miền.
+
+Quy tắc giữ Admin: giữ nguyên toàn bộ document `User` có role `ADMIN` trên máy đích, gồm ID, hồ sơ, mật khẩu, trạng thái lưu trữ và phiên đăng nhập của họ; không lấy Admin từ file. Nếu Admin có ảnh nằm trong `uploads`, giữ ảnh đó và từ chối nếu nội dung trùng đường dẫn học liệu mới. Tài khoản học sinh/giáo viên và toàn bộ dữ liệu nghiệp vụ được lấy theo file; dữ liệu cũ bị loại bỏ. Không phục hồi `RefreshToken` từ file, đổi phiên bản thông tin đăng nhập của tài khoản nhập để token/cookie cũ không dùng tiếp. Thông báo của Admin nguồn không tồn tại trên máy đích bị loại; nhật ký lịch sử vẫn giữ các snapshot tên người thực hiện. ID/email/mã người dùng trùng với Admin đích hoặc quan hệ dữ liệu bị thiếu sẽ bị từ chối trước khi đổi dữ liệu.
+
+Import dùng collection có tiền tố riêng trong **cùng database**, kiểm tra đầy đủ rồi đổi tên collection (giữ index). Backup/import không chạy đồng thời; bản import đã kiểm tra giữ khóa tác vụ cho tới khi xác nhận hoặc hủy. Không có transaction bao trùm filesystem và MongoDB: journal bền vững tại `apps/api/backups/.active-import.json` ghi trạng thái chuyển đổi. Trước mốc `committed`, lỗi dẫn tới hoàn tác database và học liệu; sau mốc đó, phục hồi chỉ dọn bản cũ và giữ dữ liệu mới. Nếu MongoDB/đĩa chưa sẵn sàng để phục hồi, API giữ bảo trì; khi kết nối được sửa và API khởi động lại, journal được xử lý **trước** khi mở ứng dụng. Không tự xóa journal, collection `__achan_stage_*`/`__achan_before_*` hay thư mục `.achan-stage-*`/`.achan-before-*` khi có tác vụ dở dang. Không triển khai/restart chủ động giữa import; không chạy API/worker/công cụ quản trị khác cùng ghi database. Chỉ hỗ trợ một tiến trình API trên một máy như phần backup ở trên.
+
+File tải và vùng tạm nằm dưới `apps/api/backups/admin-imports`, không được Nginx/static phục vụ. Giải nén bằng bộ đọc tar có giới hạn, từ chối đường dẫn thoát thư mục, đường dẫn Windows, liên kết, thiết bị, tên trùng, quá nhiều tệp và dữ liệu giải nén quá giới hạn; mọi file được đối chiếu manifest/SHA-256. Cần dung lượng trống cho phần tải/ghép, bản giải nén, collection tạm và bản học liệu trên volume đích, ngoài dữ liệu đang dùng. Kích thước chưa nén của từng file được kiểm tra với đĩa trước khi ghi; lúc `mongorestore` chạy có giám sát dung lượng để dừng khi dưới vùng dự phòng. Các kết nối SSE cũ được đóng khi chuyển đổi, buộc xác thực lại trước khi nhận thông báo của bộ dữ liệu mới. Khi xem xong kết quả hoặc gặp lỗi kiểm tra, bấm **Đóng phiên và chọn file khác** để dọn file tạm. Khôi phục không thay `.env`, cấu hình Nginx, tên miền, TLS, tài khoản MongoDB hay mã nguồn.
+
+### Khôi phục bằng lệnh vào database trống (dành cho người vận hành)
 
 Chuẩn bị mã nguồn/cấu hình/database trống như mục PM2 bên dưới. Chép file `.tar` lên VPS, giải nén vào thư mục mới và dùng bundle bên trong:
 
@@ -36,7 +52,7 @@ npm run backup:verify -- --from /duong-dan/transfer-01/bundle
 npm run backup:restore -- --offline --from /duong-dan/transfer-01/bundle --confirm-database achan_new
 ```
 
-Thay tên file/đường dẫn và tên database thật ở VPS. Khôi phục toàn bộ thực hiện bằng công cụ trên máy chủ; không đưa thao tác ghi đè database đang chạy lên giao diện Admin. File backup không thay thế việc chuyển mã nguồn, `.env`, cấu hình Nginx, tên miền và runner triển khai.
+Thay tên file/đường dẫn và tên database thật ở VPS. Luồng CLI ở đây yêu cầu database trống và khôi phục nguyên bản, gồm cả Admin nguồn; khác với nút import trên giao diện luôn giữ Admin đích. File backup không thay thế việc chuyển mã nguồn, `.env`, cấu hình Nginx, tên miền và runner triển khai.
 
 ## Phạm vi
 

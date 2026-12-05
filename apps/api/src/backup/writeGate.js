@@ -9,12 +9,20 @@ export const supportsWebBackup = (environment = process.env) =>
 
 export function createWriteGate({ timeoutMs = 30_000 } = {}) {
     let paused = false;
+    let blockReads = false;
+    let blockControl = false;
+    const resume = () => { paused = false; blockReads = false; blockControl = false; };
     const active = new Set();
     return {
         get paused() { return paused; },
+        lockForRecovery() { paused = true; blockReads = true; blockControl = true; },
+        resumeRecovery: resume,
         middleware(req, res, next) {
             const backupRoute = /^\/api\/admin\/backups(?:\/|$)/.test(req.path);
-            if (!req.path.startsWith("/api/") || backupRoute || ["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+            const api = req.path.startsWith("/api/");
+            const media = req.path.startsWith("/uploads/");
+            const read = ["GET", "HEAD", "OPTIONS"].includes(req.method);
+            if ((!api && !(media && blockReads)) || (backupRoute && !blockControl) || (read && !blockReads)) return next();
             if (paused) {
                 res.set("Retry-After", "15");
                 return res.status(503).json({ success: false, code: "BACKUP_IN_PROGRESS", message: "Đang sao lưu dữ liệu. Vui lòng thử lại sau ít phút." });
@@ -26,18 +34,20 @@ export function createWriteGate({ timeoutMs = 30_000 } = {}) {
             res.once("finish", () => active.delete(operation));
             next();
         },
-        async pause() {
+        async pause(options = {}) {
             if (paused) throw new AppError("Đang có bản sao lưu được tạo.", 409);
             paused = true;
+            blockReads = options.blockReads === true;
+            blockControl = options.blockControl === true;
             const deadline = Date.now() + timeoutMs;
             try {
                 while (active.size) {
                     if (Date.now() >= deadline) throw new AppError("Có thao tác chưa hoàn tất. Hãy đợi tải lên/lưu dữ liệu xong rồi thử lại; nếu vẫn lỗi, khởi động lại API.", 409);
                     await new Promise((resolve) => setTimeout(resolve, 25));
                 }
-                return () => { paused = false; };
+                return resume;
             } catch (error) {
-                paused = false;
+                resume();
                 throw error;
             }
         },
