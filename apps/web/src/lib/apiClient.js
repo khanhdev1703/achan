@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import useAuthStore from "@/stores/authStore";
-import { shouldLogoutSession } from "@/lib/session";
+import { shouldLogoutSession, isSessionInvalidError } from "@/lib/session";
 
 const baseURL = `${import.meta.env.VITE_API_URL || ""}/api`;
 
@@ -110,7 +110,7 @@ apiClient.interceptors.response.use(
                     // Server từ chối refresh (cookie hết hạn/bị thu hồi)
                     // thì phiên thật sự kết thúc; lỗi mạng thì giữ phiên
                     // để lần request sau thử lại.
-                    if (refreshError?.response) {
+                    if (isSessionInvalidError(refreshError) && useAuthStore.getState().accessToken === accessToken) {
                         logout();
                     }
 

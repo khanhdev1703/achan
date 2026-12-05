@@ -3,6 +3,24 @@ import apiClient from "@/lib/apiClient.js";
 const unwrap = (response) => response.data.data;
 
 const adminApi = {
+    backups(config = {}) {
+        return apiClient.get("/admin/backups", config).then(unwrap);
+    },
+    createBackup() {
+        return apiClient.post("/admin/backups").then(unwrap);
+    },
+    deleteBackup(id) {
+        return apiClient.delete(`/admin/backups/${id}`).then(unwrap);
+    },
+    async downloadBackup(id) {
+        const { filename } = await apiClient.post(`/admin/backups/${id}/download-ticket`).then(unwrap);
+        const link = document.createElement("a");
+        link.href = `${apiClient.defaults.baseURL}/admin/backups/${id}/download`;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    },
     resetPassword(id, payload) {
         return apiClient
             .post(`/admin/workspace/users/${id}/password`, payload)

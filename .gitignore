@@ -125,6 +125,10 @@ Desktop.ini
 
 /exports/
 
+# Bản sao lưu chứa dữ liệu tài khoản và học liệu riêng tư
+backups/
+.achan-restore-*/
+
 
 # ==========================================
 # Misc

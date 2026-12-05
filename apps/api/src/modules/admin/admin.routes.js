@@ -2,11 +2,15 @@ import { Router } from "express";
 
 import adminController from "./admin.controller.js";
 import workspaceRoutes from "./admin.workspace.routes.js";
+import { adminBackupRouters } from "../../backup/adminBackup.instance.js";
 
 import auth from "../../middlewares/auth.js";
 import authorize from "../../middlewares/authorize.js";
 
 const router = Router();
+
+// Downloads use a short-lived cookie and recheck current ADMIN credentials.
+router.use("/backups", adminBackupRouters.download, adminBackupRouters.admin);
 
 // Toàn bộ API quản trị dữ liệu gốc chỉ dành cho ADMIN.
 router.use(auth, authorize("ADMIN"));

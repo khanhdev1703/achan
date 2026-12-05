@@ -199,6 +199,31 @@ Chỉ dùng dữ liệu mẫu trong môi trường phát triển. Chạy lại s
 
 ## Các lệnh thường dùng
 
+### Sao lưu và chuyển máy chủ
+
+**Dùng trên giao diện:** Admin → **Sao lưu dữ liệu** (`/admin/backups`) → **Tạo bản sao lưu** → chờ hoàn tất → **Tải về**. Nhận một file `.tar` chứa database và toàn bộ học liệu. Tác vụ chạy nền, xem lại được khi rời trang; lưu tối đa 3 bản trên máy chủ và có nút xóa bản cũ. Chỉ ADMIN được tạo/tải/xóa; tạo/xóa được ghi nhật ký. File lớn được tải trực tiếp bằng trình duyệt, không nạp toàn bộ vào RAM.
+
+Trong lúc chụp dữ liệu, API tạm khóa các thao tác ghi, đợi thao tác đang chạy hoàn tất rồi tự mở lại trước bước đóng gói. Luồng giao diện dành cho **một tiến trình API** như workflow PM2 hiện tại; cluster/nhiều API hay writer ngoài ứng dụng cần dùng luồng dừng toàn bộ và sao lưu bằng lệnh dưới đây. Máy Ubuntu cần `mongodump` và `tar` trong PATH của user chạy PM2; nếu thiếu công cụ, trang hiển thị hướng dẫn và không cho tạo bản chưa đầy đủ. Image Docker đã có sẵn các công cụ và volume `achan_backups` để lưu bản sao lưu.
+
+Đã có công cụ sao lưu **toàn bộ MongoDB và `uploads`**, kiểm tra SHA-256 và khôi phục sang database mới/trống. Video giữ nguyên để chép bằng `rsync` có thể tiếp tục khi ngắt mạng; database được nén riêng. Không cần tải video lớn qua trình duyệt.
+
+Trong `apps/api`, sau khi **dừng toàn bộ API/worker ghi dữ liệu** và cài [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/):
+
+```sh
+npm run backup:create -- --offline --out /srv/achan-backups/transfer-01
+npm run backup:verify -- --from /srv/achan-backups/transfer-01
+```
+
+Ở máy mới, cấu hình `DATABASE_URL` trỏ vào database mới, để `uploads` trống và dùng cùng phiên bản mã nguồn, sau đó:
+
+```sh
+npm run backup:restore -- --offline --from /srv/achan-backups/transfer-01 --confirm-database achan_new
+```
+
+Thay `achan_new` bằng đúng tên database trong `DATABASE_URL` máy mới. Bản sao lưu không chứa `.env` hay mã nguồn. Hướng dẫn đầy đủ cho PM2, Docker, chuyển file có thể tiếp tục, kiểm tra sau chuyển và xử lý gián đoạn: **[Sao lưu và chuyển máy chủ](docs/backup-and-migration.md)**.
+
+### Lệnh phát triển
+
 | Thư mục | Lệnh | Mục đích |
 | --- | --- | --- |
 | `apps/web` | `npm run dev` | Chạy frontend bằng Vite |
@@ -229,6 +254,7 @@ Chỉ dùng dữ liệu mẫu trong môi trường phát triển. Chạy lại s
 | `/api/quizzes` | Giáo viên quản lý đề trắc nghiệm |
 | `/api/notifications` | Thông báo của học sinh và giáo viên và luồng SSE |
 | `/api/admin/workspace` | Tổng quan vận hành, người dùng, khóa học, dữ liệu liên quan và nhật ký; chỉ ADMIN |
+| `/api/admin/backups` | Tạo nền, danh sách, cấp lượt tải và xóa bản sao lưu; chỉ ADMIN. Tải file bằng cookie ngắn hạn riêng |
 | `/api/admin/tables` | Tra cứu dữ liệu gốc, chỉ đọc và chỉ ADMIN |
 
 Các route được bảo vệ sử dụng header `Authorization: Bearer <accessToken>`. Quyền truy cập cụ thể được kiểm tra theo vai trò và tài nguyên.
@@ -243,7 +269,7 @@ Các route được bảo vệ sử dụng header `Authorization: Bearer <access
 - **Lưu trữ:** tệp tải lên nằm trong `apps/api/uploads`. Khi triển khai cần bố trí lưu trữ bền vững cho thư mục này.
 - **Upload video qua Cloudflare:** frontend tải video thành các phần tối đa 8 MiB qua `/api/lessons/video-uploads`, rồi gọi `POST /:uploadId/complete` để tạo/cập nhật bài học. API ghép nguyên byte bằng stream, hỗ trợ tổng dung lượng tối đa 1 GiB (1.073.741.824 byte) và kiểm tra giáo viên sở hữu khóa học. Toàn bộ luồng upload có giới hạn riêng 600 request/phút/tài khoản giáo viên, không tính vào giới hạn API chung 200 request/15 phút/IP. Yêu cầu sai xác thực/quyền bị giới hạn riêng theo IP. Phần bị lỗi mạng được thử lại tối đa 2 lần; khi gặp `429`, frontend chờ theo `Retry-After` (mặc định 60 giây nếu thiếu header), kể cả khi mở phiên hoặc hoàn tất upload. Bước hoàn tất không tự thử lại khi mất phản hồi mạng để tránh tạo bài trùng. Tệp tạm bỏ dở được dọn sau 24 giờ. Cần triển khai cả API và frontend mới; frontend gọi API khác origin cần được đọc header `Retry-After` qua CORS. Các tiến trình API nhận cùng phiên upload phải dùng chung thư mục `tmp/uploads`; video đã lưu vẫn nằm trong `uploads/lessons`.
 - **Avatar có sẵn:** 20 ảnh WebP 400×400 nằm trong `apps/web/public/images/avatars`, được phục vụ cùng frontend tại `/images/avatars/<id>.webp`. Backend chỉ lưu đường dẫn đã chọn trong `User.avatar`; frontend tự đổi các URL Unsplash cũ sang ảnh local khi nhận hồ sơ, không cần sửa dữ liệu cũ. Nguồn ảnh giữ trong `apps/web/src/features/profile/avatars.js`; các ảnh `plus.unsplash.com` cần quyền sử dụng theo [giấy phép Unsplash+](https://unsplash.com/plus/license). Avatar do người dùng tải lên sau này nên dùng backend/object storage.
-- **Docker:** đã có Dockerfile cho web/API, cấu hình Nginx và Compose cho web, API, MongoDB. Compose hiện chưa ánh xạ cổng ra máy chủ và chưa cấu hình MongoDB replica set; cần bổ sung theo môi trường trước khi dùng làm bộ triển khai đầy đủ.
+- **Docker:** đã có Dockerfile cho web/API, cấu hình Nginx và Compose cho web, API, MongoDB. `uploads` dùng volume `achan_uploads`; image API có `mongodump`/`mongorestore` và công cụ backup. Khi cập nhật từ container cũ, phải chép `uploads` cũ ra trước khi thay container (xem hướng dẫn backup). Compose hiện chưa ánh xạ cổng ra máy chủ và chưa cấu hình MongoDB replica set; cần bổ sung theo môi trường trước khi dùng làm bộ triển khai đầy đủ.
 - **CI/CD:** workflow hiện chạy khi push lên `main`, sử dụng runner tự quản lý, đường dẫn máy chủ và tiến trình PM2 đã cấu hình sẵn; cần điều chỉnh nếu triển khai ở máy khác.
 
 ## Quy ước giao diện

@@ -5,6 +5,44 @@
     padding: 24px 16px 40px;
     color: var(--ink);
 }
+
+.aw-backup-title { display: flex; align-items: flex-start; gap: 12px; }
+.aw-backup-title > div { min-width: 0; }
+.aw-backup-title h2 { font-size: 18px; font-weight: 750; line-height: 1.4; letter-spacing: -.025em; }
+.aw-backup-title p, .aw-backup-help p, .aw-backup-help li { font-size: 13px; line-height: 1.7; color: var(--muted); }
+.aw-backup-title p { margin-top: 5px; }
+.aw-backup-coverage { display: grid; gap: 16px; margin: 24px 0; }
+.aw-backup-coverage > div { display: flex; align-items: flex-start; gap: 10px; }
+.aw-backup-coverage svg { flex-shrink: 0; color: var(--brand-text); margin-top: 2px; }
+.aw-backup-coverage strong { display: block; font-size: 13px; font-weight: 650; }
+.aw-backup-coverage small { display: block; font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 4px; }
+.aw-backup-notice { margin: 0 0 16px; }
+.aw-backup-create { width: 100%; margin-top: 12px; }
+.aw-backup-progress { display: flex; gap: 12px; align-items: flex-start; margin: 0; }
+.aw-backup-progress strong { font-size: 13px; }
+.aw-backup-progress p { font-size: 12px; line-height: 1.6; margin-top: 4px; }
+.aw-backup-card-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.aw-backup-card-head > div { min-width: 0; }
+.aw-backup-card h3 { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; line-height: 1.7; margin-top: 5px; }
+.aw-backup-card > p { margin-top: 14px; }
+.aw-backup-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.aw-backup-details dt { font-size: 12px; color: var(--muted); }
+.aw-backup-details dd { font-size: 15px; font-weight: 650; margin-top: 4px; overflow-wrap: anywhere; }
+.aw-backup-verified { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--brand-text); }
+.aw-backup-verified svg { flex-shrink: 0; margin-top: 2px; }
+.aw-backup-card-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.aw-backup-help h2 { font-size: 16px; font-weight: 700; }
+.aw-backup-help ol { list-style: decimal; padding-left: 20px; margin: 12px 0; }
+.aw-backup-help li { padding-left: 3px; margin: 8px 0; }
+.aw-backup-help p + p { margin-top: 10px; }
+.aw-backup-delete { padding: 20px; font-size: 14px; line-height: 1.7; }
+@media (min-width: 640px) {
+    .aw-backup-create { width: auto; }
+    .aw-backup-card-head { flex-direction: row; justify-content: space-between; }
+    .aw-backup-card-head .aw-badge { flex-shrink: 0; }
+    .aw-backup-card-actions { flex-direction: row; }
+    .aw-backup-coverage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .aw-heading {
     display: flex;
     flex-direction: column;

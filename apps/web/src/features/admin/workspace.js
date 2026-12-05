@@ -20,6 +20,8 @@ export const actions = {
     PASSWORD_CHANGE: "Đổi mật khẩu",
     PASSWORD_RESET: "Cấp lại mật khẩu",
     SESSION_REVOKE: "Thu hồi phiên",
+    BACKUP_CREATE: "Tạo bản sao lưu",
+    BACKUP_DELETE: "Xóa bản sao lưu",
 };
 export const date = (value, time = false) =>
     value

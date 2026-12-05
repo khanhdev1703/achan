@@ -9,6 +9,7 @@ import {
 } from "./config/database.js";
 
 import { startTempUploadsCleanup } from "./utils/tempFiles.js";
+import { adminBackupService } from "./backup/adminBackup.instance.js";
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 3000;
@@ -110,6 +111,7 @@ const startServer = async () => {
         );
 
         server.close(async () => {
+            await adminBackupService.settled();
             if (databaseConnected) {
                 await disconnectDatabase();
             }

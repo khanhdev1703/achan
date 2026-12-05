@@ -13,6 +13,7 @@ import errorMiddleware from './middlewares/errorMiddleware.js';
 import mediaAuth from './middlewares/mediaAuth.js';
 import lessonVideoUploadRoutes from './modules/lessons/lessonVideoUpload.js';
 import AppError from './utils/appError.js';
+import { backupWriteGate } from './backup/writeGate.js';
 
 const app = express();
 
@@ -73,6 +74,7 @@ app.use(
 // Body parser
 // ==========================================
 
+app.use(backupWriteGate.middleware);
 app.use(express.json());
 app.use(
     express.urlencoded({

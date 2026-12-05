@@ -1,5 +1,6 @@
 import {
     BookOpen,
+    Archive,
     Database,
     History,
     KeyRound,
@@ -19,6 +20,7 @@ export const adminWorkspaceItems = [
     { label: "Phiên đăng nhập", path: "/admin/sessions", icon: KeyRound },
     { label: "Khóa học", path: "/admin/courses", icon: BookOpen },
     { label: "Nhật ký quản trị", path: "/admin/logs", icon: History },
+    { label: "Sao lưu dữ liệu", path: "/admin/backups", icon: Archive },
     { label: "Dữ liệu nâng cao", path: "/admin/advanced", icon: Database },
 ];
 const collections = [

@@ -11,6 +11,9 @@
 **/coverage
 **/*.log
 **/tmp
+**/uploads
+**/backups
+**/.achan-restore-*
 
 README.md
 AGENTS.md

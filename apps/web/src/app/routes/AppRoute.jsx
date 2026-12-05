@@ -111,6 +111,7 @@ const AdminSessionsPage = lazy(
     () => import("@/features/admin/pages/AdminSessionsPage.jsx")
 );
 const AdminAdvancedPage = lazy(() => import("@/features/admin/pages/AdminAdvancedPage.jsx"));
+const AdminBackupsPage = lazy(() => import("@/features/admin/pages/AdminBackupsPage.jsx"));
 
 const AppRoute = () => {
     return (
@@ -318,6 +319,7 @@ const AppRoute = () => {
                                 <Route path="password" element={<ChangePasswordPage />} />
                             </Route>
                             <Route path="advanced" element={<AdminAdvancedPage />} />
+                            <Route path="backups" element={<AdminBackupsPage />} />
 
                             <Route
                                 path="data/:tableKey"
