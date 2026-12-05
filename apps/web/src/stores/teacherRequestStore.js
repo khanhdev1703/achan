@@ -48,7 +48,7 @@ const useTeacherRequestStore = create((set, get) => ({
         }
     },
 
-    async review(request, decision) {
+    async review(request, decision, durationMonths) {
         if (get().reviewingIds.includes(request.id)) return false;
         const accountId = get().accountId;
         set((state) => ({
@@ -57,7 +57,7 @@ const useTeacherRequestStore = create((set, get) => ({
             fetching: false,
         }));
         try {
-            const response = await enrollmentApi.reviewRequest(request, decision);
+            const response = await enrollmentApi.reviewRequest(request, decision, durationMonths);
             if (get().accountId !== accountId) return false;
             set((state) => ({
                 requests: state.requests.map((item) =>

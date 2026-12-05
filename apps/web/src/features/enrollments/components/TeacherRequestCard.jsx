@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { CalendarPlus, Check, CheckCircle2, Clock3, UserPlus, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
 import convertToVNTime from "@/lib/format/convertTimeVN.js";
 import UserAvatar from "@/components/ui/UserAvatar.jsx";
+import ReviewEnrollmentModal from "./ReviewEnrollmentModal.jsx";
 
 export default function TeacherRequestCard({ request, showCourse = true }) {
+    const [reviewOpen, setReviewOpen] = useState(false);
     const review = useTeacherRequestStore((state) => state.review);
     const busy = useTeacherRequestStore((state) => state.reviewingIds.includes(request.id));
     const renewal = request.type === "RENEW";
@@ -75,7 +78,7 @@ export default function TeacherRequestCard({ request, showCourse = true }) {
                         type="button"
                         disabled={busy}
                         aria-label={`Duyệt ${renewal ? "gia hạn" : "đăng ký"} của ${name}`}
-                        onClick={() => review(request, "APPROVED")}
+                        onClick={() => setReviewOpen(true)}
                         className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-solid)] px-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-solid-hover)] disabled:opacity-50"
                     >
                         <Check size={16} />
@@ -90,6 +93,13 @@ export default function TeacherRequestCard({ request, showCourse = true }) {
                     {request.status === "APPROVED" ? "Đã duyệt" : "Đã từ chối"}
                     {request.reviewedAt ? ` · ${convertToVNTime(request.reviewedAt)}` : ""}
                 </p>
+            )}
+            {reviewOpen && pending && (
+                <ReviewEnrollmentModal
+                    key={`${request.id}:${request.updatedAt}`}
+                    request={request}
+                    onClose={() => setReviewOpen(false)}
+                />
             )}
         </article>
     );

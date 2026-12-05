@@ -154,7 +154,7 @@ export const createEnrollmentRequestService = (db = prisma, emit = emitNotificat
         }
     },
 
-    async review({ requestId, teacherId, decision, updatedAt }) {
+    async review({ requestId, teacherId, decision, updatedAt, durationMonths }) {
         if (!["APPROVED", "REJECTED"].includes(decision))
             throw new AppError("Quyết định không hợp lệ.", 400);
         if (!updatedAt || Number.isNaN(new Date(updatedAt).getTime()))
@@ -169,10 +169,21 @@ export const createEnrollmentRequestService = (db = prisma, emit = emitNotificat
                     throw new AppError("Không tìm thấy yêu cầu.", 404);
                 if (request.course.teacherId !== teacherId)
                     throw new AppError("Bạn không có quyền duyệt yêu cầu này.", 403);
+                const months = durationMonths === undefined ? request.durationMonths : durationMonths;
+                if (
+                    decision === "APPROVED" &&
+                    (!Number.isSafeInteger(months) || months > 2147483647 || months < (request.type === "RENEW" ? 1 : 0))
+                )
+                    throw new AppError("Số tháng không hợp lệ. Vui lòng chọn số tháng nguyên hợp lệ.", 400);
                 const now = new Date();
+                const reviewedData = {
+                    status: decision,
+                    reviewedAt: now,
+                    ...(decision === "APPROVED" ? { durationMonths: months } : {}),
+                };
                 const claimed = await tx.enrollmentRequest.updateMany({
                     where: { id: requestId, status: "PENDING", updatedAt: new Date(updatedAt) },
-                    data: { status: decision, reviewedAt: now },
+                    data: reviewedData,
                 });
                 if (!claimed.count)
                     throw new AppError(
@@ -188,6 +199,14 @@ export const createEnrollmentRequestService = (db = prisma, emit = emitNotificat
                         },
                     };
                     const current = await tx.enrollment.findUnique({ where: key });
+                    const base = request.type === "RENEW" && current?.expiresAt > now
+                        ? current.expiresAt
+                        : now;
+                    const expiresAt = months === 0
+                        ? new Date("9999-12-31T23:59:59.999Z")
+                        : addEnrollmentMonths(base, months);
+                    if (!Number.isFinite(expiresAt.getTime()) || (months > 0 && expiresAt.getUTCFullYear() >= 9999))
+                        throw new AppError("Số tháng quá lớn. Vui lòng chọn thời hạn ngắn hơn.", 400);
                     if (request.type === "ENROLL") {
                         if (current)
                             throw new AppError("Học sinh đã được ghi danh. Vui lòng tải lại.", 409);
@@ -196,18 +215,14 @@ export const createEnrollmentRequestService = (db = prisma, emit = emitNotificat
                                 studentId: request.studentId,
                                 courseId: request.courseId,
                                 enrolledAt: now,
-                                expiresAt:
-                                    request.durationMonths === 0
-                                        ? new Date("9999-12-31T23:59:59.999Z")
-                                        : addEnrollmentMonths(now, request.durationMonths),
+                                expiresAt,
                             },
                         });
                     } else {
                         if (!current) throw new AppError("Học sinh không còn trong khóa học.", 409);
-                        const base = current.expiresAt > now ? current.expiresAt : now;
                         enrollment = await tx.enrollment.update({
                             where: { id: current.id },
-                            data: { expiresAt: addEnrollmentMonths(base, request.durationMonths) },
+                            data: { expiresAt },
                         });
                     }
                 }
@@ -242,7 +257,7 @@ export const createEnrollmentRequestService = (db = prisma, emit = emitNotificat
                     data: { isRead: true, readAt: now },
                 });
                 return {
-                    request: { ...request, status: decision, reviewedAt: now },
+                    request: { ...request, ...reviewedData },
                     enrollment,
                     notification,
                 };

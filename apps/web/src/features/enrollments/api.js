@@ -10,8 +10,8 @@ const enrollmentApi = {
     async submitRequest(courseId, type, durationMonths) {
         return (await apiClient.post(`/enrollments/course/${courseId}/request`, { type, durationMonths })).data;
     },
-    async reviewRequest(request, decision) {
-        return (await apiClient.patch(`/enrollments/requests/${request.id}`, { decision, updatedAt: request.updatedAt })).data;
+    async reviewRequest(request, decision, durationMonths) {
+        return (await apiClient.patch(`/enrollments/requests/${request.id}`, { decision, updatedAt: request.updatedAt, durationMonths })).data;
     },
     async cancelRequest(request) {
         return (await apiClient.patch(`/enrollments/requests/${request.id}/cancel`, {

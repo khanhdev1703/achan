@@ -249,6 +249,69 @@ test("only the owning teacher may review; stale views cannot review resubmitted 
     assert.equal(fixture.state().enrollment, null);
 });
 
+test("teacher can replace the requested duration when approving registration", async () => {
+    for (const durationMonths of [1, 7, 24]) {
+        const request = pending();
+        const fixture = setup({ request });
+        const result = await review(fixture.service, request, { durationMonths });
+        assert.equal(result.request.durationMonths, durationMonths);
+        assert.equal(fixture.state().request.durationMonths, durationMonths);
+        assert.equal(fixture.state().course.durationMonths, 3);
+        assert.equal(+result.enrollment.expiresAt, +addEnrollmentMonths(result.request.reviewedAt, durationMonths));
+        assert.equal(+fixture.state().notifications[0].data.expiresAt, +result.enrollment.expiresAt);
+    }
+});
+
+test("invalid approval durations do not process the request or grant access", async () => {
+    for (const durationMonths of [-1, 1.5, "6", null, NaN, Infinity, 2147483647, 2147483648, Number.MAX_SAFE_INTEGER]) {
+        const request = pending();
+        const fixture = setup({ request });
+        await assert.rejects(review(fixture.service, request, { durationMonths }), { statusCode: 400 });
+        assert.equal(fixture.state().request.status, "PENDING");
+        assert.equal(fixture.state().request.durationMonths, 3);
+        assert.equal(fixture.state().enrollment, null);
+        assert.equal(fixture.state().notifications.length, 0);
+    }
+});
+
+test("custom approval still checks ownership and request version", async () => {
+    const request = pending();
+    const fixture = setup({ request });
+    await assert.rejects(review(fixture.service, request, { durationMonths: 7, teacherId: "other" }), { statusCode: 403 });
+    await assert.rejects(review(fixture.service, request, { durationMonths: 7, updatedAt: "2025-01-01" }), { statusCode: 409 });
+    assert.equal(fixture.state().request.durationMonths, 3);
+    assert.equal(fixture.state().enrollment, null);
+});
+
+test("rejection ignores an optional duration and preserves the original request", async () => {
+    const request = pending();
+    const fixture = setup({ request });
+    const result = await review(fixture.service, request, { decision: "REJECTED", durationMonths: 7 });
+    assert.equal(result.request.durationMonths, 3);
+    assert.equal(fixture.state().request.durationMonths, 3);
+    assert.equal(fixture.state().enrollment, null);
+});
+
+test("teacher can set a finite duration for an unlimited registration", async () => {
+    const request = pending({ durationMonths: 0 });
+    const fixture = setup({ request });
+    const result = await review(fixture.service, request, { durationMonths: 7 });
+    assert.equal(+result.enrollment.expiresAt, +addEnrollmentMonths(result.request.reviewedAt, 7));
+    assert.equal(result.request.durationMonths, 7);
+});
+
+test("renewal approval uses the teacher's chosen duration", async () => {
+    for (const expiresAt of [new Date("2030-01-31T08:00:00Z"), new Date("2020-01-01")]) {
+        const request = pending({ type: "RENEW" });
+        const fixture = setup({ request, enrollment: { id: "enrollment", expiresAt } });
+        await assert.rejects(review(fixture.service, request, { durationMonths: 0 }), { statusCode: 400 });
+        const result = await review(fixture.service, request, { durationMonths: 7 });
+        const base = expiresAt > result.request.reviewedAt ? expiresAt : result.request.reviewedAt;
+        assert.equal(+result.enrollment.expiresAt, +addEnrollmentMonths(base, 7));
+        assert.equal(result.request.durationMonths, 7);
+    }
+});
+
 test("rejection preserves access/expiry and notifies student; resubmission is allowed", async () => {
     const request = pending();
     const fixture = setup({ request });
@@ -274,8 +337,9 @@ test("renewal approval extends an active expiry; expired enrollment starts from 
 test("notification failure rolls back approval and enrollment together", async () => {
     const request = pending();
     const fixture = setup({ request, notificationFails: true });
-    await assert.rejects(review(fixture.service, request), /notification unavailable/);
+    await assert.rejects(review(fixture.service, request, { durationMonths: 7 }), /notification unavailable/);
     assert.equal(fixture.state().request.status, "PENDING");
+    assert.equal(fixture.state().request.durationMonths, 3);
     assert.equal(fixture.state().enrollment, null);
     assert.equal(fixture.emitted.length, 0);
 });

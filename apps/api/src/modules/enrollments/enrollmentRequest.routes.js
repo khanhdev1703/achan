@@ -54,6 +54,7 @@ router.patch(
             teacherId: req.user.id,
             decision: req.body.decision,
             updatedAt: req.body.updatedAt,
+            durationMonths: req.body.durationMonths,
         }),
     ),
 );
