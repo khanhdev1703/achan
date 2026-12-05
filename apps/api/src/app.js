@@ -86,6 +86,8 @@ app.use(
 
 const uploadsDir = path.join(process.cwd(), 'uploads');
 
+app.use('/uploads/listening', mediaAuth, express.static(path.join(uploadsDir, 'listening')));
+
 // Ảnh khóa học: công khai để landing/card dùng trực tiếp
 app.use(
     '/uploads/courses',

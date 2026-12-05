@@ -294,6 +294,8 @@ const lessonService = {
             ...lesson,
             vocabulary: undefined,
             sentencePatterns: undefined,
+            audio: undefined,
+            audioName: undefined,
         }));
     },
 
@@ -390,6 +392,8 @@ const lessonService = {
         return {
             ...lesson,
             vocabulary: contentAccess ? lesson.vocabulary ?? [] : [],
+            audio: contentAccess ? lesson.audio ?? null : null,
+            audioName: contentAccess ? lesson.audioName ?? null : null,
             sentencePatterns: contentAccess ? lesson.sentencePatterns ?? [] : [],
         };
     },
@@ -728,6 +732,7 @@ const lessonService = {
 
         const mediaUrls = [
             lesson.video,
+            lesson.audio,
             ...(lesson.documents || []).map((document) => document.url),
             ...(lesson.sentencePatterns || []).map((pattern) => pattern.url),
         ].filter(Boolean);

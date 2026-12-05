@@ -2,13 +2,24 @@ import { Router } from "express";
 
 import auth from "../../middlewares/auth.js";
 import authorize from "../../middlewares/authorize.js";
-import { imageUpload, videoUpload } from "../../middlewares/upload.js";
+import { audioUpload, imageUpload, videoUpload } from "../../middlewares/upload.js";
+import lessonAudioController from "./lessonAudio.controller.js";
+import AppError from "../../utils/appError.js";
 
 import lessonController from "./lesson.controller.js";
 
 const router = Router();
 
 router.use(auth);
+
+router.put("/:id/audio", authorize("TEACHER"), (req, res, next) => {
+    audioUpload.single("audio")(req, res, (error) => {
+        if (error?.code === "LIMIT_FILE_SIZE") return next(new AppError("File MP3 tối đa 50 MB.", 413));
+        if (error?.name === "MulterError") return next(new AppError("Vui lòng tải lên đúng một file MP3.", 400));
+        next(error);
+    });
+}, lessonAudioController.save);
+router.delete("/:id/audio", authorize("TEACHER"), lessonAudioController.save);
 
 // ==========================================
 // Lesson

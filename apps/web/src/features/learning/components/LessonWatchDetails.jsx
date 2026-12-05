@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { BookOpen, CheckCircle2, FileText, Headphones, Images, ListChecks, Target } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import DocumentCard from "@/features/documents/components/DocumentCard.jsx";
 import LessonVocabulary from "./LessonVocabulary.jsx";
@@ -14,6 +14,7 @@ const LessonWatchDetails = ({
   onDownload,
   onOpenQuiz,
   onOpenPatterns,
+  onOpenListening,
 }) => {
   const [searchParams] = useSearchParams();
   const vocabularyPreview = import.meta.env.DEV && searchParams.get("preview") === "vocabulary" && !lesson.vocabulary?.length;
@@ -27,14 +28,19 @@ const LessonWatchDetails = ({
   const hasPatterns = sentencePatterns.length > 0;
   const vocabularyWords = lesson.vocabulary ?? lesson.vocabularyGroups?.flatMap((group) => group.words) ?? [];
   const tabs = [
-    { key: "overview", label: "Mục tiêu" },
-    { key: "vocabulary", label: "Từ vựng" },
-    { key: "patterns", label: "Mẫu câu" },
-    { key: "documents", label: "Tài liệu" },
-    { key: "quiz", label: "Ôn tập" },
+    { key: "overview", label: "Mục tiêu", icon: Target },
+    { key: "vocabulary", label: "Từ vựng", icon: BookOpen },
+    { key: "patterns", label: "Mẫu câu", icon: Images },
+    { key: "listening", label: "Luyện nghe", icon: Headphones },
+    { key: "documents", label: "Tài liệu", icon: FileText },
+    { key: "quiz", label: "Ôn tập", icon: ListChecks },
   ];
 
   const selectTab = (key) => {
+    if (key === "listening") {
+      onOpenListening();
+      return;
+    }
     if (key === "patterns" && hasPatterns) {
       onOpenPatterns();
       return;
@@ -75,28 +81,29 @@ const LessonWatchDetails = ({
             else return;
             event.preventDefault();
             const nextKey = tabs[nextIndex].key;
-            if (nextKey !== "patterns" || !hasPatterns) selectTab(nextKey);
+            if (nextKey !== "listening" && (nextKey !== "patterns" || !hasPatterns)) selectTab(nextKey);
             buttons[nextIndex].focus();
             buttons[nextIndex].scrollIntoView({ block: "nearest", inline: "nearest" });
           }}
         >
-          {tabs.map(({ key, label }) => (
+          {tabs.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               id={`${tabsId}-${key}-tab`}
               type="button"
-              role={key === "patterns" && hasPatterns ? undefined : "tab"}
-              aria-haspopup={key === "patterns" && hasPatterns ? "dialog" : undefined}
-              aria-controls={key === "patterns" && hasPatterns ? "lesson-sentence-patterns-dialog" : `${tabsId}-${key}-panel`}
-              aria-selected={key === "patterns" && hasPatterns ? undefined : section === key}
-              tabIndex={(key === "patterns" && hasPatterns) || section === key ? 0 : -1}
+              role={key === "listening" || (key === "patterns" && hasPatterns) ? undefined : "tab"}
+              aria-haspopup={key === "listening" || (key === "patterns" && hasPatterns) ? "dialog" : undefined}
+              aria-controls={key === "listening" ? "lesson-listening-dialog" : key === "patterns" && hasPatterns ? "lesson-sentence-patterns-dialog" : `${tabsId}-${key}-panel`}
+              aria-selected={key === "listening" || (key === "patterns" && hasPatterns) ? undefined : section === key}
+              tabIndex={key === "listening" || (key === "patterns" && hasPatterns) || section === key ? 0 : -1}
               onClick={(event) => {
                 selectTab(key);
                 event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
               }}
               className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg py-1 text-[13px] font-semibold"
             >
-              <span className={`inline-flex min-h-9 items-center rounded-lg px-3 transition-colors ${section === key ? "bg-[var(--brand-solid)] text-[var(--on-brand)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--surface-3)]"}`}>
+              <span className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 transition-colors ${section === key ? "bg-[var(--brand-solid)] text-[var(--on-brand)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:bg-[var(--surface-3)]"}`}>
+                <Icon size={16} strokeWidth={1.9} className="shrink-0" aria-hidden="true" />
                 {label}
               </span>
             </button>

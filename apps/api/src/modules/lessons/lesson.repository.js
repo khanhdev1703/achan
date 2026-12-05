@@ -1,6 +1,18 @@
 import { prisma } from "../../config/database.js";
 
 const lessonRepository = {
+    // Tránh hai lượt thay file đồng thời ghi đè nhau và để lại file mồ côi.
+    async replaceAudio(lessonId, previousAudio, data) {
+        return prisma.lesson.updateMany({
+            where: {
+                id: lessonId,
+                ...(previousAudio
+                    ? { audio: previousAudio }
+                    : { OR: [{ audio: null }, { audio: { isSet: false } }] }),
+            },
+            data,
+        });
+    },
     /*
      * ==========================================
      * Find lesson by ID

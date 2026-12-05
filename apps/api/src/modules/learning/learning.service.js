@@ -748,6 +748,8 @@ const learningService = {
           // Không trả link video/tài liệu của bài
           // bị khóa cho học sinh chưa đăng ký.
           video: isLocked ? null : lesson.video,
+          audio: isLocked ? null : lesson.audio ?? null,
+          audioName: isLocked ? null : lesson.audioName ?? null,
           vocabulary: isLocked ? [] : lesson.vocabulary ?? [],
           documents: isLocked
             ? []

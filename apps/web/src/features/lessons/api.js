@@ -2,6 +2,19 @@ import apiClient from "@/lib/apiClient";
 import { saveLessonWithVideo } from "./lib/videoUpload.js";
 
 const lessonApi = {
+    async uploadAudio(lessonId, file, onProgress) {
+        const data = new FormData();
+        data.append("audio", file);
+        const response = await apiClient.put(`/lessons/${lessonId}/audio`, data, {
+            timeout: 0,
+            onUploadProgress: (event) => onProgress?.(event.total ? Math.round(event.loaded * 100 / event.total) : 0),
+        });
+        return response.data;
+    },
+    async deleteAudio(lessonId) {
+        const response = await apiClient.delete(`/lessons/${lessonId}/audio`);
+        return response.data;
+    },
     async updateVocabulary(lessonId, vocabulary) {
         const response = await apiClient.put(
             `/lessons/${lessonId}/vocabulary`,

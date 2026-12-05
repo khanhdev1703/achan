@@ -137,6 +137,10 @@ model Lesson {
   // URL hoặc path của video
   video String?
 
+  // Mỗi bài chỉ có một file MP3 luyện nghe.
+  audio     String?
+  audioName String?
+
   // Ordered list of { id, lao, vietnamese, phonetic }; optional for older lessons.
   vocabulary Json?
 

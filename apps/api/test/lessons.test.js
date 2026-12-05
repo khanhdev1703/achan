@@ -52,7 +52,7 @@ test("rejects missing titles and other teachers before creating a lesson", async
 
 test("deletion checks ownership and cleans files only after database success", async (t) => {
     setup(t);
-    const lesson = { id: "lesson", courseId: course.id, video: "/video.mp4", documents: [{ url: "/doc.pdf" }] };
+    const lesson = { id: "lesson", courseId: course.id, video: "/video.mp4", audio: "/uploads/listening/audio.mp3", documents: [{ url: "/doc.pdf" }] };
     t.mock.method(lessonRepository, "findById", async () => lesson);
     t.mock.method(lessonRepository, "delete", async () => { throw new Error("database failure"); });
     await assert.rejects(lessonService.deleteLesson({ lessonId: lesson.id, teacherId: "other" }), { statusCode: 403 });
@@ -61,7 +61,7 @@ test("deletion checks ownership and cleans files only after database success", a
     assert.equal(storage.remove.mock.callCount(), 0);
     lessonRepository.delete.mock.mockImplementation(async () => lesson);
     await lessonService.deleteLesson({ lessonId: lesson.id, teacherId: "teacher" });
-    assert.deepEqual(storage.remove.mock.calls.map((call) => call.arguments[0]), ["/video.mp4", "/doc.pdf"]);
+    assert.deepEqual(storage.remove.mock.calls.map((call) => call.arguments[0]), ["/video.mp4", "/uploads/listening/audio.mp3", "/doc.pdf"]);
 });
 
 // Model foreign-key restrictions and transaction rollback using a private draft.

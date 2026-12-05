@@ -19,6 +19,7 @@ import appToast from "@/lib/toast.js";
 
 import SentencePatternsModal from "@/features/learning/components/SentencePatternsModal.jsx";
 import LessonWatchDetails from "@/features/learning/components/LessonWatchDetails.jsx";
+import LessonListeningModal from "@/features/learning/components/LessonListeningModal.jsx";
 import LearningHeader from "@/features/learning/components/LearningHeader.jsx";
 import LearningVideo from "@/features/learning/components/LearningVideo.jsx";
 import LearningSidebar from "@/features/learning/components/LearningSidebar.jsx";
@@ -69,6 +70,7 @@ const StudentCourseDetailPage = () => {
     useState(null);
   const [quizOpen, setQuizOpen] = useState(false);
   const [patternsOpen, setPatternsOpen] = useState(false);
+  const [listeningOpen, setListeningOpen] = useState(false);
   const closeLessonDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useLessonStudyTimer(
@@ -200,6 +202,7 @@ const StudentCourseDetailPage = () => {
     setDrawerOpen(false);
     setQuizOpen(false);
     setPatternsOpen(false);
+    setListeningOpen(false);
 
     const startedAt = Date.now();
 
@@ -700,6 +703,10 @@ const StudentCourseDetailPage = () => {
                   onDownload={handleDownloadDocument}
                   onOpenQuiz={handleOpenQuiz}
                   onOpenPatterns={handleOpenPatterns}
+                  onOpenListening={() => {
+                    contentRef.current?.querySelector("video")?.pause();
+                    setListeningOpen(true);
+                  }}
                 />
 
                 {/* Chuyển bài */}
@@ -713,6 +720,11 @@ const StudentCourseDetailPage = () => {
                 </div>
               </>
             )}
+            {listeningOpen && selectedLesson && <LessonListeningModal
+              key={selectedLesson.id}
+              lesson={selectedLesson}
+              onClose={() => setListeningOpen(false)}
+            />}
           </div>
 
           <aside className="hidden min-w-0 lg:block lg:self-stretch">

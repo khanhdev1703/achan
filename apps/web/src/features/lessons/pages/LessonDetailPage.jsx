@@ -5,6 +5,7 @@ import {
     BookOpen,
     FileText,
     Images,
+    Headphones,
     ListChecks,
     Settings2,
     Trash2,
@@ -21,6 +22,7 @@ import LessonInfoForm from "@/features/lessons/components/LessonInfoForm.jsx";
 import LessonVocabularyEditor from "@/features/lessons/components/LessonVocabularyEditor.jsx";
 import LessonSentencePatternsEditor from "@/features/lessons/components/LessonSentencePatternsEditor.jsx";
 import LessonVideoStage from "@/features/lessons/components/LessonVideoStage.jsx";
+import LessonAudioEditor from "@/features/lessons/components/LessonAudioEditor.jsx";
 import LessonDocuments from "@/features/documents/components/LessonDocuments.jsx";
 import QuizEditor from "@/features/quizzes/components/QuizEditor.jsx";
 import DeleteLessonDialog from "@/features/lessons/components/DeleteLessonDialog.jsx";
@@ -46,6 +48,7 @@ const TABS = [
         label: "Tài liệu",
         icon: FileText,
     },
+    { id: "listening", label: "Luyện nghe", icon: Headphones },
     {
         id: "quiz",
         label: "Câu hỏi",
@@ -298,6 +301,9 @@ const LessonDetailPage = () => {
             </div>
 
             <div className="mx-auto w-full max-w-5xl px-3 pt-3 sm:px-4 sm:pt-4">
+                {activeTab === "listening" && <div id="panel-listening" role="tabpanel" aria-labelledby="tab-listening">
+                    <LessonAudioEditor key={lesson.id} lesson={lesson} onLessonUpdated={handleLessonUpdated} />
+                </div>}
                 <div
                     id="panel-info"
                     role="tabpanel"

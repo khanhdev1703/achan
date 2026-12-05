@@ -1,0 +1,72 @@
+.lesson-listening-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 90% 15%, var(--brand-soft), transparent 55%),
+    radial-gradient(ellipse at 5% 85%, var(--brand-soft), transparent 50%), var(--surface);
+  color: var(--ink);
+}
+
+.lesson-listening-dialog::backdrop { background: var(--surface); }
+
+.listening-modal-shell { position: relative; isolation: isolate; display: flex; min-height: 100%; flex-direction: column; }
+.listening-room-decoration { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: var(--brand-solid); }
+.listening-room-decoration::before { content: ""; position: absolute; top: 12%; right: -20px; width: 132px; height: 160px; background: radial-gradient(circle, currentColor 1px, transparent 1.5px) 0 0 / 16px 16px; opacity: 0.12; mask-image: linear-gradient(to left, black, transparent); }
+.listening-room-waves { position: absolute; bottom: 0; width: 100%; height: 30%; min-height: 150px; }
+.listening-room-waves path:nth-child(1) { fill: currentColor; opacity: 0.045; }
+.listening-room-waves path:nth-child(2) { fill: currentColor; opacity: 0.04; }
+.listening-room-waves path:nth-child(3) { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.12; }
+.listening-room-ring { position: absolute; width: 220px; height: 220px; border: 1px solid currentColor; border-radius: 50%; opacity: 0.08; }
+.listening-room-ring::after { content: ""; position: absolute; inset: 20px; border: 1px solid currentColor; border-radius: 50%; }
+.listening-room-ring--top { top: 10%; right: -150px; }
+.listening-room-ring--bottom { bottom: 12%; left: -160px; width: 260px; height: 260px; }
+.listening-room-note { position: absolute; left: 9%; bottom: 8%; transform: rotate(-15deg); opacity: 0.22; }
+.listening-room-sparkles { position: absolute; right: 11%; bottom: 14%; opacity: 0.3; }
+.listening-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 16px max(16px, calc((100% - 816px) / 2)) 18px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  backdrop-filter: blur(16px);
+}
+.listening-modal-close { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 50%; background: var(--surface-2); color: var(--ink); cursor: pointer; }
+.listening-modal-close:hover { border-color: var(--line-strong); background: var(--surface-3); }
+.listening-modal-close:focus-visible { outline: 2px solid var(--brand-solid); outline-offset: 3px; }
+.listening-modal-header h1 { display: flex; grid-column: 2; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+.listening-modal-header h1 svg { width: 24px; height: 24px; flex-shrink: 0; color: var(--brand-solid); }
+.listening-modal-header p { grid-column: 1 / -1; max-width: 540px; margin: 4px auto 0; color: var(--muted); font-size: 13px; line-height: 1.7; text-align: center; text-wrap: balance; }
+.listening-modal-content { display: flex; flex: 1; align-items: center; width: 100%; max-width: 808px; margin: 0 auto; padding: 20px 16px 56px; }
+
+@media (min-width: 640px) {
+  .listening-modal-header { padding: 28px max(32px, calc((100% - 816px) / 2)) 24px; gap: 8px 16px; }
+  .listening-modal-header h1 { font-size: 26px; gap: 10px; }
+  .listening-modal-header h1 svg { width: 29px; height: 29px; }
+  .listening-modal-header p { margin-top: 4px; font-size: 14px; }
+  .listening-modal-content { padding: 24px 32px 64px; }
+}
+
+@media (min-width: 640px) and (max-height: 850px) {
+  .listening-modal-header { padding-block: 20px 16px; }
+  .listening-modal-content { padding-block: 16px 40px; }
+  .lesson-listening-dialog .listening-illustration { height: 190px; }
+  .lesson-listening-dialog .listening-artwork { padding-block: 20px 24px; }
+  .lesson-listening-dialog .listening-artwork-caption h2 { font-size: 24px; }
+  .lesson-listening-dialog .listening-console { padding-block: 18px 20px; }
+}

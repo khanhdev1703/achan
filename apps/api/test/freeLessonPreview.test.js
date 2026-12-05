@@ -13,6 +13,7 @@ const setup = (t, enrollment = null) => {
     const lesson = {
         id: "free", courseId: course.id, course, isFree: true,
         video: "/uploads/lessons/free.mp4", duration: 100,
+        audio: "/uploads/listening/free.mp3", audioName: "Bài nghe.mp3",
         vocabulary: [{ id: "word", lao: "ດີ", vietnamese: "Tốt" }],
         documents: [{ id: "document" }], sentencePatterns: [{ id: "pattern" }],
         quiz: { id: "quiz", isPublished: true, passingScore: 70, _count: { questions: 1 } },
@@ -66,6 +67,8 @@ for (const state of ["unregistered", "pending", "expired"]) {
         const [free, paid] = result.lessons;
         assert.equal(free.isLocked, false);
         assert.equal(free.video, lesson.video);
+        assert.equal(free.audio, lesson.audio);
+        assert.equal(free.audioName, lesson.audioName);
         assert.deepEqual(free.vocabulary, lesson.vocabulary);
         assert.deepEqual(free.documents, lesson.documents);
         assert.deepEqual(free.sentencePatterns, lesson.sentencePatterns);
@@ -73,6 +76,8 @@ for (const state of ["unregistered", "pending", "expired"]) {
         assert.equal(free.quiz.bestScore, null);
         assert.equal(paid.isLocked, true);
         assert.equal(paid.video, null);
+        assert.equal(paid.audio, null);
+        assert.equal(paid.audioName, null);
         assert.deepEqual(paid.documents, []);
         assert.deepEqual(paid.vocabulary, []);
         assert.deepEqual(paid.sentencePatterns, []);

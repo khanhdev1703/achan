@@ -7,7 +7,7 @@ const TICK_MS = 1000;
 const FLUSH_MS = 15000;
 const INTERACTION_THROTTLE_MS = 250;
 
-// Đếm thời gian học thật: video đang phát, hoặc video dừng nhưng
+// Đếm thời gian học thật: video/audio đang phát, hoặc đã dừng nhưng
 // người học vừa tương tác với bài trong vòng 15 giây.
 const useLessonStudyTimer = (lessonId, contentRef) => {
     useEffect(() => {
@@ -19,15 +19,9 @@ const useLessonStudyTimer = (lessonId, contentRef) => {
         let wasPlaying = false;
         let flushing = false;
 
-        const isVideoPlaying = () => {
-            const video = contentRef?.current?.querySelector("video");
-
-            return Boolean(
-                video &&
-                    !video.paused &&
-                    !video.ended &&
-                    video.readyState >= 3
-            );
+        const isMediaPlaying = () => {
+            const media = contentRef?.current?.querySelectorAll("video, audio") ?? [];
+            return [...media].some((item) => !item.paused && !item.ended && item.readyState >= 3);
         };
 
         const markInteraction = () => {
@@ -43,9 +37,9 @@ const useLessonStudyTimer = (lessonId, contentRef) => {
 
         const tick = window.setInterval(() => {
             const now = Date.now();
-            const playing = isVideoPlaying();
+            const playing = isMediaPlaying();
 
-            // Video vừa dừng: mốc 15 giây bắt đầu từ lúc dừng.
+            // Học liệu vừa dừng: mốc 15 giây bắt đầu từ lúc dừng.
             if (wasPlaying && !playing) {
                 lastInteractionAt = now;
                 lastMarkedAt = now;

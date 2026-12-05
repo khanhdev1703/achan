@@ -1,18 +1,22 @@
 import { NavLink } from "react-router-dom";
+import { BookOpen, LayoutDashboard, Users } from "lucide-react";
 
 const TABS = [
     {
         path: "",
         label: "Tổng quan",
+        icon: LayoutDashboard,
         end: true,
     },
     {
         path: "/lessons",
         label: "Bài học",
+        icon: BookOpen,
     },
     {
         path: "/students",
         label: "Học viên",
+        icon: Users,
     },
 ];
 
@@ -36,7 +40,7 @@ const CourseDetailTabs = ({ courseId }) => {
                     "lg:gap-2",
                 ].join(" ")}
             >
-                {TABS.map((tab) => (
+                {TABS.map(({ icon: Icon, ...tab }) => (
                     <NavLink
                         key={tab.path}
                         to={`/teacher/courses/${courseId}${tab.path}`}
@@ -79,6 +83,7 @@ const CourseDetailTabs = ({ courseId }) => {
                             ].join(" ")
                         }
                     >
+                        <Icon size={16} strokeWidth={1.9} className="shrink-0" aria-hidden="true" />
                         {tab.label}
                     </NavLink>
                 ))}

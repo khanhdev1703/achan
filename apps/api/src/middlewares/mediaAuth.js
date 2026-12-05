@@ -26,6 +26,12 @@ const getToken = (req) => {
 };
 
 const findMediaLessons = async (mediaPath) => {
+    if (mediaPath.startsWith("/uploads/listening/")) {
+        return prisma.lesson.findMany({
+            where: { audio: mediaPath },
+            include: { course: true },
+        });
+    }
     if (mediaPath.startsWith("/uploads/lessons/")) {
         return prisma.lesson.findMany({
             where: { video: mediaPath },

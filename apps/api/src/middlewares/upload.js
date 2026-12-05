@@ -2,6 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { MAX_VIDEO_SIZE } from "../utils/videoUploads.js";
+import AppError from "../utils/appError.js";
 
 // ==========================================
 // Upload directories
@@ -153,8 +154,22 @@ const documentUpload = multer({
     },
 });
 
+const audioUpload = multer({
+    storage: documentStorage,
+    limits: { fileSize: 50 * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => {
+        if (path.extname(file.originalname).toLowerCase() !== ".mp3" ||
+            !["audio/mpeg", "audio/mp3", "audio/x-mp3", "application/octet-stream"].includes(file.mimetype)) {
+            return cb(new AppError("Chỉ hỗ trợ file nghe MP3.", 400));
+        }
+        file.mimetype = "audio/mpeg";
+        cb(null, true);
+    },
+});
+
 export {
     imageUpload,
     videoUpload,
     documentUpload,
+    audioUpload,
 };

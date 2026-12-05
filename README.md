@@ -25,6 +25,7 @@ Achan là ứng dụng web hỗ trợ dạy và học tiếng Lào, kết nối 
 - Tạo, chỉnh sửa, mở/đóng và xóa mềm khóa học.
 - Thiết lập ảnh đại diện khóa học, mô tả, học phí và thời hạn học.
 - Tạo, cập nhật, xóa và sắp xếp thứ tự bài học; tải video và tài liệu đính kèm.
+- Tab **Luyện nghe**: mỗi bài có một file MP3 (tối đa 50 MB). Giáo viên tải lên, nghe thử, thay hoặc xóa file; học sinh mở player toàn màn hình và tua 5 giây. File nghe áp dụng cùng quyền truy cập bài học. Khi triển khai, chạy `npm run prisma:generate` trong `apps/api` và khởi động lại backend để nhận hai trường tùy chọn `Lesson.audio`, `Lesson.audioName`.
 - Nhập từ vựng theo bài tại tab **Từ vựng**: thêm/xóa, đổi thứ tự, dán bảng ba cột Tiếng Việt → Tiếng Lào → Phiên âm từ Word/Excel và lưu để học sinh xem trong bài học.
 - Tạo đề trắc nghiệm cho từng bài, đặt điểm đạt, xuất bản đề và yêu cầu đạt quiz để hoàn thành bài học.
 - Nhập câu hỏi bằng cách dán văn bản hoặc tải tệp `.txt`, `.docx`, có hỗ trợ nhận diện nội dung tiếng Việt và tiếng Lào.
