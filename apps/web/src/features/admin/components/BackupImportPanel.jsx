@@ -23,7 +23,10 @@ export default function BackupImportPanel({ onBusyChange }) {
     const read = useCallback(async (signal) => {
         try {
             const value = await adminApi.importStatus({ signal });
-            if (mounted.current && !signal?.aborted) setData(value);
+            if (mounted.current && !signal?.aborted) {
+                setData(value);
+                if (value.job?.state === "completed") setError("");
+            }
         } catch (failure) {
             if (mounted.current && !signal?.aborted && failure?.response?.status !== 503) setError(message(failure));
         }
@@ -31,12 +34,22 @@ export default function BackupImportPanel({ onBusyChange }) {
     useEffect(() => {
         mounted.current = true;
         const abort = new AbortController();
-        let timer;
-        const poll = async () => { await read(abort.signal); if (!abort.signal.aborted) timer = setTimeout(poll, 5000); };
-        poll();
-        return () => { mounted.current = false; abort.abort(); upload.current?.abort(); clearTimeout(timer); };
+        queueMicrotask(() => { if (!abort.signal.aborted) read(abort.signal); });
+        return () => { mounted.current = false; abort.abort(); upload.current?.abort(); };
     }, [read]);
     const job = data?.job;
+    const shouldPoll = !!data?.busy || processing.has(job?.state);
+    useEffect(() => {
+        if (!shouldPoll) return;
+        const abort = new AbortController();
+        let timer;
+        const poll = async () => {
+            await read(abort.signal);
+            if (!abort.signal.aborted) timer = setTimeout(poll, 5000);
+        };
+        timer = setTimeout(poll, 5000);
+        return () => { abort.abort(); clearTimeout(timer); };
+    }, [read, shouldPoll]);
     useEffect(() => { onBusyChange?.(!!data?.busy || activeStates.has(job?.state)); }, [data?.busy, job?.state, onBusyChange]);
     const start = async () => {
         setError(""); setBusy(true); setProgress(0);
@@ -55,11 +68,17 @@ export default function BackupImportPanel({ onBusyChange }) {
     };
     const confirm = async () => {
         setBusy(true); setError("");
+        // A lost confirmation response must still start status polling: the
+        // server may already be restoring and temporarily returning 503.
+        setData((previous) => ({ ...previous, job: { ...job, state: "restoring", stage: "Đang bắt đầu khôi phục" } }));
         try {
             const result = await adminApi.confirmImport(job.id, job.previewToken);
             setData((previous) => ({ ...previous, job: result }));
             setConfirming(false); setAccepted(false); await read();
-        } catch (failure) { setError(message(failure)); setConfirming(false); await read(); }
+        } catch (failure) {
+            if (failure.response && failure.response.status < 500) setData((previous) => ({ ...previous, job }));
+            setError(message(failure)); setConfirming(false); await read();
+        }
         finally { if (mounted.current) setBusy(false); }
     };
     const canSelect = data && !data.busy && !data.unavailableReason && (!job || job.state === "uploading");
@@ -68,7 +87,7 @@ export default function BackupImportPanel({ onBusyChange }) {
         <div className="aw-note aw-import-rule"><ShieldCheck size={18} /><p>Thay toàn bộ dữ liệu và học liệu hiện tại. <strong>Giữ nguyên tất cả tài khoản Admin trên máy này</strong>; không nhập Admin và phiên đăng nhập cũ từ file.</p></div>
         {data?.busy && <p className="aw-muted">Admin khác đang import dữ liệu. Vui lòng đợi hoàn tất.</p>}
         {data?.unavailableReason && <p className="aw-error">{data.unavailableReason}</p>}
-        {error && <p className="aw-error" role="alert">{error}</p>}
+        {error && <div className="aw-error" role="alert"><p>{error}</p><Button disabled={busy} onClick={() => { setError(""); read(); }}>Thử lại</Button></div>}
         {canSelect && <>
             <label className="aw-import-file"><FileArchive size={24} /><span><strong>{file?.name || "Chọn file sao lưu"}</strong><small>.tar, .tar.gz, .tgz hoặc .taz · Tối đa {size(data.maxBytes)}</small></span><input ref={input} aria-label="Chọn file sao lưu để import" type="file" accept=".tar,.gz,.tgz,.taz" disabled={busy} onChange={(event) => { setFile(event.target.files?.[0] || null); setError(""); }} /></label>
             {job?.state === "uploading" && <p className="aw-muted">Có phiên tải dở: <strong className="aw-import-name">{job.name}</strong>. Chọn lại đúng file để tiếp tục phần còn thiếu.</p>}

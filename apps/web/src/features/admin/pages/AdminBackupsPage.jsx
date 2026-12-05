@@ -25,6 +25,7 @@ export default function AdminBackupsPage() {
     const [refreshing, setRefreshing] = useState(false);
     const [importBusy, setImportBusy] = useState(false);
     const mounted = useRef(false);
+    const shouldPoll = !!data?.activeId || !!data?.backups.some((job) => busyStates.has(job.status));
     const reload = useCallback(async (signal) => {
         try {
             const result = await adminApi.backups({ signal });
@@ -36,14 +37,20 @@ export default function AdminBackupsPage() {
     useEffect(() => {
         mounted.current = true;
         const controller = new AbortController();
+        queueMicrotask(() => { if (!controller.signal.aborted) reload(controller.signal); });
+        return () => { mounted.current = false; controller.abort(); };
+    }, [reload]);
+    useEffect(() => {
+        if (!shouldPoll) return;
+        const controller = new AbortController();
         let timer;
         const poll = async () => {
             await reload(controller.signal);
             if (!controller.signal.aborted) timer = setTimeout(poll, 10_000);
         };
-        poll();
-        return () => { mounted.current = false; controller.abort(); clearTimeout(timer); };
-    }, [reload]);
+        timer = setTimeout(poll, 10_000);
+        return () => { controller.abort(); clearTimeout(timer); };
+    }, [reload, shouldPoll]);
     const create = async () => {
         setStarting(true);
         try {
@@ -96,7 +103,7 @@ export default function AdminBackupsPage() {
                 <BackupImportPanel onBusyChange={setImportBusy} />
 
                 {active && <section className="aw-note aw-backup-progress" role="status" aria-live="polite"><LoaderCircle size={20} className="animate-spin shrink-0" /><div><strong>{active.stage}</strong><p>Bạn có thể rời trang. Tiến trình sẽ tiếp tục trên máy chủ.</p></div></section>}
-                {error && <div className="aw-error" role="alert">{error} {data && "Thông tin bên dưới là lần cập nhật gần nhất; hệ thống sẽ tự thử lại."}</div>}
+                {error && <div className="aw-error" role="alert">{error} {data && (shouldPoll ? "Thông tin bên dưới là lần cập nhật gần nhất; hệ thống sẽ tự thử lại." : "Bấm Làm mới để cập nhật lại.")}</div>}
                 {!data && !error && <div className="aw-skeleton" role="status" aria-label="Đang tải bản sao lưu"><div /><div /></div>}
                 <section aria-labelledby="backup-list-title">
                     <div className="aw-section-title"><h2 id="backup-list-title">Bản sao lưu đã tạo</h2><Button disabled={refreshing} onClick={async () => { setRefreshing(true); await reload(); if (mounted.current) setRefreshing(false); }}><RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />Làm mới</Button></div>

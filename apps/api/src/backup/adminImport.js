@@ -266,7 +266,7 @@ export function createAdminImportService({ apiRoot, uri, gate, environment = pro
             const job = busy?.ownerId === actor.id ? busy : current.find((entry) => entry.ownerId === actor.id);
             const result = publicJob(job);
             if (result && job.state === "uploading") result.received = (await fs.readdir(folder(job.id))).filter((name) => /^chunk-\d+$/.test(name)).map((name) => Number(name.slice(6)));
-            return { job: result, busy: !!busy && busy.ownerId !== actor.id, chunkSize: IMPORT_CHUNK_BYTES, maxBytes,
+            return { job: result ?? null, busy: !!busy && busy.ownerId !== actor.id, chunkSize: IMPORT_CHUNK_BYTES, maxBytes,
                 unavailableReason: supportsWebBackup(environment) ? null : "Import cần API chạy một tiến trình và không có writer khác cùng ghi dữ liệu." };
         },
         async create(input, actor) {
