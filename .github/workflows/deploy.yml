@@ -4,57 +4,89 @@ on:
    push:
       branches:
          - main
+   workflow_dispatch:
+
+permissions:
+   contents: read
+
+concurrency:
+   group: achan-production
+   cancel-in-progress: false
 
 jobs:
    deploy:
-      runs-on: self-hosted
+      name: Deploy to ${{ matrix.server }}
+
+      strategy:
+         fail-fast: false
+         max-parallel: 2
+         matrix:
+            include:
+               - server: VPS
+                 runner: vps
+                 path: /srv/achan
+
+               - server: Home Server
+                 runner: home-server
+                 path: /home/fire-linux/achan
+
+      runs-on: [self-hosted, "${{ matrix.runner }}"]
+      timeout-minutes: 20
+
+      defaults:
+         run:
+            shell: bash
+            working-directory: ${{ matrix.path }}
 
       steps:
          - name: Update source code
            run: |
-              cd /home/fire-linux/achan
               git fetch origin main
-              git reset --hard origin/main
+              git reset --hard "${{ github.sha }}"
 
          - name: Deploy Frontend
+           working-directory: ${{ matrix.path }}/apps/web
            run: |
-              cd /home/fire-linux/achan/apps/web
               npm ci
               npm run build
 
          - name: Deploy Backend
+           working-directory: ${{ matrix.path }}/apps/api
            run: |
-              cd /home/fire-linux/achan/apps/api
               npm ci
               npm run prisma:generate
               npm run prisma:push
 
          - name: Restart Backend
+           working-directory: ${{ matrix.path }}/apps/api
            run: |
-              cd /home/fire-linux/achan/apps/api
               if pm2 describe achan-api > /dev/null 2>&1; then
                 pm2 restart achan-api --update-env
               else
-                pm2 start src/server.js --name achan-api --update-env
+                pm2 start src/server.js --name achan-api
               fi
 
          - name: Health Check
-           shell: bash
            run: |
-              for i in {1..10}; do
-                if curl -fsS http://127.0.0.1:5000/health; then
+              for i in {1..15}; do
+                if curl -fsS --max-time 2 http://127.0.0.1:5000/health; then
                   echo ""
                   echo "Backend is healthy."
                   exit 0
                 fi
 
-                echo "Backend chưa sẵn sàng, thử lại sau 2 giây..."
+                echo "Waiting for backend ($i/15)..."
                 sleep 2
               done
-
-              echo "Backend không phản hồi sau 20 giây."
               exit 1
 
+         - name: Save PM2
+           run: pm2 save
+
          - name: PM2 Status
-           run: |
-              pm2 status achan-api
+           if: always()
+           run: pm2 status achan-api
+
+         - name: Debug Logs
+           if: failure()
+           run: pm2 logs achan-api --lines 50 --nostream

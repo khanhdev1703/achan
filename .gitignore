@@ -22,7 +22,6 @@ out/
 .next/
 .nuxt/
 coverage/
-.github/
 *.tsbuildinfo
 
 
