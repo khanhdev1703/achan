@@ -1,7 +1,6 @@
 // src/modules/learning/learning.service.js
 
 import learningRepository from "./learning.repository.js";
-import enrollmentRequestService from "../enrollments/enrollmentRequest.service.js";
 import {
   buildCertificateCode,
   getCourseCompletionDate,
@@ -80,7 +79,7 @@ const assertLessonAccess = async ({
 
   if (!enrollment) {
     const error = new Error(
-      "Bạn cần đăng ký khóa học để xem bài học này."
+      "Liên hệ giáo viên để học toàn bộ."
     );
     error.statusCode = 403;
     throw error;
@@ -455,8 +454,10 @@ const learningService = {
   // Student self-enrollment for free courses
   // ==========================================
 
-  async enrollFreeCourse({ courseId, studentId }) {
-    return enrollmentRequestService.submit({ courseId, studentId, type: "ENROLL" });
+  async enrollFreeCourse() {
+    const error = new Error("Liên hệ giáo viên để học toàn bộ.");
+    error.statusCode = 403;
+    throw error;
   },
 
   // ==========================================

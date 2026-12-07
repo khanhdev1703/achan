@@ -7,9 +7,18 @@ import authorize from "../../middlewares/authorize.js";
 import enrollmentController from "./enrollment.controller.js";
 import enrollmentRequestRoutes from "./enrollmentRequest.routes.js";
 
+import teacherEnrollment from "./teacherEnrollment.service.js";
 const router = Router();
+const handle = (action) => async (req, res, next) => {
+    try { res.json({ success: true, data: await action(req) }); }
+    catch (error) { next(error); }
+};
 
 router.use(auth);
+router.get("/course/:courseId/students/search", authorize("TEACHER"), handle((req) =>
+    teacherEnrollment.search({ courseId: req.params.courseId, teacherId: req.user.id, query: req.query.q })));
+router.post("/course/:courseId/students", authorize("TEACHER"), handle((req) =>
+    teacherEnrollment.add({ courseId: req.params.courseId, teacherId: req.user.id, studentId: req.body.studentId, durationMonths: req.body.durationMonths })));
 router.use(enrollmentRequestRoutes);
 
 // ==========================================

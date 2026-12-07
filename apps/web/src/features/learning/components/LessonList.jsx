@@ -57,7 +57,7 @@ const LessonList = ({
                         key={lesson.id}
                         type="button"
                         disabled={isDisabled || busy}
-                        title={isLocked ? "Bài học đang khóa. Đăng ký khóa học để học bài này." : undefined}
+                        title={isLocked ? "Bài học đang khóa. Liên hệ 0367 239 717 để học toàn bộ." : undefined}
                         aria-current={
                             isSelected ? "true" : undefined
                         }

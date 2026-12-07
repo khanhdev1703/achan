@@ -26,13 +26,7 @@ router.get(
 router.post(
     "/course/:courseId/request",
     authorize("STUDENT"),
-    handle((req) =>
-        service.submit({
-            courseId: req.params.courseId,
-            studentId: req.user.id,
-            type: req.body.type,
-        }),
-    ),
+    (req, res) => res.status(403).json({ success: false, message: "Liên hệ giáo viên để học toàn bộ." }),
 );
 router.patch(
     "/requests/:requestId/cancel",

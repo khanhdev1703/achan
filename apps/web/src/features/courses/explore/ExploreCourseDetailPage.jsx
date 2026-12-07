@@ -41,7 +41,7 @@ const ExploreCourseDetailPage = () => {
     };
 
     const handleLessonClick = (lesson) => {
-        if (!lesson || (!lesson.isFree && !hasFullAccess)) return;
+        if (!lesson || course?.status === false || (!lesson.isFree && !hasFullAccess)) return;
         const params = new URLSearchParams({ lessonId: lesson.id });
         navigate(`/student/explore/${courseId}/learn?${params}`);
     };
@@ -65,7 +65,7 @@ const ExploreCourseDetailPage = () => {
                     Boolean(
                         myCourses?.data?.some(
                             (enrollment) =>
-                                enrollment.courseId === courseId
+                                enrollment.courseId === courseId && new Date(enrollment.expiresAt) > new Date()
                         )
                     )
                 );
@@ -387,8 +387,7 @@ const ExploreCourseDetailPage = () => {
                         {lessons.length > 0 ? (
                             lessons.map((lesson, index) => {
                                 const lessonLocked =
-                                    !lesson.isFree &&
-                                    !hasFullAccess;
+                                    isLocked || (!lesson.isFree && !hasFullAccess);
 
                                 return (
                                     <div

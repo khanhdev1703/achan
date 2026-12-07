@@ -1,3 +1,4 @@
+import AddStudentForm from "@/features/enrollments/components/AddStudentForm.jsx";
 import UserAvatar from "@/components/ui/UserAvatar.jsx";
 import { useEffect, useState } from "react";
 import { CalendarPlus, RefreshCw, Search, Trash2, Users } from "lucide-react";
@@ -91,6 +92,10 @@ export default function CourseEnrollmentsPage() {
                     <RefreshCw size={18} className={fetching ? "animate-spin" : ""} />
                 </button>
             </div>
+            <AddStudentForm key={courseId} courseId={courseId} courseDurationMonths={course.durationMonths} onAdded={(enrollment) => {
+                setEnrollments((current) => [enrollment, ...current.filter((item) => item.id !== enrollment.id)]);
+                refresh();
+            }} />
             {(requestError || error) && (
                 <div
                     role="alert"
@@ -224,7 +229,7 @@ export default function CourseEnrollmentsPage() {
                         <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
                             {enrollments.length
                                 ? "Thử đổi từ khoá hoặc bộ lọc."
-                                : "Học viên xuất hiện sau khi bạn duyệt đăng ký."}
+                                : "Bấm Thêm để tìm học sinh và chọn số tháng học."}
                         </p>
                     </div>
                 )

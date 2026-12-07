@@ -1,3 +1,4 @@
+import FullCourseContact from "@/features/enrollments/components/FullCourseContact.jsx";
 import {
   useCallback,
   useEffect,
@@ -636,13 +637,13 @@ const StudentCourseDetailPage = () => {
                 <h1 className="mt-4 text-base font-semibold text-[var(--ink)]">
                   {lessons.length === 0
                     ? "Khóa học chưa có bài học"
-                    : "Cần đăng ký khóa học"}
+                    : <FullCourseContact />}
                 </h1>
 
                 <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-6 text-[var(--muted)]">
                   {lessons.length === 0
                     ? "Giáo viên đang chuẩn bị nội dung. Vui lòng quay lại sau."
-                    : "Các bài học của khóa này chỉ mở sau khi bạn đăng ký. Xem chi tiết khóa học để biết cách đăng ký."}
+                    : "Bạn có thể học thử các bài miễn phí. Liên hệ giáo viên để được thêm vào khóa học và học toàn bộ nội dung."}
                 </p>
 
                 <div className="mt-5 flex flex-col gap-2">

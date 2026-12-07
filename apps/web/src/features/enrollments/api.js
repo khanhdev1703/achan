@@ -1,6 +1,12 @@
 import apiClient from "@/lib/apiClient";
 
 const enrollmentApi = {
+    async searchStudents(courseId, q) {
+        return (await apiClient.get(`/enrollments/course/${courseId}/students/search`, { params: { q } })).data;
+    },
+    async addStudent(courseId, studentId, durationMonths) {
+        return (await apiClient.post(`/enrollments/course/${courseId}/students`, { studentId, durationMonths })).data;
+    },
     async getRequestStatus(courseId) {
         return (await apiClient.get(`/enrollments/course/${courseId}/request`)).data;
     },
