@@ -23,6 +23,7 @@ import formatPrice, {
 } from "@/lib/format/formatPrice.js";
 import formatDuration from "@/lib/format/formatDuration.js";
 import UserAvatar from "@/components/ui/UserAvatar.jsx";
+import ExploreCourseDetailTour from "./ExploreCourseDetailTour.jsx";
 
 const ExploreCourseDetailPage = () => {
     const navigate = useNavigate();
@@ -210,28 +211,37 @@ const ExploreCourseDetailPage = () => {
                         <span>Chi tiết khóa học</span>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={() =>
-                            setIsFavorite((prev) => !prev)
-                        }
-                        aria-label="Yêu thích"
-                        className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-[var(--surface-2)]"
-                    >
-                        <Heart
-                            size={18}
-                            strokeWidth={1.8}
-                            className={
-                                isFavorite
-                                    ? "fill-red-500 text-[var(--danger)]"
-                                    : "text-[var(--muted)]"
-                            }
+                    <div className="flex shrink-0 items-center">
+                        <ExploreCourseDetailTour
+                            key={courseId}
+                            hasPreview={!isLocked && lessons.some((lesson) => lesson.isFree)}
+                            hasFullAccess={hasFullAccess}
+                            isLocked={isLocked}
                         />
-                    </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setIsFavorite((prev) => !prev)
+                            }
+                            aria-label="Yêu thích"
+                            className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-[var(--surface-2)]"
+                        >
+                            <Heart
+                                size={18}
+                                strokeWidth={1.8}
+                                className={
+                                    isFavorite
+                                        ? "fill-red-500 text-[var(--danger)]"
+                                        : "text-[var(--muted)]"
+                                }
+                            />
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <div className="mx-auto max-w-6xl px-3 pt-4 pb-28 sm:px-6 sm:py-8 sm:pb-28 lg:pb-10 lg:px-8">
+                <div data-explore-tour="info">
                 {/* THUMBNAIL */}
                 <section>
                     <div className="relative overflow-hidden rounded-xl bg-[var(--bg)]">
@@ -296,11 +306,8 @@ const ExploreCourseDetailPage = () => {
                     </div>
                 </section>
 
-                {/* COURSE INFO */}
-                <section className="mt-5">
-                    <div className="min-w-0">
                         {/* TITLE */}
-                        <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
+                        <div className="mt-5 lg:flex lg:items-center lg:justify-between lg:gap-6">
                             <h1 className="min-w-0 flex-1 break-words text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--ink)] sm:text-[20px]">
                                 {course.title}
                             </h1>
@@ -312,6 +319,11 @@ const ExploreCourseDetailPage = () => {
                             />
                         </div>
 
+                </div>
+
+                {/* COURSE INFO */}
+                <section>
+                    <div className="min-w-0">
                         {pricing.hasDiscount && (
                             <p className="mt-2 text-[12px] text-[var(--muted)]">
                                 Giá gốc{" "}
@@ -372,7 +384,7 @@ const ExploreCourseDetailPage = () => {
                 </section>
 
                 {/* LESSONS */}
-                <section className="mt-4 border-t border-[var(--line)] pt-5">
+                <section data-explore-tour="lessons" className="mt-4 border-t border-[var(--line)] pt-5">
                     <div className="mb-3">
                         <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                             Nội dung khóa học
@@ -462,6 +474,7 @@ const ExploreCourseDetailPage = () => {
                                             ) : (
                                                 <button
                                                     type="button"
+                                                    data-explore-tour={lesson.isFree ? "preview" : undefined}
                                                     onClick={() =>
                                                         handleLessonClick(
                                                             lesson

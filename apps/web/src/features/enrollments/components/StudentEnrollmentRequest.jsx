@@ -40,7 +40,7 @@ export default function StudentEnrollmentRequest({ courseId, isOpen, onAccessCha
     const active = enrollment && new Date(enrollment.expiresAt) > new Date();
     return (
         <div className="lg:flex lg:shrink-0 lg:items-center lg:gap-3" aria-label="Quyền học khóa học">
-            <div className="fixed inset-x-0 bottom-[calc(3.5rem_+_env(safe-area-inset-bottom))] z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 px-3 py-1 backdrop-blur-sm lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+            <div data-explore-tour="access" className="fixed inset-x-0 bottom-[calc(3.5rem_+_env(safe-area-inset-bottom))] z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 px-3 py-1 backdrop-blur-sm lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
                 <div className="mx-auto flex max-w-6xl items-center gap-3">
                     {active && isOpen ? (
                         <button
