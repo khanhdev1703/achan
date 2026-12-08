@@ -31,6 +31,7 @@ const notificationRepository = {
         return prisma.notification.findMany({
             where: {
                 recipientId,
+                type: { notIn: ["ENROLLMENT_REQUEST", "REQUEST_APPROVED", "REQUEST_REJECTED"] },
                 ...(unreadOnly ? { isRead: false } : {}),
             },
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -53,6 +54,7 @@ const notificationRepository = {
             where: {
                 recipientId,
                 isRead: false,
+                type: { notIn: ["ENROLLMENT_REQUEST", "REQUEST_APPROVED", "REQUEST_REJECTED"] },
             },
         });
     },

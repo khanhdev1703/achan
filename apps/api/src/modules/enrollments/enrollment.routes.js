@@ -19,6 +19,11 @@ router.get("/course/:courseId/students/search", authorize("TEACHER"), handle((re
     teacherEnrollment.search({ courseId: req.params.courseId, teacherId: req.user.id, query: req.query.q })));
 router.post("/course/:courseId/students", authorize("TEACHER"), handle((req) =>
     teacherEnrollment.add({ courseId: req.params.courseId, teacherId: req.user.id, studentId: req.body.studentId, durationMonths: req.body.durationMonths })));
+router.get(
+    "/course/:courseId/students/:enrollmentId/progress",
+    authorize("TEACHER"),
+    enrollmentController.getStudentProgress,
+);
 router.use(enrollmentRequestRoutes);
 
 // ==========================================

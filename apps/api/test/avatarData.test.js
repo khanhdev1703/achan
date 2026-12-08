@@ -28,7 +28,7 @@ test("published course responses retain the teacher avatar and omit private fiel
 test("course enrollment list returns the student avatar without credentials", async (t) => {
     t.mock.method(courseRepository, "findById", async () => ({ teacherId: "teacher" }));
     stubMethod(t, prisma.enrollment, "findMany", async ({ include }) => [{ student: pick(account, include.student.select) }]);
-    const [enrollment] = await enrollmentService.getEnrollmentsByCourse({ courseId: "course", teacherId: "teacher" });
+    const [enrollment] = await enrollmentService.getEnrollmentsByCourse({ courseId: "abcdef0123456789abcdef01", teacherId: "teacher" });
     assert.equal(enrollment.student.avatar, account.avatar);
     assert.equal(enrollment.student.password, undefined);
 });

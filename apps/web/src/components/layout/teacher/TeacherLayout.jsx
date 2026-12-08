@@ -5,13 +5,11 @@ import TeacherSidebar from "@/components/layout/teacher/TeacherSidebar.jsx";
 
 import useNotificationPolling from "@/features/notifications/hooks/useNotificationPolling.js";
 import useNotificationStream from "@/features/notifications/hooks/useNotificationStream.js";
-import useTeacherRequests from "@/features/enrollments/hooks/useTeacherRequests.js";
 
 const TeacherLayout = () => {
     const isProfile = useMatch("/teacher/profile/*");
     useNotificationPolling();
     useNotificationStream();
-    useTeacherRequests();
     return (
         <div className={`app-canvas flex flex-col ${isProfile ? "h-dvh min-h-0 overflow-hidden" : "min-h-dvh"}`}>
             <TeacherSidebar />

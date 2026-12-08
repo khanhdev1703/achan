@@ -17,6 +17,7 @@ const enrollmentController = {
                 await enrollmentService.getEnrollmentsByCourse({
                     courseId,
                     teacherId,
+                    includeProgress: req.query.includeProgress === "true",
                 });
 
             return res.status(200).json({
@@ -24,6 +25,20 @@ const enrollmentController = {
                 message: "Lấy danh sách học sinh thành công.",
                 data: enrollments,
             });
+        } catch (error) {
+            next(error);
+        }
+    },
+
+    async getStudentProgress(req, res, next) {
+        try {
+            const { courseId, enrollmentId } = req.params;
+            const data = await enrollmentService.getStudentProgress({
+                courseId,
+                enrollmentId,
+                teacherId: req.user.id,
+            });
+            res.json({ success: true, data });
         } catch (error) {
             next(error);
         }

@@ -70,9 +70,6 @@ const CourseEnrollmentsPage = lazy(
     () => import("@/features/enrollments/pages/CourseEnrollmentsPage.jsx")
 );
 
-const TeacherNotifications = lazy(
-    () => import("@/features/notifications/pages/TeacherNotifications.jsx")
-);
 const StudentNotifications = lazy(
     () => import("@/features/notifications/pages/StudentNotifications.jsx")
 );
@@ -270,7 +267,7 @@ const AppRoute = () => {
 
                             <Route
                                 path="notifications"
-                                element={<TeacherNotifications />}
+                                element={<Navigate to="/teacher/courses" replace />}
                             />
 
                             <Route path="profile" element={<ProfileLayout />}>

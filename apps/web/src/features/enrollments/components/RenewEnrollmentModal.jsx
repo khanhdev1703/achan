@@ -5,21 +5,17 @@ import { CalendarPlus, X } from "lucide-react";
 import appToast from "@/lib/toast.js";
 import formatDate from "@/lib/format/formatDate.js";
 import enrollmentApi from "@/features/enrollments/api.js";
-import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
 
 const BASE_OPTIONS = [1, 3, 6, 12];
 
 const RenewEnrollmentModal = ({
     open,
     enrollment,
-    request = null,
     courseDurationMonths,
     onClose,
     onRenewed,
 }) => {
-    const review = useTeacherRequestStore((state) => state.review);
     const options = useMemo(() => {
-        if (request) return [request.durationMonths];
         const values = new Set(BASE_OPTIONS);
 
         if (Number.isInteger(courseDurationMonths) && courseDurationMonths > 0) {
@@ -27,11 +23,10 @@ const RenewEnrollmentModal = ({
         }
 
         return [...values].sort((a, b) => a - b);
-    }, [courseDurationMonths, request]);
+    }, [courseDurationMonths]);
 
     const [months, setMonths] = useState(
         () =>
-            request?.durationMonths ||
             (Number.isInteger(courseDurationMonths) && courseDurationMonths > 0
                 ? courseDurationMonths
                 : 3),
@@ -57,30 +52,6 @@ const RenewEnrollmentModal = ({
 
         try {
             setSubmitting(true);
-
-            if (request) {
-                const result = await review(request, "APPROVED");
-                if (!result) return;
-                onRenewed?.(result.enrollment);
-                onClose();
-                return;
-            }
-
-            const latestRequest = useTeacherRequestStore
-                .getState()
-                .requests.find(
-                    (item) =>
-                        item.courseId === enrollment.courseId &&
-                        item.studentId === enrollment.studentId &&
-                        item.type === "RENEW" &&
-                        item.status === "PENDING",
-                );
-            if (latestRequest) {
-                appToast.error(
-                    "Học sinh vừa gửi yêu cầu gia hạn. Vui lòng mở lại Gia hạn để kiểm tra.",
-                );
-                return;
-            }
 
             const response = await enrollmentApi.updateExpiration(enrollment.id, months);
 

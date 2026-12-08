@@ -10,7 +10,6 @@ import { useNavigate } from "react-router-dom";
 
 import appToast from "@/lib/toast.js";
 import learningApi from "@/features/learning/api.js";
-import enrollmentApi from "@/features/enrollments/api.js";
 
 import StudentCourseCard from "@/features/courses/components/StudentCourseCard.jsx";
 import StudentProgressSummary from "@/features/learning/components/StudentProgressSummary.jsx";
@@ -21,7 +20,6 @@ const StudentCoursesPage = () => {
   const [enrollments, setEnrollments] = useState([]);
   const [expiredCourses, setExpiredCourses] = useState([]);
   const [progress, setProgress] = useState(null);
-  const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -33,7 +31,7 @@ const StudentCoursesPage = () => {
 
     const loadCourses = async () => {
       try {
-        const [coursesResponse, progressResponse, requestsResponse] =
+        const [coursesResponse, progressResponse] =
           await Promise.all([
             learningApi.getMyCourses(),
             learningApi
@@ -46,7 +44,6 @@ const StudentCoursesPage = () => {
 
                 return null;
               }),
-            enrollmentApi.getRequests(),
           ]);
 
         if (!active) return;
@@ -56,7 +53,6 @@ const StudentCoursesPage = () => {
           coursesResponse?.meta?.expiredCourses || []
         );
         setProgress(progressResponse?.data ?? null);
-        setRequests(requestsResponse?.data || []);
       } catch (error) {
         if (!active) return;
 
@@ -121,21 +117,6 @@ const StudentCoursesPage = () => {
                 ====================================================== */}
         {error && <ErrorState onRetry={handleRetry} />}
 
-        {!error && requests.some((request) => request.type === "ENROLL" && request.status !== "APPROVED") && (
-          <section className="my-5 space-y-3" aria-label="Yêu cầu đăng ký của tôi">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">Yêu cầu đăng ký của tôi</h2>
-              <button type="button" onClick={handleRetry} className="min-h-11 px-3 text-sm font-medium text-[var(--brand-text)]">Cập nhật</button>
-            </div>
-            {requests.filter((request) => request.type === "ENROLL" && request.status !== "APPROVED").map((request) => (
-              <button key={request.id} type="button" onClick={() => navigate(`/student/explore/${request.courseId}`)} className="block min-h-11 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left">
-                <span className="block break-words text-sm font-semibold text-[var(--ink)]">{request.course.title}</span>
-                <span className="mt-1 block text-sm text-[var(--muted)]">{request.status === "PENDING" ? "Đang chờ giáo viên duyệt · Chưa tính thời hạn học" : request.status === "CANCELLED" ? "Đã huỷ đăng ký · Bấm để đăng ký lại" : "Đã bị từ chối · Bấm để đăng ký lại"}</span>
-              </button>
-            ))}
-          </section>
-        )}
-
         {/* =====================================================
                     PROGRESS SUMMARY
                 ====================================================== */}
@@ -148,7 +129,6 @@ const StudentCoursesPage = () => {
                 ====================================================== */}
         {!error &&
           enrollments.length === 0 &&
-          !requests.some((request) => request.type === "ENROLL" && request.status === "PENDING") &&
           expiredCourses.length === 0 && (
             <div className={progress ? "mt-5" : ""}>
               <EmptyState
@@ -320,7 +300,7 @@ const EmptyState = ({ onExplore }) => {
           type="button"
           onClick={onExplore}
           className={[
-            "mt-5 inline-flex items-center gap-2",
+            "mt-5 inline-flex min-h-11 items-center gap-2",
             "rounded-button",
             "bg-[var(--brand-solid)] px-4 py-2.5",
             "text-sm font-medium text-white",

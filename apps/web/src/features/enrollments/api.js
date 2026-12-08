@@ -24,11 +24,20 @@ const enrollmentApi = {
             updatedAt: request.updatedAt,
         })).data;
     },
-    async getByCourse(courseId) {
+    async getByCourse(courseId, signal) {
         const response = await apiClient.get(
-            `/enrollments/course/${courseId}`
+            `/enrollments/course/${courseId}`,
+            { params: { includeProgress: true }, signal },
         );
 
+        return response.data;
+    },
+
+    async getStudentProgress(courseId, enrollmentId, signal) {
+        const response = await apiClient.get(
+            `/enrollments/course/${courseId}/students/${enrollmentId}/progress`,
+            { signal },
+        );
         return response.data;
     },
 

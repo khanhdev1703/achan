@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useMatch } from "react-router-dom";
-import { Inbox, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import ProfileHeader from "@/features/profile/components/ProfileHeader.jsx";
 import SidebarAccountLink from "@/components/layout/SidebarAccountLink.jsx";
 import SidebarLogoutButton from "@/components/layout/SidebarLogoutButton.jsx";
@@ -8,11 +8,8 @@ import SidebarLogoutButton from "@/components/layout/SidebarLogoutButton.jsx";
 import SidebarBrand from "@/components/ui/SidebarBrand.jsx";
 import teacherMenuItems from "@/components/layout/teacher/teacherMenuItems.js";
 
-import useTeacherRequestStore from "@/stores/teacherRequestStore.js";
 
 const TeacherSidebar = () => {
-    const requests = useTeacherRequestStore((state) => state.requests);
-    const pendingCount = requests.filter((request) => request.status === "PENDING").length;
     const isProfile = useMatch("/teacher/profile/*");
     const isLessonEditor = useMatch("/teacher/courses/:courseId/lessons/:lessonId");
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -107,17 +104,6 @@ const TeacherSidebar = () => {
                                                         />
 
                                                         <span>{item.label}</span>
-                                                        {item.path === "/teacher/notifications" &&
-                                                            pendingCount > 0 && (
-                                                                <span
-                                                                    aria-label={`${pendingCount} chờ duyệt`}
-                                                                    className="ml-auto rounded-full bg-[var(--brand-solid)] px-2 py-0.5 text-xs font-semibold text-white"
-                                                                >
-                                                                    {pendingCount > 99
-                                                                        ? "99+"
-                                                                        : pendingCount}
-                                                                </span>
-                                                            )}
                                                     </>
                                                 )}
                                             </NavLink>
@@ -132,10 +118,10 @@ const TeacherSidebar = () => {
         );
     };
 
-    const renderProfile = (showLogout = false) => (
-        <div className="shrink-0 space-y-1 border-t border-[var(--line)] p-3">
+    const renderProfile = () => (
+        <div className="shrink-0 space-y-1 border-t border-[var(--line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <SidebarAccountLink onClick={closeMobileMenu} />
-            {showLogout && <SidebarLogoutButton />}
+            <SidebarLogoutButton />
         </div>
     );
 
@@ -163,7 +149,7 @@ const TeacherSidebar = () => {
                 {renderNavigation()}
 
                 {/* PROFILE */}
-                {renderProfile(true)}
+                {renderProfile()}
             </aside>
 
             {/* =========================================================
@@ -182,18 +168,6 @@ const TeacherSidebar = () => {
                     <SidebarBrand />
 
                     <div className="flex items-center gap-1">
-                        <NavLink
-                            to="/teacher/notifications"
-                            aria-label={`Yêu cầu học, ${pendingCount} chờ duyệt`}
-                            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--brand-text)] hover:bg-[var(--brand-soft)]"
-                        >
-                            <Inbox size={22} />
-                            {pendingCount > 0 && (
-                                <span className="absolute -right-0.5 top-0 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-solid)] px-1 text-[11px] font-bold text-white">
-                                    {pendingCount > 99 ? "99+" : pendingCount}
-                                </span>
-                            )}
-                        </NavLink>
                         {menuTrigger}
                     </div>
                 </header>

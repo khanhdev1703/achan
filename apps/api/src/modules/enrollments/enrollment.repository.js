@@ -41,6 +41,42 @@ const enrollmentRepository = {
         });
     },
 
+    async findLessonProgress({ studentIds, lessonIds }) {
+        if (!studentIds.length || !lessonIds.length) return [];
+
+        return prisma.lessonProgress.findMany({
+            where: {
+                studentId: { in: studentIds },
+                lessonId: { in: lessonIds },
+            },
+            select: {
+                studentId: true,
+                lessonId: true,
+                completedAt: true,
+                lastAccessedAt: true,
+            },
+        });
+    },
+
+    async findLessonsWithQuizzes(courseId) {
+        return prisma.lesson.findMany({
+            where: { courseId },
+            orderBy: { order: "asc" },
+            select: {
+                id: true,
+                title: true,
+                quiz: {
+                    select: {
+                        id: true,
+                        title: true,
+                        isPublished: true,
+                        _count: { select: { questions: true } },
+                    },
+                },
+            },
+        });
+    },
+
     // ==========================================
     // Create enrollment
     // ==========================================
