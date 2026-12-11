@@ -219,7 +219,9 @@ const StudentNotifications = () => {
         const courseId = notification.data?.courseId;
 
         if (courseId) {
-            navigate(`/student/explore/${courseId}`);
+            navigate(notification.type === "COURSE_ENROLLED"
+                ? `/student/courses/${courseId}`
+                : `/student/explore/${courseId}`);
         }
     };
 
@@ -402,6 +404,7 @@ const StudentNotifications = () => {
                             ) : (
                                 <div className="space-y-2">
                                     {items.map((item) => {
+                                        const canOpenCourse = item.type === "COURSE_ENROLLED" && item.data?.courseId;
                                         const meta =
                                             TYPE_META[
                                                 item.type
@@ -464,10 +467,8 @@ const StudentNotifications = () => {
                                                         )}
                                                     </span>
 
-                                                    <span className="mt-0.5 block text-[12px] leading-5 text-[var(--muted)]">
-                                                        {
-                                                            item.body
-                                                        }
+                                                    <span className="mt-0.5 block break-words text-[12px] leading-5 text-[var(--muted)]">
+                                                        {item.body}
                                                     </span>
 
                                                     <span className="mt-1 block text-[12px] text-[var(--faint)]">
@@ -475,12 +476,17 @@ const StudentNotifications = () => {
                                                             item.createdAt
                                                         )}
                                                     </span>
+                                                    {canOpenCourse && (
+                                                        <span className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-[var(--brand-soft)] px-4 text-sm font-semibold text-[var(--brand-text)]">
+                                                            Vào học <ChevronRight size={16} aria-hidden="true" />
+                                                        </span>
+                                                    )}
                                                 </span>
 
-                                                <ChevronRight
+                                                {!canOpenCourse && <ChevronRight
                                                     size={16}
                                                     className="mt-2 shrink-0 text-[var(--faint)]"
-                                                />
+                                                />}
                                             </button>
                                         );
                                     })}

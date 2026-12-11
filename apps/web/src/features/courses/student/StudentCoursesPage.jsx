@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 
 import appToast from "@/lib/toast.js";
 import learningApi from "@/features/learning/api.js";
+import useNotificationStore from "@/stores/notificationStore.js";
 
 import StudentCourseCard from "@/features/courses/components/StudentCourseCard.jsx";
 import StudentProgressSummary from "@/features/learning/components/StudentProgressSummary.jsx";
@@ -27,37 +28,42 @@ const StudentCoursesPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    let active = true;
+    let controller;
+    let refreshTimer;
+    let coursesLoaded = false;
 
     const loadCourses = async () => {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
       try {
         const [coursesResponse, progressResponse] =
           await Promise.all([
-            learningApi.getMyCourses(),
+            learningApi.getMyCourses(signal),
             learningApi
-              .getMyProgress()
+              .getMyProgress(signal)
               .catch((progressError) => {
-                console.error(
-                  "Get student progress error:",
-                  progressError
-                );
-
+                if (!signal.aborted) {
+                  console.error("Get student progress error:", progressError);
+                }
                 return null;
               }),
           ]);
 
-        if (!active) return;
+        if (signal.aborted) return;
 
+        coursesLoaded = true;
+        setError(false);
         setEnrollments(coursesResponse?.data || []);
         setExpiredCourses(
           coursesResponse?.meta?.expiredCourses || []
         );
-        setProgress(progressResponse?.data ?? null);
+        if (progressResponse) setProgress(progressResponse.data ?? null);
       } catch (error) {
-        if (!active) return;
+        if (signal.aborted) return;
 
         console.error("Get student courses error:", error);
-
+        if (coursesLoaded) return;
         setError(true);
 
         appToast.error(
@@ -65,14 +71,33 @@ const StudentCoursesPage = () => {
           "Không thể tải danh sách khóa học."
         );
       } finally {
-        if (active) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
 
+    const refresh = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadCourses, 50);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const unsubscribe = useNotificationStore.subscribe((state, previous) => {
+      if (state.incomingNonce !== previous.incomingNonce &&
+          state.incomingEvent?.notification?.type === "COURSE_ENROLLED") {
+        refresh();
+      }
+    });
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     loadCourses();
 
     return () => {
-      active = false;
+      controller?.abort();
+      clearTimeout(refreshTimer);
+      unsubscribe();
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [reloadKey]);
 

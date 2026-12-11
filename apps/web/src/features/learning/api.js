@@ -1,17 +1,19 @@
 import apiClient from "@/lib/apiClient";
 
 const learningApi = {
-    async getMyCourses() {
+    async getMyCourses(signal) {
         const response = await apiClient.get(
-            "/learning/my-courses"
+            "/learning/my-courses",
+            { signal }
         );
 
         return response.data;
     },
 
-    async getMyProgress() {
+    async getMyProgress(signal) {
         const response = await apiClient.get(
-            "/learning/my-progress"
+            "/learning/my-progress",
+            { signal }
         );
 
         return response.data;
