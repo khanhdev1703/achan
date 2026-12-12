@@ -7,6 +7,7 @@ import {
   CircleCheck,
   CircleHelp,
   Clock3,
+  Gift,
   LockKeyhole,
   Medal,
   Play,
@@ -103,6 +104,7 @@ const StudentCourseCard = ({ enrollment }) => {
     remainingDays <= 7;
 
   const courseUrl = `/student/courses/${course.id}`;
+  const giftCount = enrollment.giftCount ?? 0;
   const levelLabel = course.title?.match(/\b[A-C][12]\b/i)?.[0]?.toUpperCase()
     ?? (/cơ bản|cho người mới|sơ cấp|nhập môn/i.test(course.title ?? "") ? "Cơ bản" : null);
 
@@ -245,7 +247,7 @@ const StudentCourseCard = ({ enrollment }) => {
           </p>
         </div>
 
-        <div className="mt-auto flex items-center gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
           {isExpired ? (
             <span className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[13px] font-semibold text-[var(--muted)]">
               <CircleHelp size={14} />
@@ -285,6 +287,20 @@ const StudentCourseCard = ({ enrollment }) => {
             </Link>
           )}
 
+          {giftCount > 0 && (
+            <Link
+              to={`${courseUrl}/gifts`}
+              aria-label={`Quà của khóa ${course.title}, ${giftCount} quà đã nhận`}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--brand-text)] hover:bg-[var(--brand-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-solid)]"
+            >
+              <span aria-hidden="true" className="relative inline-flex">
+                <Gift size={20} aria-hidden="true" />
+                <span className="pointer-events-none absolute -top-1.5 left-3 min-w-4 rounded-full bg-[var(--danger-solid)] px-1 text-center text-[10px] leading-4 font-semibold text-[var(--on-danger)] tabular-nums">
+                  {giftCount > 99 ? "99+" : giftCount}
+                </span>
+              </span>
+            </Link>
+          )}
           {canViewCertificate && (
             <button
               type="button"

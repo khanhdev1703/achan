@@ -3,6 +3,7 @@ import AppError from "../../utils/appError.js";
 import { addEnrollmentMonths } from "./enrollmentRequest.service.js";
 import { emitNotification } from "../notifications/notification.events.js";
 import { formatDateVN } from "../notifications/notification.helpers.js";
+import { grantEnrollmentGifts } from "../courseGifts/courseGift.service.js";
 
 const studentSelect = { id: true, name: true, studentCode: true, avatar: true };
 const validId = (id) => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id);
@@ -13,7 +14,7 @@ const normalizeName = (name) => name
     .replace(/đ/g, "d")
     .normalize("NFC");
 
-export const createTeacherEnrollmentService = (db = prisma, emit = emitNotification) => {
+export const createTeacherEnrollmentService = (db = prisma, emit = emitNotification, grantGifts = grantEnrollmentGifts) => {
     const ownedCourse = async (client, courseId, teacherId) => {
         if (!validId(courseId)) throw new AppError("Mã khóa học không hợp lệ.", 400);
         const course = await client.course.findUnique({ where: { id: courseId } });
@@ -88,13 +89,14 @@ export const createTeacherEnrollmentService = (db = prisma, emit = emitNotificat
                         throw new AppError("Thời hạn khóa học quá lớn.", 400);
                     const enrollment = await tx.enrollment.create({ data: { courseId, studentId, enrolledAt: now, expiresAt }, include: { student: { select: studentSelect } } });
                     await tx.enrollmentRequest.updateMany({ where: { courseId, studentId, status: "PENDING", type: "ENROLL" }, data: { status: "APPROVED", reviewedAt: now } });
+                    const giftCount = await grantGifts(tx, course, studentId);
                     const notification = await tx.notification.create({
                         data: {
                             recipientId: studentId,
                             type: "COURSE_ENROLLED",
                             title: "Bạn đã được thêm vào khóa học",
-                            body: `Khóa "${course.title}" có hạn học đến ${formatDateVN(expiresAt)}.`,
-                            data: { courseId, enrollmentId: enrollment.id, expiresAt: expiresAt.toISOString() },
+                            body: `Khóa "${course.title}" có hạn học đến ${formatDateVN(expiresAt)}.${giftCount ? ` Bạn có ${giftCount} quà tặng mới.` : ""}`,
+                            data: { courseId, enrollmentId: enrollment.id, expiresAt: expiresAt.toISOString(), ...(giftCount ? { giftCount } : {}) },
                             dedupeKey: `enrolled:${enrollment.id}`,
                         },
                     });

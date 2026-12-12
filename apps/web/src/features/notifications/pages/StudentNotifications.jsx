@@ -50,6 +50,8 @@ const requestNotifications = async () => {
     return response?.data || {};
 };
 
+const opensGifts = (item) => item.type === "COURSE_ENROLLED" && item.data?.courseId && item.data.giftCount > 0;
+
 const StudentNotifications = () => {
     const navigate = useNavigate();
 
@@ -218,7 +220,9 @@ const StudentNotifications = () => {
 
         const courseId = notification.data?.courseId;
 
-        if (courseId) {
+        if (opensGifts(notification)) {
+            navigate(`/student/courses/${courseId}/gifts`);
+        } else if (courseId) {
             navigate(notification.type === "COURSE_ENROLLED"
                 ? `/student/courses/${courseId}`
                 : `/student/explore/${courseId}`);
@@ -404,6 +408,7 @@ const StudentNotifications = () => {
                             ) : (
                                 <div className="space-y-2">
                                     {items.map((item) => {
+                                        const canOpenGifts = opensGifts(item);
                                         const canOpenCourse = item.type === "COURSE_ENROLLED" && item.data?.courseId;
                                         const meta =
                                             TYPE_META[
@@ -476,14 +481,14 @@ const StudentNotifications = () => {
                                                             item.createdAt
                                                         )}
                                                     </span>
-                                                    {canOpenCourse && (
+                                                    {(canOpenGifts || canOpenCourse) && (
                                                         <span className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-[var(--brand-soft)] px-4 text-sm font-semibold text-[var(--brand-text)]">
-                                                            Vào học <ChevronRight size={16} aria-hidden="true" />
+                                                            {canOpenGifts ? "Mở quà tặng" : "Vào học"} <ChevronRight size={16} aria-hidden="true" />
                                                         </span>
                                                     )}
                                                 </span>
 
-                                                {!canOpenCourse && <ChevronRight
+                                                {!canOpenGifts && !canOpenCourse && <ChevronRight
                                                     size={16}
                                                     className="mt-2 shrink-0 text-[var(--faint)]"
                                                 />}

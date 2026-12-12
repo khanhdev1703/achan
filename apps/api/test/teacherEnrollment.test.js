@@ -41,7 +41,7 @@ const setup = (options = {}) => {
     const service = createTeacherEnrollmentService(db, (recipientId, notification) => {
         assert.equal(inTransaction, false);
         emitted.push({ recipientId, notification });
-    });
+    }, options.grantGifts ?? (async () => 0));
     return { service, data: () => data, search: () => search, enrollmentSearch: () => enrollmentSearch, emitted };
 };
 const input = { courseId, teacherId: 'teacher', studentId, durationMonths: 3 };

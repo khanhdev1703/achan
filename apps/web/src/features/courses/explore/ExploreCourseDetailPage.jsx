@@ -16,6 +16,7 @@ import courseApi from "@/features/courses/api.js";
 import learningApi from "@/features/learning/api.js";
 import CourseThumbnail from "@/features/courses/components/CourseThumbnail.jsx";
 import StudentEnrollmentRequest from "@/features/enrollments/components/StudentEnrollmentRequest.jsx";
+import CourseGiftPreview from "@/features/course-gifts/components/CourseGiftPreview.jsx";
 
 import formatPrice, {
     formatPriceFull,
@@ -320,6 +321,8 @@ const ExploreCourseDetailPage = () => {
                         </div>
 
                 </div>
+
+                <CourseGiftPreview key={courseId} courseId={courseId} />
 
                 {/* COURSE INFO */}
                 <section>

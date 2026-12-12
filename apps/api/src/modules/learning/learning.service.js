@@ -1,6 +1,7 @@
 // src/modules/learning/learning.service.js
 
 import learningRepository from "./learning.repository.js";
+import { getCourseGiftCounts } from "../courseGifts/courseGift.service.js";
 import {
   buildCertificateCode,
   getCourseCompletionDate,
@@ -326,13 +327,11 @@ const learningService = {
       studentId,
     });
 
-    const certificateCourseIds =
-      await learningRepository.findCertificateCourseIds({
-        studentId,
-        courseIds: summaries.map(
-          (summary) => summary.courseId
-        ),
-      });
+    const courseIds = summaries.map((summary) => summary.courseId);
+    const [certificateCourseIds, giftCounts] = await Promise.all([
+      learningRepository.findCertificateCourseIds({ studentId, courseIds }),
+      getCourseGiftCounts(studentId, courseIds),
+    ]);
 
     const certificateIdSet = new Set(
       certificateCourseIds
@@ -341,6 +340,7 @@ const learningService = {
     const summariesWithCertificate = summaries.map(
       (summary) => ({
         ...summary,
+        giftCount: giftCounts.get(summary.courseId) ?? 0,
         hasCertificate: certificateIdSet.has(
           summary.courseId
         ),

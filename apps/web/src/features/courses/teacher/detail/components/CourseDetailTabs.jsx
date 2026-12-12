@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, LayoutDashboard, Users } from "lucide-react";
+import { BookOpen, Gift, LayoutDashboard, Users } from "lucide-react";
 
 const TABS = [
     {
@@ -18,6 +18,11 @@ const TABS = [
         label: "Học viên",
         icon: Users,
     },
+    {
+        path: "/gifts",
+        label: "Quà tặng",
+        icon: Gift,
+    },
 ];
 
 const CourseDetailTabs = ({ courseId }) => {
@@ -29,7 +34,7 @@ const CourseDetailTabs = ({ courseId }) => {
                     "min-w-0",
                     "gap-1",
                     "overflow-x-auto",
-                    "px-3",
+                    "px-2 sm:px-3",
 
                     // Hide scrollbar
                     "[scrollbar-width:none]",
@@ -48,8 +53,8 @@ const CourseDetailTabs = ({ courseId }) => {
                         className={({ isActive }) =>
                             [
                                 // Layout
-                                "relative inline-flex shrink-0 items-center gap-2",
-                                "px-3",
+                                "relative inline-flex flex-1 shrink-0 items-center justify-center gap-1 sm:flex-none sm:gap-2",
+                                "px-1 sm:px-3",
                                 "py-3",
 
                                 // Typography
@@ -83,7 +88,7 @@ const CourseDetailTabs = ({ courseId }) => {
                             ].join(" ")
                         }
                     >
-                        <Icon size={16} strokeWidth={1.9} className="shrink-0" aria-hidden="true" />
+                        <Icon size={16} strokeWidth={1.9} className="hidden size-3.5 shrink-0 min-[410px]:block sm:size-4" aria-hidden="true" />
                         {tab.label}
                     </NavLink>
                 ))}

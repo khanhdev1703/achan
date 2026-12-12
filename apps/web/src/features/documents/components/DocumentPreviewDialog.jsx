@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, X } from "lucide-react";
 import documentApi from "@/features/documents/api.js";
 
-const DocumentPreviewDialog = ({ document, onClose, onDownload }) => {
+const DocumentPreviewDialog = ({ document, onClose, onDownload, getFileBlob = documentApi.getFileBlob }) => {
   const dialogRef = useRef(null);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState(false);
@@ -22,8 +22,7 @@ const DocumentPreviewDialog = ({ document, onClose, onDownload }) => {
   useEffect(() => {
     const controller = new AbortController();
     let url;
-    documentApi
-      .getFileBlob(document.id, { signal: controller.signal })
+    getFileBlob(document.id, { signal: controller.signal })
       .then(async (blob) => {
         if (controller.signal.aborted) return;
         const kind =
@@ -51,7 +50,7 @@ const DocumentPreviewDialog = ({ document, onClose, onDownload }) => {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [document.id, document.mimeType]);
+  }, [document.id, document.mimeType, getFileBlob]);
 
   return (
     <dialog

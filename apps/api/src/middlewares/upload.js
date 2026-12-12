@@ -167,9 +167,16 @@ const audioUpload = multer({
     },
 });
 
+const giftUpload = multer({
+    storage: documentStorage,
+    defParamCharset: "utf8",
+    limits: { fileSize: 20 * 1024 * 1024, files: 1, fields: 6, fieldSize: 4096 },
+});
+
 export {
     imageUpload,
     videoUpload,
     documentUpload,
     audioUpload,
+    giftUpload,
 };

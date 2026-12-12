@@ -10,6 +10,7 @@ import quizRoutes from '../modules/quizzes/quiz.routes.js';
 import quizLearningRoutes from '../modules/quizzes/quizLearning.routes.js';
 import notificationRoutes from '../modules/notifications/notification.routes.js';
 import adminRoutes from '../modules/admin/admin.routes.js';
+import courseGiftRoutes from '../modules/courseGifts/courseGift.routes.js';
 
 const router = Router();
 
@@ -31,6 +32,7 @@ router.get('/', (req, res) => {
 router.use('/users', userRoutes);
 router.use('/auth', authRoutes);
 router.use('/courses', courseRoutes);
+router.use('/course-gifts', courseGiftRoutes);
 router.use('/lessons', lessonRoutes);
 router.use('/enrollments', enrollmentRoutes);
 router.use("/learning", learningRoutes);

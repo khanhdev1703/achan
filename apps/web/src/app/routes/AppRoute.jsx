@@ -40,6 +40,12 @@ const ExplorePage = lazy(
 const ExploreCourseDetailPage = lazy(
     () => import("@/features/courses/explore/ExploreCourseDetailPage.jsx")
 );
+const StudentCourseGiftsPage = lazy(
+    () => import("@/features/course-gifts/pages/StudentCourseGiftsPage.jsx")
+);
+const TeacherCourseGiftsPage = lazy(
+    () => import("@/features/course-gifts/pages/TeacherCourseGiftsPage.jsx")
+);
 const CoursesPage = lazy(
     () => import("@/features/courses/teacher/pages/CoursesPage.jsx")
 );
@@ -164,6 +170,7 @@ const AppRoute = () => {
                                 path="courses/:courseId"
                                 element={<StudentCourseDetailPage />}
                             />
+                            <Route path="courses/:courseId/gifts" element={<StudentCourseGiftsPage />} />
 
                             <Route
                                 path="explore"
@@ -263,6 +270,7 @@ const AppRoute = () => {
                                     path="students"
                                     element={<CourseEnrollmentsPage />}
                                 />
+                                <Route path="gifts" element={<TeacherCourseGiftsPage />} />
                             </Route>
 
                             <Route
